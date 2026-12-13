@@ -9,7 +9,7 @@ Ver `PROPUESTA_ARQUITECTURA_FINANCIA.md`, sección P.3: D2, D3 (reparto de gasto
 |---|---|---|
 | P1 | **Correos de confirmación:** el servicio de correo incluido en Supabase podría entregar solo a direcciones del equipo del proyecto (verificar en el panel). Si la segunda persona no recibe el correo: (a) crear su cuenta desde el panel con "Auto Confirm User", o (b) configurar un SMTP propio | Al hacer la prueba de 2 usuarios |
 | P2 | **Un solo proyecto Supabase (D11):** antes de capturar datos reales, confirmar que no queden datos de prueba (las pruebas SQL se revierten solas; la pantalla "Prueba" sí guarda mensajes) y decidir si se separa producción | Antes de usar datos reales |
-| P3 | Respaldos (BAK-01 a 07): requieren instalar las herramientas cliente de PostgreSQL 17 y una herramienta de copia de Storage | Fase 1–2, con autorización |
+| P3 | Respaldos: ✔ primer respaldo y restauración de prueba (13-dic-2026). Falta: cifrado AES-256, frecuencia y retención (D16), copia de Storage cuando haya comprobantes, y completar BAK-01 a 07 | Fase 2 |
 | P4 | Pruebas e2e automatizadas con 2 navegadores (Playwright) | Fase 2 |
 | P5 | Persistir en `sessionStorage` las solicitudes sin respuesta (hoy en memoria) | Fase 2, junto con los movimientos |
 | P6 | Dividir el paquete JS por rutas (hoy 217 KB comprimido) | Fase 2 |

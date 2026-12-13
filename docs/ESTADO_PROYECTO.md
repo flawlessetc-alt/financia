@@ -27,8 +27,8 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Proyecto en Vercel | ✔ https://flawlessetc-alt-financia.vercel.app — rutas, manifiesto, service worker y encabezados (CSP, X-Frame-Options) verificados; el código publicado contiene solo la clave publicable, ninguna clave secreta |
 | Primera cuenta y espacio reales | ✔ creados (13-dic-2026) |
 | Prueba obligatoria de 2 usuarios (8 puntos) | ✔ 13-dic-2026: invitación aceptada, mensajes en tiempo real entre las dos, aviso de conflicto mostrado con ambas versiones, indicador sin conexión/sincronizado, instalación en celular. Verificado en la base: 2 cuentas confirmadas, 1 espacio, 2 integrantes activos, auditoría con ambos actores. La prueba de "cuenta ajena" se cubrió con SEC-01..23 (datos ficticios) |
-| Cerrar registro de cuentas nuevas en Supabase | ⏳ pendiente de confirmar |
-| Primer respaldo y restauración de prueba | ⏳ requiere herramientas de PostgreSQL (autorización) |
+| Cerrar registro de cuentas nuevas en Supabase | ✔ desactivado en el panel (13-dic-2026) |
+| Primer respaldo y restauración de prueba | ✔ 13-dic-2026: respaldo completo y restauración en base local temporal con conteos idénticos y pruebas SQL aprobadas (ver `BACKUP_RESTORE.md`). Pendiente: cifrado y frecuencia (D16) |
 
 ## Cómo cerrar la Fase 1
 1. ~~Pegar la Publishable key en `.env.local`.~~ ✔
@@ -37,5 +37,5 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 4. ~~Configurar Auth en el panel.~~ ✔ Falta poner la dirección de Vercel en *URL Configuration*.
 5. ~~Commit + push y conectar Vercel.~~ ✔
 6. ~~Prueba de 2 usuarios en dos dispositivos.~~ ✔
-7. Desactivar *Allow new users to sign up* en Supabase.
-8. Primer respaldo y restauración de prueba (P3).
+7. ~~Desactivar *Allow new users to sign up* en Supabase.~~ ✔
+8. ~~Primer respaldo y restauración de prueba (P3).~~ ✔

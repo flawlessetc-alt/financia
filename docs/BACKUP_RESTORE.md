@@ -14,10 +14,29 @@ Un CSV **no** es un respaldo.
 Semanal + obligatorio antes de cada migración en producción. Retención: 8 semanales + 12 mensuales. Cifrado AES-256; clave en el gestor de contraseñas.
 
 ## Procedimiento
-Se completará al instalar las herramientas cliente de PostgreSQL 17 (requiere autorización; `supabase db dump` usa Docker, que no está instalado). Se validará con BAK-01 a BAK-07.
+Herramientas: cliente de PostgreSQL 17.12 (`winget install PostgreSQL.PostgreSQL.17`, solo *command line tools*; mismo número de versión que el servidor de Supabase).
+
+Conexión (Session pooler, puerto 5432): host `aws-1-us-west-2.pooler.supabase.com`, usuario `postgres.<project-ref>`, base `postgres`, `PGSSLMODE=require`. La contraseña vive **solo** en `.env.local` como `SUPABASE_DB_PASSWORD` (sin prefijo `VITE_`) y en el gestor de contraseñas; se pasa por la variable `PGPASSWORD`, nunca en la línea de comandos.
+
+Los respaldos se guardan **fuera del repositorio**: `C:\Users\<usuario>\FINANCIA_respaldos\<fecha>\`.
+
+1. `pg_dumpall --roles-only --no-role-passwords -f roles.sql`
+2. `pg_dump -Fc -f financia_completo.dump` (todos los esquemas)
+3. Conteos de la base de origen → `conteos_origen.txt`
+4. Huella SHA-256 del `.dump` → `financia_completo.dump.sha256`
+5. Verificación de integridad: `pg_restore -f -` del archivo completo y comparación de filas por tabla, funciones y políticas contra `conteos_origen.txt`.
+6. Restauración de prueba en una base local temporal, con los binarios portátiles de PostgreSQL 17.12 (`postgresql-17.12-4-windows-x64-binaries.zip` de EnterpriseDB; las *command line tools* no traen lo necesario para crear un servidor). Se descomprimen en una carpeta temporal, sin instalar ni crear servicios:
+   1. `initdb -U postgres -A trust` y `pg_ctl start` en el puerto 54329, solo `localhost`.
+   2. `psql -f roles.sql`. Errores esperados: `postgres already exists`, `permission denied to alter role` (bien: el `postgres` local sigue siendo superusuario) y los `GRANT ... GRANTED BY supabase_admin`, que se vuelven a ejecutar quitando `GRANTED BY`.
+   3. `createdb restore_test` y `pg_restore -d restore_test financia_completo.dump`. Errores esperados: solo los de `supabase_vault` (módulo interno de Supabase, existe solo en sus servidores; FINANCIA no lo usa).
+   4. Comparar los conteos con `conteos_origen.txt` y ejecutar `supabase/tests/fase1_pruebas.sql` (termina en ROLLBACK).
+   5. `pg_ctl stop` y borrar la base temporal y los binarios.
+
+Pendiente: cifrado AES-256 de los archivos (D16) y copia de Storage (aún no hay archivos).
 
 ## Bitácora
 
 | Fecha | Tipo | Resultado | Notas |
 |---|---|---|---|
-| — | — | — | Aún no hay datos reales |
+| 13-dic-2026 | Completo (roles + base, 488 KB) | ✔ Archivo legible y completo: filas de las 8 tablas de `public` y `auth.users`, 14 funciones `private`, 9 `public` y 9 políticas coinciden con el origen | Datos: solo las 2 cuentas reales y la prueba de 2 usuarios |
+| 13-dic-2026 | Restauración de prueba (base local temporal) | ✔ Conteos idénticos al origen; RLS activo en las 8 tablas; `fase1_pruebas.sql` → TODAS LAS PRUEBAS PASARON | Solo 8 errores esperados de `supabase_vault`. Base temporal y binarios borrados al terminar |
