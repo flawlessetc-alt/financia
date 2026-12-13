@@ -11,10 +11,16 @@ Proyecto Supabase: `nddqqanpffwbdvphwtet` (URL `https://nddqqanpffwbdvphwtet.sup
 
 ## 2. Aplicar migraciones (con autorización)
 Opción recomendada (mantiene el historial de migraciones):
+En Windows PowerShell usa `npx.cmd` (la política de ejecución bloquea `npx.ps1`). La CLI apunta a una base local por defecto: agrega `--remote` para el proyecto vinculado.
 ```powershell
-npx supabase login                                   # abre el navegador
-npx supabase link --project-ref nddqqanpffwbdvphwtet # pide la contraseña de la base
-npx supabase db push                                 # muestra y aplica migraciones pendientes
+npx.cmd supabase login                                    # abre el navegador
+npx.cmd supabase link --project-ref nddqqanpffwbdvphwtet  # pide la contraseña de la base
+npx.cmd supabase db push --remote --dry-run               # muestra lo pendiente sin aplicar
+npx.cmd supabase db push --remote                         # aplica (con autorización)
+```
+Pruebas desde la terminal (se revierten solas):
+```powershell
+npx.cmd supabase db query --remote -f supabase/tests/fase1_pruebas.sql
 ```
 La contraseña de la base va en tu gestor de contraseñas; no se guarda en el repositorio.
 
