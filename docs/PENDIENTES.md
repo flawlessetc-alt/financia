@@ -1,0 +1,22 @@
+# FINANCIA — Pendientes, riesgos y decisiones abiertas
+
+## Decisiones abiertas (antes de la Fase 2)
+Ver `PROPUESTA_ARQUITECTURA_FINANCIA.md`, sección P.3: D2, D3 (reparto de gastos compartidos — la más importante), D4, D5, D6, D7, D8, D9, D10, D16, D21, D22, D23.
+
+## Pendientes técnicos
+
+| # | Pendiente | Cuándo |
+|---|---|---|
+| P1 | **Correos de confirmación:** el servicio de correo incluido en Supabase podría entregar solo a direcciones del equipo del proyecto (verificar en el panel). Si la segunda persona no recibe el correo: (a) crear su cuenta desde el panel con "Auto Confirm User", o (b) configurar un SMTP propio | Al hacer la prueba de 2 usuarios |
+| P2 | **Un solo proyecto Supabase (D11):** antes de capturar datos reales, confirmar que no queden datos de prueba (las pruebas SQL se revierten solas; la pantalla "Prueba" sí guarda mensajes) y decidir si se separa producción | Antes de usar datos reales |
+| P3 | Respaldos (BAK-01 a 07): requieren instalar las herramientas cliente de PostgreSQL 17 y una herramienta de copia de Storage | Fase 1–2, con autorización |
+| P4 | Pruebas e2e automatizadas con 2 navegadores (Playwright) | Fase 2 |
+| P5 | Persistir en `sessionStorage` las solicitudes sin respuesta (hoy en memoria) | Fase 2, junto con los movimientos |
+| P6 | Dividir el paquete JS por rutas (hoy 217 KB comprimido) | Fase 2 |
+| P7 | 4 vulnerabilidades moderadas en dependencias de compilación de la PWA (`glob`/`minimatch` vía workbox). No llegan al navegador. Revisar cuando `vite-plugin-pwa` publique corrección | Revisión mensual |
+| P8 | Exportación personal al salir (`personal_exports`) | Final de Fase 2 |
+| P9 | Modo oscuro | Fase 2 (diseño) |
+| P10 | Fijar en Vercel una versión de Node soportada (≥ 22.22) | Al crear el proyecto en Vercel |
+
+## Riesgos vigentes
+Ver propuesta, sección M.4. Cambios: R1 (repositorio público) aceptado por el propietario (D12), mitigado con reglas de no-secretos; R4 (pruebas sobre datos reales) mitigado con pruebas en transacciones revertidas (D11).

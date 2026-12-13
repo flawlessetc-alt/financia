@@ -1,0 +1,34 @@
+# Dependencias y compilación
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+
+# Variables de entorno: NUNCA subir valores reales
+.env
+.env.*
+!.env.example
+
+# Supabase CLI (estado local, puede contener datos del proyecto vinculado)
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+
+# Vercel
+.vercel/
+
+# Respaldos: nunca dentro del repositorio
+backups/
+*.dump
+*.backup
+*.sql.gz
+*.7z
+*.age
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json

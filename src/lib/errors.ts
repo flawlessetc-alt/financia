@@ -1,0 +1,57 @@
+/** Error de la app con un código estable y un mensaje en lenguaje cotidiano. */
+export class AppError extends Error {
+  readonly code: string
+  readonly detail: string | null
+
+  constructor(code: string, message: string, detail: string | null = null) {
+    super(message)
+    this.name = 'AppError'
+    this.code = code
+    this.detail = detail
+  }
+}
+
+const MESSAGES: Record<string, string> = {
+  network: 'No pudimos conectarnos. Revisa tu internet e intenta de nuevo.',
+  not_authenticated: 'Tu sesión terminó. Vuelve a iniciar sesión.',
+  not_found: 'No encontramos esto o ya no tienes acceso.',
+  forbidden: 'No tienes permiso para hacer esto.',
+  invalid_input: 'Revisa los datos e intenta de nuevo.',
+  conflict: 'Alguien más cambió esto hace un momento.',
+  IDEMPOTENCY_KEY_REUSED: 'Esta operación ya se había enviado con otros datos. Intenta de nuevo.',
+  already_member: 'Esa persona ya pertenece a un espacio financiero.',
+  household_full: 'El espacio ya tiene el máximo de integrantes.',
+  invalid_invitation: 'La invitación no es válida, ya se usó o ya venció. Pide una nueva.',
+  invitation_email_mismatch: 'Esta invitación es para otro correo. Entra con el correo que recibió la invitación.',
+  email_not_verified: 'Primero confirma tu correo con el enlace que te enviamos.',
+  permission: 'No tienes permiso para hacer esto.',
+  unknown: 'Algo salió mal. Intenta de nuevo en un momento.',
+}
+
+export function messageFor(code: string): string {
+  return MESSAGES[code] ?? MESSAGES.unknown!
+}
+
+interface PostgrestLikeError {
+  message?: string
+  code?: string
+  details?: string | null
+}
+
+/** Convierte errores de Supabase/red en AppError con mensaje claro. */
+export function toAppError(error: unknown): AppError {
+  if (error instanceof AppError) return error
+  const e = (error ?? {}) as PostgrestLikeError
+  const raw = e.message ?? String(error)
+
+  if (/failed to fetch|networkerror|fetch failed|load failed|network request failed/i.test(raw)) {
+    return new AppError('network', messageFor('network'))
+  }
+  if (e.code === '42501') {
+    return new AppError('permission', messageFor('permission'))
+  }
+  if (e.code === 'P0001' && raw in MESSAGES) {
+    return new AppError(raw, messageFor(raw), e.details ?? null)
+  }
+  return new AppError('unknown', messageFor('unknown'), raw)
+}
