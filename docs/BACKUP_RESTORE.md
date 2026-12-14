@@ -10,7 +10,7 @@ La estrategia completa está en `PROPUESTA_ARQUITECTURA_FINANCIA.md`, sección N
 
 Un CSV **no** es un respaldo.
 
-## Frecuencia propuesta (D16, pendiente)
+## Frecuencia (D16, aprobada 13-dic-2026)
 Semanal + obligatorio antes de cada migración en producción. Retención: 8 semanales + 12 mensuales. Cifrado AES-256; clave en el gestor de contraseñas.
 
 ## Procedimiento
