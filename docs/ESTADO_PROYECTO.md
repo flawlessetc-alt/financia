@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 13 de diciembre de 2026
-**Fase actual:** 1 — Fundación técnica (publicada en Vercel; falta la prueba de 2 usuarios y el respaldo)
+**Fase actual:** 2 — MVP financiero · Entrega 2A (cuentas y movimientos) en curso
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -39,3 +39,18 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 6. ~~Prueba de 2 usuarios en dos dispositivos.~~ ✔
 7. ~~Desactivar *Allow new users to sign up* en Supabase.~~ ✔
 8. ~~Primer respaldo y restauración de prueba (P3).~~ ✔
+
+**Fase 1 cerrada el 13-dic-2026.**
+
+## Fase 2 — MVP financiero (plan: `PLAN_FASE_2.md`)
+
+### Entrega 2A — Cuentas y movimientos
+
+| Entregable | Estado |
+|---|---|
+| Migración `20261213200000_fase2a_cuentas_movimientos.sql`: categorías (30 por espacio), contrapartes, cuentas, movimientos y líneas, propuestas de corrección (D2), invariantes del libro (inmediatos + triggers diferidos), vistas de saldos, historial del ahorro común, 12 RPC nuevas | ✔ código · probada en base local · ✔ aplicada en Supabase el 13-dic-2026 |
+| Pruebas `supabase/tests/fase2a_pruebas.sql`: escenario E.3 ajustado (D3b, D22) con saldos y patrimonio al centavo, INV-1/2/3/5/6, validaciones, edición/conflicto/anulación, propuestas, aislamiento SEC-17..25 | ✔ pasan en base local y en Supabase, junto con `fase1_pruebas.sql` |
+| Pantallas: Inicio con resumen, Cuentas (lista, alta, detalle), Registrar (+) con "Deshacer", Movimientos (lista, filtros, detalle, editar/anular/proponer, historial), Ahorro común (mes por mes), Categorías, Más | ✔ código · typecheck, 14 pruebas unitarias y build OK |
+| Script `scripts/local-db/probar-migraciones.ps1` (prueba de migraciones en base temporal local) | ✔ |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 13-dic-2026 (respaldo `2026-12-13_antes-2A`) |
+| Borrar los mensajes de la pantalla "Prueba" antes de capturar datos reales (D11b) | ⏳ con autorización |

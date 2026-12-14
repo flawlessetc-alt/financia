@@ -10,7 +10,14 @@ Proyecto Supabase: `nddqqanpffwbdvphwtet` (URL `https://nddqqanpffwbdvphwtet.sup
 **Nunca** uses la clave `secret`/`service_role` en la app.
 
 ## 2. Aplicar migraciones (con autorización)
-Opción recomendada (mantiene el historial de migraciones):
+**Antes de tocar Supabase**, cada migración nueva se prueba en una base temporal local creada desde el último respaldo (no se conecta a Supabase y borra la copia al terminar):
+```powershell
+.\scripts\local-db\probar-migraciones.ps1 -Respaldo C:\Users\<usuario>\FINANCIA_respaldos\<fecha> `
+  -Migraciones supabase\migrations\<archivo>.sql
+```
+Debe terminar en `RESULTADO: todo correcto` (todas las pruebas de `supabase/tests/`). Después: respaldo nuevo (D16) → `db push`.
+
+Opción recomendada para aplicar (mantiene el historial de migraciones):
 En Windows PowerShell usa `npx.cmd` (la política de ejecución bloquea `npx.ps1`). La CLI apunta a una base local por defecto: agrega `--remote` para el proyecto vinculado.
 ```powershell
 npx.cmd supabase login                                    # abre el navegador
@@ -20,7 +27,8 @@ npx.cmd supabase db push --remote                         # aplica (con autoriza
 ```
 Pruebas desde la terminal (se revierten solas):
 ```powershell
-npx.cmd supabase db query --remote -f supabase/tests/fase1_pruebas.sql
+npx.cmd supabase db query --remote --yes -f supabase/tests/fase1_pruebas.sql
+npx.cmd supabase db query --remote --yes -f supabase/tests/fase2a_pruebas.sql
 ```
 La contraseña de la base va en tu gestor de contraseñas; no se guarda en el repositorio.
 

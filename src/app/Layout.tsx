@@ -1,14 +1,29 @@
-import { Home, LogOut, RefreshCw, Users, Wifi, WifiOff } from 'lucide-react'
+import { FolderTree, Home, LayoutGrid, List, LogOut, PiggyBank, Plus, RefreshCw, Users, Wallet, Wifi, WifiOff } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { type SyncStatus, useHousehold } from './household'
 
+/** Barra lateral (escritorio). */
 const NAV = [
   { to: '/', label: 'Inicio', Icon: Home },
+  { to: '/movimientos', label: 'Movimientos', Icon: List },
+  { to: '/registrar', label: 'Registrar', Icon: Plus },
+  { to: '/cuentas', label: 'Cuentas', Icon: Wallet },
+  { to: '/ahorro-comun', label: 'Ahorro común', Icon: PiggyBank },
+  { to: '/categorias', label: 'Categorías', Icon: FolderTree },
   { to: '/espacio', label: 'Espacio', Icon: Users },
   { to: '/prueba-sincronizacion', label: 'Prueba', Icon: RefreshCw },
+]
+
+/** Barra inferior (celular): Inicio · Movimientos · (+) · Cuentas · Más. */
+const MOBILE_NAV = [
+  { to: '/', label: 'Inicio', Icon: Home },
+  { to: '/movimientos', label: 'Movimientos', Icon: List },
+  { to: '/registrar', label: 'Registrar', Icon: Plus, primary: true },
+  { to: '/cuentas', label: 'Cuentas', Icon: Wallet },
+  { to: '/mas', label: 'Más', Icon: LayoutGrid },
 ]
 
 const STATUS: Record<SyncStatus, { label: string; className: string; Icon: typeof Wifi }> = {
@@ -73,14 +88,15 @@ export function Layout() {
 
       {/* Móvil: barra inferior */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label="Navegación principal"
       >
-        {NAV.map(({ to, label, Icon }) => (
+        {MOBILE_NAV.map(({ to, label, Icon, primary }) => (
           <NavLink
             key={to}
             to={to}
             end={to === '/'}
+            aria-label={label}
             className={({ isActive }) =>
               cn(
                 'flex flex-col items-center gap-1 py-2.5 text-xs font-medium',
@@ -88,8 +104,16 @@ export function Layout() {
               )
             }
           >
-            <Icon className="h-6 w-6" aria-hidden />
-            {label}
+            {primary ? (
+              <span className="-mt-1 flex h-11 w-11 items-center justify-center rounded-full bg-brand-600 text-white shadow">
+                <Icon className="h-6 w-6" aria-hidden />
+              </span>
+            ) : (
+              <>
+                <Icon className="h-6 w-6" aria-hidden />
+                {label}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>

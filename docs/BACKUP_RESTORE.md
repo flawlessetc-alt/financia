@@ -30,7 +30,9 @@ Los respaldos se guardan **fuera del repositorio**: `C:\Users\<usuario>\FINANCIA
    2. `psql -f roles.sql`. Errores esperados: `postgres already exists`, `permission denied to alter role` (bien: el `postgres` local sigue siendo superusuario) y los `GRANT ... GRANTED BY supabase_admin`, que se vuelven a ejecutar quitando `GRANTED BY`.
    3. `createdb restore_test` y `pg_restore -d restore_test financia_completo.dump`. Errores esperados: solo los de `supabase_vault` (módulo interno de Supabase, existe solo en sus servidores; FINANCIA no lo usa).
    4. Comparar los conteos con `conteos_origen.txt` y ejecutar `supabase/tests/fase1_pruebas.sql` (termina en ROLLBACK).
-   5. `pg_ctl stop` y borrar la base temporal y los binarios.
+   5. `pg_ctl stop` y borrar la base temporal (contiene una copia de datos reales).
+
+   Los binarios se conservan en `C:\Users\<usuario>\FINANCIA_herramientas\pgsql` (fuera del repositorio) y el script `scripts/local-db/probar-migraciones.ps1` automatiza los pasos 1–5 para probar cada migración antes de aplicarla.
 
 Pendiente: cifrado AES-256 de los archivos (D16) y copia de Storage (aún no hay archivos).
 
@@ -40,3 +42,5 @@ Pendiente: cifrado AES-256 de los archivos (D16) y copia de Storage (aún no hay
 |---|---|---|---|
 | 13-dic-2026 | Completo (roles + base, 488 KB) | ✔ Archivo legible y completo: filas de las 8 tablas de `public` y `auth.users`, 14 funciones `private`, 9 `public` y 9 políticas coinciden con el origen | Datos: solo las 2 cuentas reales y la prueba de 2 usuarios |
 | 13-dic-2026 | Restauración de prueba (base local temporal) | ✔ Conteos idénticos al origen; RLS activo en las 8 tablas; `fase1_pruebas.sql` → TODAS LAS PRUEBAS PASARON | Solo 8 errores esperados de `supabase_vault`. Base temporal y binarios borrados al terminar |
+| 13-dic-2026 | Completo antes de la migración 2A (488 KB) | ✔ Archivo legible; conteos guardados (`2026-12-13_antes-2A`) | Probado con `probar-migraciones.ps1`: migración 2A + pruebas fase 1 y 2A pasan en la copia local |
+| 13-dic-2026 | Migración 2A aplicada en Supabase | ✔ `fase1_pruebas.sql` y `fase2a_pruebas.sql` → TODAS LAS PRUEBAS PASARON en remoto; 30 categorías; "Ahorro común" renombrado | Sin cuentas ni movimientos reales todavía |

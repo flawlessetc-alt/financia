@@ -25,6 +25,15 @@ const MESSAGES: Record<string, string> = {
   invitation_email_mismatch: 'Esta invitación es para otro correo. Entra con el correo que recibió la invitación.',
   email_not_verified: 'Primero confirma tu correo con el enlace que te enviamos.',
   permission: 'No tienes permiso para hacer esto.',
+  account_archived: 'Esa cuenta está archivada. Reactívala o elige otra.',
+  account_not_empty: 'Solo se puede archivar una cuenta con saldo en cero.',
+  duplicate_name: 'Ya existe uno con ese nombre.',
+  invalid_category: 'Elige una categoría válida para este tipo de movimiento.',
+  invalid_account: 'Esa combinación de cuentas no es válida para este movimiento.',
+  ledger_unbalanced: 'El movimiento no cuadra. No se guardó nada.',
+  transaction_void: 'Este movimiento ya está anulado.',
+  proposal_pending: 'Ya hay una propuesta de corrección pendiente para este movimiento.',
+  proposal_closed: 'Esa propuesta ya se resolvió.',
   unknown: 'Algo salió mal. Intenta de nuevo en un momento.',
 }
 
