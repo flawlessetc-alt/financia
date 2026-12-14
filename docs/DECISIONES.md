@@ -30,6 +30,10 @@ Cada decisión aprobada por el propietario queda aquí, con fecha y su efecto t�
 | 2026-12-13 | D2 | Solo quien registró el movimiento (o la persona responsable del titular) puede editarlo o anularlo; la otra persona **propone** una corrección que se acepta o rechaza | Validación en las RPC de edición/anulación; tabla de propuestas de corrección |
 | 2026-12-13 | D23 | Reglas de cálculo: (1) lo que te deben no es disponible hasta cobrarlo; (2) los pagos vencidos no realizados siguen comprometidos; (3) los importes "Por definir" no generan compromiso hasta tener cantidad | Fórmulas DSP de la sección F.1 |
 | 2026-12-13 | D16 | Respaldo **semanal** manual + obligatorio **antes de cada migración**; pérdida máxima aceptada: 7 días. Se reevalúa al capturar datos reales | Procedimiento en `BACKUP_RESTORE.md`; retención 8 semanales + 12 mensuales; falta definir el cifrado |
+| 2026-12-13 | D4b | Las vistas "Juntos" y "Ahorro común" calculan el disponible **hasta fin de mes** (el propietario eligió esto en lugar del fin de quincena propuesto) | Horizonte h de F.1 para esas vistas = último día del mes en curso (hora de México) |
+| 2026-12-13 | D3c-bis | La opción "dividir un gasto" **se pospone** junto con D3b | La captura de la Fase 2 no ofrece reparto |
+| 2026-12-13 | D11b | Se mantiene un solo proyecto Supabase también para datos reales. Al terminar la entrega 2A se borran los mensajes de la pantalla "Prueba" (con autorización) y empieza la captura real | Las pruebas SQL siempre en transacciones revertidas; respaldo antes de cada migración (D16) |
+| 2026-12-13 | P4 | Pruebas automáticas en navegador con Playwright a partir de la entrega 2B | Dependencia de desarrollo; se instala con autorización |
 
 ## Decisiones técnicas tomadas durante la implementación
 
