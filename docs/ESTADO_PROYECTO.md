@@ -53,4 +53,4 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Pantallas: Inicio con resumen, Cuentas (lista, alta, detalle), Registrar (+) con "Deshacer", Movimientos (lista, filtros, detalle, editar/anular/proponer, historial), Ahorro común (mes por mes), Categorías, Más | ✔ código · typecheck, 14 pruebas unitarias y build OK |
 | Script `scripts/local-db/probar-migraciones.ps1` (prueba de migraciones en base temporal local) | ✔ |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 13-dic-2026 (respaldo `2026-12-13_antes-2A`) |
-| Borrar los mensajes de la pantalla "Prueba" antes de capturar datos reales (D11b) | ⏳ con autorización |
+| Borrar los mensajes de la pantalla "Prueba" antes de capturar datos reales (D11b) | ✔ 13-dic-2026: 4 mensajes borrados (quedan en el respaldo `2026-12-13_antes-2A`) |
