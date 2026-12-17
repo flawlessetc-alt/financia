@@ -1,4 +1,5 @@
 import { CalendarClock, FolderTree, Home, LayoutGrid, List, LogOut, PiggyBank, Plus, RefreshCw, Users, Wallet, Wifi, WifiOff } from 'lucide-react'
+import { Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
@@ -83,7 +84,9 @@ export function Layout() {
           <SyncBadge />
         </header>
         <main className="pb-safe mx-auto max-w-3xl px-4 py-6 md:pb-10">
-          <Outlet />
+          <Suspense fallback={<p className="py-10 text-center text-slate-500" role="status">Cargando…</p>}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 

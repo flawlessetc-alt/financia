@@ -66,6 +66,8 @@ export interface Transaction {
   version: number
   /** Compra a meses sin intereses (D30: solo se editan descripción, categoría y notas). */
   installment_plan_id: string | null
+  /** Movimiento anulado al que este corrige (E.13). */
+  replaces_transaction_id: string | null
 }
 
 export interface Entry {
@@ -234,10 +236,14 @@ export function useMemberNames() {
   return useQuery({
     queryKey: financeKeys.memberNames(householdId),
     queryFn: async () => {
-      const rows = await run<{ id: string; profiles: { display_name: string } | null }[]>(
-        supabase.from('household_members').select('id, profiles(display_name)').eq('household_id', householdId),
+      const rows = await run<{ id: string; status?: string; profiles: { display_name: string } | null }[]>(
+        supabase.from('household_members').select('id, status, profiles(display_name)').eq('household_id', householdId),
       )
-      return new Map(rows.map((r) => [r.id, r.profiles?.display_name ?? 'Integrante']))
+      // L.2: quien salió sigue apareciendo en el historial como ex-integrante.
+      return new Map(rows.map((r) => {
+        const name = r.profiles?.display_name ?? 'Integrante'
+        return [r.id, r.status && r.status !== 'active' ? `${name} (ex-integrante)` : name]
+      }))
     },
   })
 }
@@ -251,7 +257,7 @@ export interface TransactionFilters {
 }
 
 const TX_COLUMNS =
-  'id, type, operation_date, amount, account_id, to_account_id, category_id, description, notes, status, void_reason, voided_at, recorded_by, updated_by, recorded_at, updated_at, version, installment_plan_id'
+  'id, type, operation_date, amount, account_id, to_account_id, category_id, description, notes, status, void_reason, voided_at, recorded_by, updated_by, recorded_at, updated_at, version, installment_plan_id, replaces_transaction_id'
 
 export function useTransactions(filters: TransactionFilters) {
   const { householdId } = useMembership()

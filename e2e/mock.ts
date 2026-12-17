@@ -153,6 +153,18 @@ export interface MockOptions {
   cardCommitments?: unknown[]
   cardOverview?: unknown
   cardStatements?: unknown[]
+  reconciliationOverview?: (body: Record<string, unknown>) => unknown
+  reconciledUntil?: unknown[]
+  accountHistory?: unknown[]
+  attachments?: unknown[]
+  transactions?: unknown[]
+  transactionEntries?: unknown[]
+  personalExports?: unknown[]
+  ownerTotals?: unknown[]
+  /** Simula a alguien que ya no pertenece a ningún espacio. */
+  noMembership?: boolean
+  /** Respuesta de Storage (subir, firmar). */
+  storage?: (path: string, method: string) => { status?: number; json: unknown } | undefined
 }
 
 export interface Mock {
@@ -188,6 +200,12 @@ async function handle(route: Route, mock: Mock) {
     if (fn === 'planned_occurrences') return json(plannedOccurrences)
     if (fn === 'card_commitments') return json(mock.options.cardCommitments ?? [])
     if (fn === 'card_overview') return json(mock.options.cardOverview ?? cardOverview)
+    if (fn === 'account_reconciliation_overview') {
+      return json(mock.options.reconciliationOverview?.(body) ?? {
+        account_id: body.p_account_id, kind: 'checking', date: body.p_date, balance_at_date: 10400, reconciled_until: null, reconciliations: [],
+      })
+    }
+    if (fn === 'account_history') return json(mock.options.accountHistory ?? [])
     if (fn === 'get_operation_result') return json(null)
     mock.unmocked.push(`rpc ${fn}`)
     return json({ message: 'no simulado' }, 404)
@@ -199,6 +217,7 @@ async function handle(route: Route, mock: Mock) {
     switch (table) {
       case 'household_members':
         if (select.includes('households')) {
+          if (mock.options.noMembership) return json(null)
           return json({ id: IDS.memberA, role: 'admin', household_id: IDS.household, households: { id: IDS.household, name: 'Casa de prueba' } })
         }
         return json([
@@ -213,9 +232,22 @@ async function handle(route: Route, mock: Mock) {
           { account_id: IDS.da, balance: 10400 }, { account_id: IDS.ea, balance: 2500 },
           { account_id: IDS.cc, balance: 3500 }, { account_id: IDS.db, balance: 22200 }, { account_id: IDS.ta, balance: -9800 },
         ])
-      case 'owner_totals': return json([])
-      case 'transactions': return json([])
-      case 'transaction_entries': return json([])
+      case 'owner_totals': return json(mock.options.ownerTotals ?? [])
+      case 'transactions': {
+        const rows = mock.options.transactions ?? []
+        const byId = url.searchParams.get('id')?.replace(/^eq\./, '')
+        if (byId) {
+          const found = rows.find((r) => (r as { id: string }).id === byId)
+          return request.headers()['accept']?.includes('vnd.pgrst.object') ? json(found ?? null) : json(found ? [found] : [])
+        }
+        return json(rows)
+      }
+      case 'transaction_entries': return json(mock.options.transactionEntries ?? [])
+      case 'account_reconciliations': return json(mock.options.reconciledUntil ?? [])
+      case 'attachments': return json(mock.options.attachments ?? [])
+      case 'personal_exports': return json(mock.options.personalExports ?? [])
+      case 'audit_logs': return json([])
+      case 'household_invitations': return json([])
       case 'correction_proposals': return json([])
       case 'scheduled_items': return json(scheduledItems)
       case 'allocations': return json(mock.options.allocations ?? [])
@@ -225,6 +257,14 @@ async function handle(route: Route, mock: Mock) {
         mock.unmocked.push(`tabla ${table}`)
         return json({ message: 'no simulado' }, 404)
     }
+  }
+
+  if (path.startsWith('/storage/v1/')) {
+    mock.calls.push({ fn: `storage ${request.method()} ${path}`, body: {} })
+    const custom = mock.options.storage?.(path, request.method())
+    if (custom) return json(custom.json, custom.status ?? 200)
+    mock.unmocked.push(`storage ${path}`)
+    return json({ message: 'no simulado' }, 404)
   }
 
   if (path.startsWith('/auth/v1/')) {

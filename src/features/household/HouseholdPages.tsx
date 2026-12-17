@@ -16,6 +16,10 @@ import { toAppError } from '@/lib/errors'
 import { useOperation } from '@/lib/rpc'
 import { supabase } from '@/lib/supabase'
 import { formatDateTime, randomToken } from '@/lib/utils'
+import { absText, formatMoney } from '@/lib/money'
+import { useOwnerTotals } from '@/features/finance/data'
+import { useLookups } from '@/features/finance/ui'
+import { PersonalExportsSection } from './PersonalExports'
 
 // ---------------------------------------------------------------------
 // Crear espacio
@@ -62,6 +66,7 @@ export function CreateHouseholdPage() {
       <Notice>
         ¿Te invitaron a un espacio? Abre el enlace de invitación que te compartieron.
       </Notice>
+      <PersonalExportsSection />
       <Button variant="ghost" className="w-full" onClick={() => supabase.auth.signOut()}>
         Cerrar sesión
       </Button>
@@ -365,6 +370,8 @@ export function HouseholdPage() {
             <LogOut className="h-5 w-5" aria-hidden /> Salir del espacio
           </Button>
         ) : (
+          <div className="space-y-3">
+          <LeaveSummary />
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setConfirmLeave(false)}>
               Cancelar
@@ -386,8 +393,31 @@ export function HouseholdPage() {
               Sí, salir
             </Button>
           </div>
+          </div>
         )}
       </Card>
     </div>
+  )
+}
+
+/** L.4: antes de salir, lo pendiente. No se liquida nada automáticamente. */
+function LeaveSummary() {
+  const lookups = useLookups()
+  const totals = useOwnerTotals()
+  if (lookups.loading || !totals.data) return null
+  const mine = lookups.myOwner ? totals.data.get(lookups.myOwner.id) : undefined
+  const shared = lookups.owners.find((o) => o.kind === 'shared')
+  const sharedTotal = shared ? totals.data.get(shared.id) : undefined
+  const lines: string[] = []
+  if (mine && Number(mine.receivable) !== 0) lines.push(`Te deben ${formatMoney(mine.receivable)}.`)
+  if (mine && Number(mine.payable) !== 0) lines.push(`Debes ${formatMoney(absText(String(mine.payable)))}.`)
+  if (sharedTotal && Number(sharedTotal.net_worth) !== 0) lines.push(`El ahorro común tiene ${formatMoney(sharedTotal.net_worth)}.`)
+  return (
+    <Notice>
+      <p className="font-medium">Antes de salir</p>
+      {lines.length > 0 ? lines.map((l) => <p key={l}>{l}</p>) : <p>No tienes saldos pendientes con la otra persona.</p>}
+      {lines.length > 0 && <p>Si quieren liquidar algo, regístrenlo antes de salir: la app no reparte nada sola.</p>}
+      <p>Al salir se guarda una copia de tus datos (movimientos, cuentas, saldos y comprobantes) que podrás descargar durante 90 días.</p>
+    </Notice>
   )
 }

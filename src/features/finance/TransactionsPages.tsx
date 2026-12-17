@@ -1,4 +1,4 @@
-import { History, Pencil, Plus, Send, XCircle } from 'lucide-react'
+import { History, Pencil, Plus, Repeat, Send, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
@@ -24,6 +24,8 @@ import {
   useTransaction,
   useTransactions,
 } from './data'
+import { AttachmentsSection } from './AttachmentsSection'
+import { isReconciled, useReconciledUntil } from './reconciliation'
 import { TransactionForm } from './TransactionForm'
 import { accountLabel, Loading, ownerLabel, PageHeader, sortOwners, TransactionList, useLookups } from './ui'
 
@@ -151,7 +153,8 @@ export function TransactionDetailPage() {
   const query = useTransaction(id)
   const names = useMemberNames()
   const proposals = useProposals()
-  const [mode, setMode] = useState<'view' | 'edit' | 'propose' | 'void'>('view')
+  const reconciled = useReconciledUntil()
+  const [mode, setMode] = useState<'view' | 'edit' | 'propose' | 'void' | 'replace'>('view')
 
   if (lookups.loading || query.isPending) return <Loading />
   if (query.error) return <Notice tone="error">{query.error.message}</Notice>
@@ -164,6 +167,10 @@ export function TransactionDetailPage() {
   const to = tx.to_account_id ? lookups.accountById.get(tx.to_account_id) : undefined
   const pending = (proposals.data ?? []).find((p) => p.transaction_id === tx.id && p.status === 'pending')
   const who = (memberIdValue: string) => names.data?.get(memberIdValue) ?? 'Integrante'
+  const isAdjustment = tx.type === 'adjustment'
+  const locked = isReconciled(reconciled.data, tx.account_id, tx.operation_date)
+    || isReconciled(reconciled.data, tx.to_account_id, tx.operation_date)
+  const canReplace = locked && !isAdjustment && !tx.installment_plan_id
 
   return (
     <div className="space-y-6">
@@ -185,15 +192,29 @@ export function TransactionDetailPage() {
         {tx.status === 'void' && (
           <Notice tone="info">Anulado{tx.void_reason ? `: ${tx.void_reason}` : ''}. Ya no cuenta en los saldos, pero queda en el historial.</Notice>
         )}
+        {tx.replaces_transaction_id && (
+          <p className="mt-2 text-sm">
+            Corrige un movimiento anulado. <Link to={`/movimientos/${tx.replaces_transaction_id}`} className="font-medium text-brand-700">Ver el original</Link>
+          </p>
+        )}
+        {isAdjustment && tx.status === 'posted' && (
+          <Notice>Ajuste por conciliación: cuadra la app con el banco. No cuenta como gasto ni ingreso; se quita deshaciendo la conciliación de la cuenta.</Notice>
+        )}
+        {locked && tx.status === 'posted' && !isAdjustment && (
+          <p className="mt-2 text-sm text-slate-600">Conciliado: el importe, la fecha y la cuenta ya no se editan.</p>
+        )}
       </div>
 
       {pending && <ProposalCard proposal={pending} tx={tx} canResolve={canEdit && pending.proposed_by !== memberId} who={who} />}
 
-      {tx.status === 'posted' && mode === 'view' && (
+      {tx.status === 'posted' && mode === 'view' && !isAdjustment && (
         <div className="flex flex-wrap gap-2">
           {canEdit ? (
             <>
               <Button variant="outline" size="sm" onClick={() => setMode('edit')}><Pencil className="h-4 w-4" aria-hidden /> Editar</Button>
+              {canReplace && (
+                <Button variant="outline" size="sm" onClick={() => setMode('replace')}><Repeat className="h-4 w-4" aria-hidden /> Anular y reemplazar</Button>
+              )}
               <Button variant="ghost" size="sm" onClick={() => setMode('void')}><XCircle className="h-4 w-4" aria-hidden /> Anular</Button>
             </>
           ) : (
@@ -205,17 +226,25 @@ export function TransactionDetailPage() {
       )}
 
       {mode === 'edit' && (
-        <Card><CardTitle className="mb-4">Editar movimiento</CardTitle><TransactionForm mode="edit" tx={tx} onDone={() => setMode('view')} /></Card>
+        <Card><CardTitle className="mb-4">Editar movimiento</CardTitle><TransactionForm mode="edit" tx={tx} lockedByReconciliation={locked} onDone={() => setMode('view')} /></Card>
+      )}
+      {mode === 'replace' && (
+        <Card>
+          <CardTitle className="mb-4">Anular y reemplazar</CardTitle>
+          <TransactionForm mode="replace" tx={tx} onReplaced={(newId) => navigate(`/movimientos/${newId}`, { replace: true })} onDone={() => setMode('view')} />
+        </Card>
       )}
       {mode === 'propose' && (
         <Card className="space-y-4">
           <CardTitle>Proponer corrección</CardTitle>
           <CardText>Lo registró {who(tx.recorded_by)}. Le llegará tu propuesta y decidirá si la acepta.</CardText>
           <ProposeVoid tx={tx} onDone={() => setMode('view')} />
-          <TransactionForm mode="propose" tx={tx} onDone={() => setMode('view')} />
+          <TransactionForm mode="propose" tx={tx} lockedByReconciliation={locked} onDone={() => setMode('view')} />
         </Card>
       )}
       {mode === 'void' && <VoidForm tx={tx} onDone={(voided) => (voided ? navigate(-1) : setMode('view'))} />}
+
+      <AttachmentsSection tx={tx} canEdit={canEdit} />
 
       <TransactionHistory tx={tx} who={who} />
     </div>

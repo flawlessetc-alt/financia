@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 16 de diciembre de 2026
-**Fase actual:** 2 — MVP financiero · Entregas 2A y 2B publicadas · Entrega 2C (tarjetas y MSI) publicada
+**Fase actual:** 2 — MVP financiero · Entregas 2A y 2B publicadas · Entrega 2C (tarjetas y MSI) publicada · Entrega 2D (conciliación, comprobantes, salida) publicada
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -78,3 +78,16 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Pruebas en navegador: 10 nuevas de tarjetas (en total 24, cada una en celular y escritorio) | ✔ 48/48 pasan |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 16-dic-2026 (respaldo `2026-12-16_antes-2C`) |
 | Pendiente: las pruebas de la 2B usan fechas de 2027 y dejarán de pasar hacia mediados de febrero de 2027 (fuera del rango permitido de fechas); hay que volverlas relativas a hoy | Pendiente |
+
+### Entrega 2D — Conciliación, historial, comprobantes y salida
+
+| Entregable | Estado |
+|---|---|
+| Decisiones D31–D33 (la base guarda la exportación personal 90 días, con sus comprobantes; solo se deshace la conciliación más reciente) y decisiones técnicas | ✔ 16/17-dic-2026 en `DECISIONES.md` |
+| Migración `20261217120000_fase2d_conciliacion_comprobantes_salida.sql`: conciliaciones (`account_reconciliations`) con ajuste automático y candado del periodo conciliado; "Anular y reemplazar" (`replace_transaction`); historial por cuenta (`account_history`); comprobantes (`attachments` + bucket privado `attachments` en Storage); exportación personal al salir (`personal_exports`, 90 días) | ✔ aplicada en Supabase el 16-dic-2026 |
+| Pruebas `supabase/tests/fase2d_pruebas.sql`: REC-01..11, HIST-01, ATT-01..07, IDEM-08, EXIT-01..06, SEC-10/22, aislamiento, auditoría, invariantes. Restauración con revisión de invariantes (BAK-05) en `probar-migraciones.ps1` | ✔ las 5 (fase 1, 2A–2D) pasan en base local restaurada del respaldo y en Supabase (16-dic-2026); no dejan datos |
+| Pantallas: "Conciliar con el banco" y conciliaciones anteriores en el detalle de cuenta (con "Deshacer" la más reciente); "Historial de cambios" por cuenta; candado y "Anular y reemplazar" en movimientos conciliados; comprobantes (foto o PDF) en cada movimiento; resumen "Antes de salir"; descarga de la exportación (resumen, CSV, JSON y comprobantes) | ✔ código · typecheck, 18 pruebas unitarias y build OK |
+| P5 (solicitudes sin respuesta en `sessionStorage`) y P6 (carga por pantallas: 177 KB comprimido al inicio) | ✔ |
+| Pruebas en navegador: 11 nuevas (en total 35, cada una en celular y escritorio) | ✔ 70/70 pasan |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 16-dic-2026 (respaldo `2026-12-16_antes-2D`) |
+| Prueba de uso con datos ficticios (conciliar, adjuntar, salir y descargar) | Pendiente (la hace la persona usuaria) |

@@ -60,6 +60,11 @@ try {
   Write-Host "Restauración: $(@($errores).Count) errores ($(@($inesperados).Count) inesperados)"
   if (@($inesperados).Count -gt 0) { $inesperados | ForEach-Object { Write-Host "  $_" }; $ok = $false }
 
+  # BAK-05: el libro restaurado cuadra (invariantes de todos los espacios).
+  $inv = & "$bin\psql.exe" -d restore_test -X -A -t -c "select count(*) from public.households h cross join lateral private.check_ledger_invariants(h.id)" 2>&1
+  if ("$inv".Trim() -eq '0') { Write-Host 'Invariantes del respaldo restaurado: OK' }
+  else { Write-Host "Invariantes del respaldo restaurado: FALLA ($inv)"; $ok = $false }
+
   foreach ($m in $Migraciones) {
     $path = if ([IO.Path]::IsPathRooted($m)) { $m } else { Join-Path $repo $m }
     Write-Host "Aplicando $([IO.Path]::GetFileName($path))…"

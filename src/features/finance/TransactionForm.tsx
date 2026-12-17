@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import { type Account, type CaptureKind, type Transaction, kindOfType, usableAccounts } from './data'
 import { accountLabel, ownerLabel, useLookups } from './ui'
 
-type Mode = 'create' | 'edit' | 'propose'
+type Mode = 'create' | 'edit' | 'propose' | 'replace'
 
 const MONEY: Account['kind'][] = ['cash', 'checking', 'savings']
 const MONEY_AND_CARD: Account['kind'][] = ['cash', 'checking', 'savings', 'credit_card']
@@ -52,10 +52,14 @@ interface TransactionFormProps {
   tx?: Transaction
   /** Cuenta de destino sugerida (ej. "Pagar tarjeta" desde el detalle de la tarjeta). */
   initialToAccountId?: string
+  /** D10: el movimiento ya está conciliado (solo descripción, categoría y notas). */
+  lockedByReconciliation?: boolean
+  /** Modo "replace": se llama con el id del movimiento nuevo. */
+  onReplaced?: (id: string) => void
   onDone?: () => void
 }
 
-export function TransactionForm({ mode, initialKind = 'expense', tx, initialToAccountId, onDone }: TransactionFormProps) {
+export function TransactionForm({ mode, initialKind = 'expense', tx, initialToAccountId, lockedByReconciliation = false, onReplaced, onDone }: TransactionFormProps) {
   const { householdId } = useMembership()
   const lookups = useLookups()
   const myOwnerId = lookups.myOwner?.id
@@ -84,6 +88,9 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, initialToAc
   const [months, setMonths] = useState('12')
   // D30: una compra a meses solo cambia descripción, categoría y notas.
   const lockedByPlan = Boolean(tx?.installment_plan_id)
+  const lockedByRecon = lockedByReconciliation && mode !== 'replace'
+  const locked = lockedByPlan || lockedByRecon
+  const [reason, setReason] = useState('')
   const [categoryId, setCategoryId] = useState(tx?.category_id ?? '')
   const [date, setDate] = useState(tx?.operation_date ?? todayMx())
   const [description, setDescription] = useState(tx?.description ?? '')
@@ -96,6 +103,7 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, initialToAc
   const recordMsi = useOperation<Record<string, unknown>, { id: string; version: number }>('record_installment_purchase')
   const update = useOperation<Record<string, unknown>, { id: string; version: number }>('update_transaction')
   const propose = useOperation<Record<string, unknown>, { id: string }>('propose_correction')
+  const replace = useOperation<Record<string, unknown>, { id: string; version: number }>('replace_transaction')
 
   // ---- Opciones de cuentas según el tipo de captura -------------------
   const usable = usableAccounts(lookups.accounts)
@@ -163,7 +171,7 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, initialToAc
   const effectiveToId = toOptions.some((a) => a.id === toAccountId) ? toAccountId : (toOptions[0]?.id ?? '')
   const canUseMsi = mode === 'create' && kind === 'expense' && lookups.accountById.get(effectiveAccountId)?.kind === 'credit_card'
   const useMsi = canUseMsi && msi
-  const operation = mode === 'create' ? (useMsi ? recordMsi : record) : mode === 'edit' ? update : propose
+  const operation = mode === 'create' ? (useMsi ? recordMsi : record) : mode === 'edit' ? update : mode === 'replace' ? replace : propose
 
   const categoryOptions = lookups.categories.filter(
     (c) => c.kind === kind && !c.is_member_internal && (!c.archived_at || c.id === tx?.category_id),
@@ -242,6 +250,13 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, initialToAc
         await update.mutateAsync({ p_transaction_id: tx.id, p_expected_version: tx.version, ...payload })
         toast.success('Cambios guardados')
         onDone?.()
+      } else if (mode === 'replace' && tx) {
+        const response = await replace.mutateAsync({
+          p_transaction_id: tx.id, p_expected_version: tx.version, ...payload, p_reason: reason.trim() || null,
+        })
+        toast.success('Movimiento reemplazado: el original quedó anulado')
+        onReplaced?.(response.result.id)
+        onDone?.()
       } else if (mode === 'propose' && tx) {
         await propose.mutateAsync({ p_transaction_id: tx.id, p_action: 'edit', p_message: message.trim() || null, ...payload })
         toast.success('Propuesta enviada')
@@ -267,6 +282,19 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, initialToAc
       {operation.error && (
         <Notice tone="error">
           {operation.error.code === 'conflict' ? 'Alguien cambió este movimiento hace un momento. Vuelve a abrirlo para ver la versión actual.' : operation.error.message}
+        </Notice>
+      )}
+
+      {lockedByRecon && !lockedByPlan && (
+        <Notice>
+          Este movimiento ya está conciliado: aquí solo cambias la descripción, la categoría y las notas.
+          Para cambiar el importe, la fecha o la cuenta usa "Anular y reemplazar".
+        </Notice>
+      )}
+      {mode === 'replace' && (
+        <Notice>
+          Se anula el movimiento original y se registra este en su lugar, enlazados. Si la fecha queda dentro de lo conciliado,
+          la conciliación mostrará la diferencia.
         </Notice>
       )}
 
@@ -307,7 +335,7 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, initialToAc
         className="h-16 text-3xl font-semibold tabular-nums"
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
-        disabled={lockedByPlan}
+        disabled={locked}
         error={fieldErrors.amount}
       />
 
@@ -342,7 +370,7 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, initialToAc
           label={kind === 'income' ? '¿A qué cuenta llegó?' : needsTo ? 'Desde' : '¿Con qué pagaste?'}
           value={effectiveAccountId}
           onChange={(e) => setAccountId(e.target.value)}
-          disabled={lockedByPlan}
+          disabled={locked}
           error={fieldErrors.account}
         >
           {fromOptions.length === 0 && <option value="">No hay cuentas disponibles</option>}
@@ -368,14 +396,14 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, initialToAc
       )}
 
       {needsTo && (
-        <SelectField label="Hacia" value={effectiveToId} onChange={(e) => setToAccountId(e.target.value)} error={fieldErrors.to}>
+        <SelectField label="Hacia" value={effectiveToId} onChange={(e) => setToAccountId(e.target.value)} disabled={locked} error={fieldErrors.to}>
           {toOptions.length === 0 && <option value="">No hay cuentas de destino</option>}
           {toOptions.map((a) => <option key={a.id} value={a.id}>{label(a)}</option>)}
         </SelectField>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Fecha" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={lockedByPlan} error={fieldErrors.date} />
+        <Field label="Fecha" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={locked} error={fieldErrors.date} />
         <Field label="Descripción (opcional)" maxLength={120} placeholder="Ej. Súper de la semana" value={description} onChange={(e) => setDescription(e.target.value)} />
       </div>
 
@@ -389,13 +417,17 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, initialToAc
         <button type="button" className="text-sm font-medium text-brand-700" onClick={() => setShowMore(true)}>+ Agregar notas</button>
       )}
 
+      {mode === 'replace' && (
+        <Field label="Motivo de la corrección (opcional)" maxLength={200} placeholder="Ej. Eran $350, no $300" value={reason} onChange={(e) => setReason(e.target.value)} />
+      )}
+
       {mode === 'propose' && (
         <Field label="Mensaje para la otra persona (opcional)" maxLength={500} placeholder="Ej. Fueron $120, no $100" value={message} onChange={(e) => setMessage(e.target.value)} />
       )}
 
       <div className="flex gap-2">
         <Button type="submit" className="flex-1" loading={operation.isPending}>
-          {mode === 'create' ? 'Guardar' : mode === 'edit' ? 'Guardar cambios' : 'Enviar propuesta'}
+          {mode === 'create' ? 'Guardar' : mode === 'edit' ? 'Guardar cambios' : mode === 'replace' ? 'Anular y reemplazar' : 'Enviar propuesta'}
         </Button>
         {mode !== 'create' && onDone && <Button type="button" variant="ghost" onClick={onDone}>Cancelar</Button>}
       </div>

@@ -16,6 +16,7 @@ import { useOperation } from '@/lib/rpc'
 import { useMembership } from '@/app/household'
 import { AllocationsSection } from './Allocations'
 import { CardSection, NewCardForm } from './CardPages'
+import { AccountHistorySection, ReconciliationSection } from './ReconciliationPages'
 import { ACCOUNT_KIND_LABEL, type Account, type AccountKind, useAccountEntries, useBalances, useOwnerTotals } from './data'
 import { accountLabel, BalanceText, describeTransaction, Loading, ownerLabel, PageHeader, SignedAmount, sortOwners, useLookups } from './ui'
 
@@ -282,6 +283,7 @@ export function AccountDetailPage() {
 
       {!account.archived_at && <AllocationsSection account={account} canManage={canManage} />}
       {!account.archived_at && <CardSection account={account} canManage={canManage} />}
+      <ReconciliationSection account={account} canManage={canManage} />
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">Movimientos</h2>
@@ -308,6 +310,8 @@ export function AccountDetailPage() {
           </div>
         )}
       </section>
+
+      <AccountHistorySection account={account} />
     </div>
   )
 }

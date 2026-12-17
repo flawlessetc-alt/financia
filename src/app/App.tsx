@@ -1,21 +1,43 @@
 import { Loader2 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { type ComponentType, lazy, type ReactNode, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { Toaster } from 'sonner'
 import { Notice } from '@/components/ui/notice'
-import { LoginPage, SignUpPage } from '@/features/auth/AuthPages'
-import { AccountDetailPage, AccountsPage, NewAccountPage } from '@/features/finance/AccountsPages'
-import { CategoriesPage, MorePage, SharedSavingsPage } from '@/features/finance/OtherPages'
-import { NewScheduledItemPage, PlanningPage, ScheduledItemPage } from '@/features/finance/PlanningPages'
-import { CapturePage, TransactionDetailPage, TransactionsPage } from '@/features/finance/TransactionsPages'
-import { HomePage } from '@/features/home/HomePage'
-import { AcceptInvitationPage, CreateHouseholdPage, HouseholdPage } from '@/features/household/HouseholdPages'
-import { SyncTestPage } from '@/features/sync/SyncTestPage'
 import { supabaseConfigError } from '@/lib/supabase'
 import { useAuth } from './auth'
 import { useHousehold } from './household'
 import { Layout } from './Layout'
 import { UpdatePrompt } from './UpdatePrompt'
+
+// P6: cada grupo de pantallas se descarga cuando se abre por primera vez.
+const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) =>
+  lazy(() => load().then((m) => ({ default: m[name] })))
+
+const accounts = () => import('@/features/finance/AccountsPages')
+const other = () => import('@/features/finance/OtherPages')
+const planning = () => import('@/features/finance/PlanningPages')
+const transactions = () => import('@/features/finance/TransactionsPages')
+const AccountsPage = page(accounts, 'AccountsPage')
+const NewAccountPage = page(accounts, 'NewAccountPage')
+const AccountDetailPage = page(accounts, 'AccountDetailPage')
+const CategoriesPage = page(other, 'CategoriesPage')
+const MorePage = page(other, 'MorePage')
+const SharedSavingsPage = page(other, 'SharedSavingsPage')
+const PlanningPage = page(planning, 'PlanningPage')
+const NewScheduledItemPage = page(planning, 'NewScheduledItemPage')
+const ScheduledItemPage = page(planning, 'ScheduledItemPage')
+const CapturePage = page(transactions, 'CapturePage')
+const TransactionsPage = page(transactions, 'TransactionsPage')
+const TransactionDetailPage = page(transactions, 'TransactionDetailPage')
+const SyncTestPage = page(() => import('@/features/sync/SyncTestPage'), 'SyncTestPage')
+const auth = () => import('@/features/auth/AuthPages')
+const household = () => import('@/features/household/HouseholdPages')
+const LoginPage = page(auth, 'LoginPage')
+const SignUpPage = page(auth, 'SignUpPage')
+const HomePage = page(() => import('@/features/home/HomePage'), 'HomePage')
+const AcceptInvitationPage = page(household, 'AcceptInvitationPage')
+const CreateHouseholdPage = page(household, 'CreateHouseholdPage')
+const HouseholdPage = page(household, 'HouseholdPage')
 
 function FullScreenLoader() {
   return (
@@ -53,6 +75,7 @@ export function App() {
 
   return (
     <BrowserRouter>
+      <Suspense fallback={<FullScreenLoader />}>
       <Routes>
         <Route path="/entrar" element={<LoginPage />} />
         <Route path="/registro" element={<SignUpPage />} />
@@ -92,6 +115,7 @@ export function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
       <UpdatePrompt />
       <Toaster position="top-center" richColors closeButton />
     </BrowserRouter>
