@@ -20,6 +20,18 @@
 
 begin;
 
+-- Fecha fija: estas pruebas usan fechas de diciembre de 2026 y suponen que "hoy" es el
+-- 16-dic-2026. Toda la base toma "hoy" de private.today_mx(); aquí se fija SOLO dentro de
+-- esta transacción (el ROLLBACK final la devuelve a la normal). Así siguen pasando en 2027.
+create or replace function private.today_mx()
+returns date
+language sql
+stable
+set search_path = ''
+as $$
+  select date '2026-12-16';
+$$;
+
 -- ---------------------------------------------------------------------
 -- Auxiliares temporales (desaparecen con el ROLLBACK)
 -- ---------------------------------------------------------------------
@@ -612,7 +624,7 @@ begin
   perform pg_temp.expect_fail('SEC-47 resumen ajeno', 'not_found',
     format('select public.card_overview(%L)', pg_temp.s('ta')));
   perform pg_temp.expect_fail('SEC-48 compromisos ajenos', 'not_found',
-    format('select * from public.card_commitments(%L, current_date)', pg_temp.s('h1')));
+    format('select * from public.card_commitments(%L, ''2026-12-16'')', pg_temp.s('h1')));
   perform pg_temp.expect_fail('SEC-49 estado de cuenta ajeno', 'not_found',
     format('select public.register_card_statement(gen_random_uuid(), %L, ''2027-03-05'', 0, 1)', pg_temp.s('ta')));
   if (select count(*) from public.credit_card_details) + (select count(*) from public.card_statements)

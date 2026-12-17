@@ -34,7 +34,12 @@ Los respaldos se guardan **fuera del repositorio**: `C:\Users\<usuario>\FINANCIA
 
    Los binarios se conservan en `C:\Users\<usuario>\FINANCIA_herramientas\pgsql` (fuera del repositorio) y el script `scripts/local-db/probar-migraciones.ps1` automatiza los pasos 1–5 para probar cada migración antes de aplicarla.
 
-Pendiente: cifrado AES-256 de los archivos (D16) y copia de Storage (aún no hay archivos).
+7. **Comprobantes (Storage)**, después del paso 2, en la misma carpeta del respaldo:
+   `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\respaldo\respaldar-comprobantes.ps1 -Destino '<carpeta del respaldo>'`
+   Usa la sesión de la CLI de Supabase (no guarda claves), solo lee, y deja en `storage\` cada archivo con su ruta original más `manifiesto.csv` (ruta, bytes, SHA-256, si fue retirado). Comprueba que cada archivo descargado tenga el tamaño que dice Storage y la huella que guardó la base al registrarlo; si algo no coincide, termina con "hubo fallas".
+   **Para recuperar** archivos: `npx.cmd supabase storage cp --remote --experimental -r <carpeta>\storage\<id del espacio> ss:///attachments/<id del espacio>` (con autorización; nunca se borran los existentes).
+
+Pendiente: cifrado AES-256 de los archivos (D16).
 
 ## Bitácora
 
@@ -48,4 +53,5 @@ Pendiente: cifrado AES-256 de los archivos (D16) y copia de Storage (aún no hay
 | 16-dic-2026 | Migración 2C aplicada en Supabase | ✔ `fase1`, `fase2a`, `fase2b` y `fase2c_pruebas.sql` → TODAS LAS PRUEBAS PASARON en remoto | Tablas nuevas sin filas; sin cuentas ni movimientos reales todavía |
 | 16-dic-2026 | Completo antes de la migración 2D (861 KB) | ✔ Archivo legible; conteos guardados (`2026-12-16_antes-2D`), iguales a los de antes de la 2C | Migración 2D probada antes en copia local, con revisión de invariantes tras restaurar (BAK-05) |
 | 16-dic-2026 | Migración 2D aplicada en Supabase | ✔ `fase1`, `fase2a`…`fase2d_pruebas.sql` → TODAS LAS PRUEBAS PASARON en remoto | Tablas nuevas y bucket `attachments` (privado) sin filas ni archivos. Desde ahora el respaldo debe incluir Storage (P3) |
+| 17-dic-2026 | Comprobantes (Storage) con `respaldar-comprobantes.ps1` en `2026-12-16_antes-2D` | ✔ 0 de 0 archivos (bucket vacío); manifiesto y huella guardados | La descarga con archivos se comprueba con el primer comprobante de la prueba de uso |
 | 13-dic-2026 | Migración 2A aplicada en Supabase | ✔ `fase1_pruebas.sql` y `fase2a_pruebas.sql` → TODAS LAS PRUEBAS PASARON en remoto; 30 categorías; "Ahorro común" renombrado | Sin cuentas ni movimientos reales todavía |

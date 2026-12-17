@@ -9,7 +9,7 @@ Todas las decisiones previas a la Fase 2 se tomaron el 13-dic-2026 (ver `DECISIO
 |---|---|---|
 | P1 | **Correos de confirmación:** el servicio de correo incluido en Supabase podría entregar solo a direcciones del equipo del proyecto (verificar en el panel). Si la segunda persona no recibe el correo: (a) crear su cuenta desde el panel con "Auto Confirm User", o (b) configurar un SMTP propio | Al hacer la prueba de 2 usuarios |
 | P2 | **Un solo proyecto Supabase (D11):** antes de capturar datos reales, confirmar que no queden datos de prueba (las pruebas SQL se revierten solas; la pantalla "Prueba" sí guarda mensajes) y decidir si se separa producción. ✔ D11b: un solo proyecto; mensajes de "Prueba" borrados el 13-dic-2026 (0 en la base) | Antes de usar datos reales |
-| P3 | Respaldos: ✔ primer respaldo y restauración de prueba (13-dic-2026). ✔ BAK-05 (restauración con revisión de invariantes) desde la 2D. Falta: cifrado AES-256, **copia de Storage (comprobantes, desde la 2D)**, y completar el resto de BAK-01 a 07 | Fase 2 |
+| P3 | Respaldos: ✔ primer respaldo y restauración de prueba (13-dic-2026). ✔ BAK-05 (restauración con revisión de invariantes) desde la 2D. Falta: cifrado AES-256, ✔ copia de Storage (`scripts/respaldo/respaldar-comprobantes.ps1`, 17-dic-2026), y completar el resto de BAK-01 a 07 | Fase 2 |
 | P4 | Pruebas e2e automatizadas con 2 navegadores (Playwright). ✔ Parte simulada (P4b, `npm run test:e2e`) desde la 2B. Falta: prueba de 2 usuarios reales en tiempo real (se hace a mano con datos ficticios) | Fase 2 |
 | P5 | ✔ 2D: las solicitudes sin respuesta se guardan en `sessionStorage` | — |
 | P6 | ✔ 2D: carga por pantallas (177 KB comprimido al inicio) | — |

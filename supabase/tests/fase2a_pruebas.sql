@@ -32,6 +32,18 @@
 
 begin;
 
+-- Fecha fija: estas pruebas usan fechas de diciembre de 2026 y suponen que "hoy" es el
+-- 16-dic-2026. Toda la base toma "hoy" de private.today_mx(); aquí se fija SOLO dentro de
+-- esta transacción (el ROLLBACK final la devuelve a la normal). Así siguen pasando en 2027.
+create or replace function private.today_mx()
+returns date
+language sql
+stable
+set search_path = ''
+as $$
+  select date '2026-12-16';
+$$;
+
 -- ---------------------------------------------------------------------
 -- Auxiliares temporales (desaparecen con el ROLLBACK)
 -- ---------------------------------------------------------------------

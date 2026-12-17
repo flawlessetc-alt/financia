@@ -29,6 +29,18 @@
 
 begin;
 
+-- Fecha fija: estas pruebas usan fechas de diciembre de 2026 y suponen que "hoy" es el
+-- 16-dic-2026. Toda la base toma "hoy" de private.today_mx(); aquí se fija SOLO dentro de
+-- esta transacción (el ROLLBACK final la devuelve a la normal). Así siguen pasando en 2027.
+create or replace function private.today_mx()
+returns date
+language sql
+stable
+set search_path = ''
+as $$
+  select date '2026-12-16';
+$$;
+
 -- ---------------------------------------------------------------------
 -- Auxiliares temporales (desaparecen con el ROLLBACK)
 -- ---------------------------------------------------------------------
@@ -674,7 +686,7 @@ end $$;
 do $$ begin
   perform pg_temp.expect_fail('VAL-01 inicio viejo', 'invalid_input',
     format('select public.create_scheduled_item(gen_random_uuid(), %L, ''expense'', ''x'', %L, 10, ''once'', %L, null, false, null, null, %L)',
-           pg_temp.s('h1'), pg_temp.s('oa'), (now() at time zone 'America/Mexico_City')::date - 40, pg_temp.cat('Hogar')));
+           pg_temp.s('h1'), pg_temp.s('oa'), date '2026-11-06', pg_temp.cat('Hogar')));
   perform pg_temp.expect_fail('VAL-02 aportación del ahorro común', 'invalid_input',
     format('select public.create_scheduled_item(gen_random_uuid(), %L, ''contribution'', ''x'', %L, 10, ''once'', ''2027-01-20'', null, false, null, %L, null)',
            pg_temp.s('h1'), pg_temp.s('oc'), pg_temp.s('cc')));

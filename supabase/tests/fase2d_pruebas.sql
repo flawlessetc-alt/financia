@@ -17,6 +17,18 @@
 
 begin;
 
+-- Fecha fija: estas pruebas usan fechas de diciembre de 2026 y suponen que "hoy" es el
+-- 16-dic-2026. Toda la base toma "hoy" de private.today_mx(); aquí se fija SOLO dentro de
+-- esta transacción (el ROLLBACK final la devuelve a la normal). Así siguen pasando en 2027.
+create or replace function private.today_mx()
+returns date
+language sql
+stable
+set search_path = ''
+as $$
+  select date '2026-12-16';
+$$;
+
 -- ---------------------------------------------------------------------
 -- Auxiliares temporales (desaparecen con el ROLLBACK)
 -- ---------------------------------------------------------------------
@@ -263,7 +275,7 @@ select pg_temp.expect_fail('REC-05 misma fecha', 'invalid_input',
 select pg_temp.expect_fail('REC-05b fecha anterior', 'invalid_input',
   format('select public.reconcile_account(gen_random_uuid(), %L, ''2026-12-09'', 9150)', pg_temp.s('da')));
 select pg_temp.expect_fail('REC-05c fecha futura', 'invalid_input',
-  format('select public.reconcile_account(gen_random_uuid(), %L, %L, 9150)', pg_temp.s('da'), (now() at time zone 'America/Mexico_City')::date + 1));
+  format('select public.reconcile_account(gen_random_uuid(), %L, %L, 9150)', pg_temp.s('da'), date '2026-12-17'));
 select pg_temp.expect_fail('REC-05d importe con 3 decimales', 'invalid_input',
   format('select public.reconcile_account(gen_random_uuid(), %L, ''2026-12-11'', 9150.123)', pg_temp.s('da')));
 

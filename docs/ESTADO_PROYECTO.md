@@ -77,7 +77,7 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Pantallas: alta de tarjeta (corte, fecha límite, límite, lo que falta del último estado de cuenta, compras desde el corte, MSI vigentes); detalle con deuda, crédito sin usar, pagos por corte (estimado ~ o del banco), capturar/corregir/quitar estado de cuenta, MSI vigentes y "Agregar uno que ya tenías", cambiar corte y límite, "Pagar tarjeta"; opción "A meses sin intereses" al capturar un gasto con tarjeta; aviso de corte en Inicio; pagos de tarjeta en Inicio y Planeación | ✔ código · typecheck, 18 pruebas unitarias y build OK |
 | Pruebas en navegador: 10 nuevas de tarjetas (en total 24, cada una en celular y escritorio) | ✔ 48/48 pasan |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 16-dic-2026 (respaldo `2026-12-16_antes-2C`) |
-| Pendiente: las pruebas de la 2B usan fechas de 2027 y dejarán de pasar hacia mediados de febrero de 2027 (fuera del rango permitido de fechas); hay que volverlas relativas a hoy | Pendiente |
+| Las pruebas SQL usaban fechas fijas y habrían dejado de pasar con el tiempo (la 2B hacia febrero de 2027) | ✔ 17-dic-2026: cada prueba fija "hoy" en 16-dic-2026 dentro de su transacción |
 
 ### Entrega 2D — Conciliación, historial, comprobantes y salida
 
