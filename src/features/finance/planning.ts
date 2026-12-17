@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { householdKeys, useMembership } from '@/app/household'
 import { toAppError } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
+import type { CycleStatus } from './cards'
 
 // ---------------------------------------------------------------------
 // Tipos (espejo de supabase/migrations/20261213230000_fase2b_planeacion.sql)
@@ -58,18 +59,21 @@ export interface Occurrence {
 }
 
 export interface AvailabilityItem {
+  /** Para un pago de tarjeta ('card_payment') es el id de la cuenta de la tarjeta. */
   item_id: string
   due_date: string
   direction: 'inflow' | 'outflow'
-  purpose: Purpose
+  purpose: Purpose | 'card_payment'
   title: string
   owner_id: string
   expected_amount: number | null
   confirmed_amount: number
   pending_amount: number
-  status: OccurrenceStatus
+  status: OccurrenceStatus | CycleStatus
   amount_is_estimate: boolean
   is_overdue: boolean
+  /** Solo en pagos de tarjeta: fecha de corte del ciclo. */
+  cutoff_date?: string
 }
 
 export interface Availability {
@@ -82,6 +86,10 @@ export interface Availability {
   allocated: number
   committed: number
   overdue: number
+  /** Parte de "comprometido" que son pagos de tarjeta (Fase 2C). */
+  card_committed: number
+  /** Crédito sin usar de las tarjetas: informativo, nunca es disponible. */
+  unused_credit: number
   unknown_amount_count: number
   available: number
   expected_income: number

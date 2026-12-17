@@ -8,6 +8,7 @@ import { Segmented, SelectField } from '@/components/ui/select'
 import { todayMx } from '@/lib/dates'
 import { absText, parseAmountInput } from '@/lib/money'
 import { callRpc, useOperation } from '@/lib/rpc'
+import { MSI_MONTHS } from './cards'
 import { cn } from '@/lib/utils'
 import { type Account, type CaptureKind, type Transaction, kindOfType, usableAccounts } from './data'
 import { accountLabel, ownerLabel, useLookups } from './ui'
@@ -49,10 +50,12 @@ interface TransactionFormProps {
   initialKind?: CaptureKind
   /** Movimiento a editar o corregir. */
   tx?: Transaction
+  /** Cuenta de destino sugerida (ej. "Pagar tarjeta" desde el detalle de la tarjeta). */
+  initialToAccountId?: string
   onDone?: () => void
 }
 
-export function TransactionForm({ mode, initialKind = 'expense', tx, onDone }: TransactionFormProps) {
+export function TransactionForm({ mode, initialKind = 'expense', tx, initialToAccountId, onDone }: TransactionFormProps) {
   const { householdId } = useMembership()
   const lookups = useLookups()
   const myOwnerId = lookups.myOwner?.id
@@ -65,8 +68,22 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, onDone }: T
   const initialAmount = tx ? (isOpening ? absText(String(tx.amount)) : String(tx.amount)) : ''
 
   const [amount, setAmount] = useState(initialAmount)
-  const [accountId, setAccountId] = useState(tx?.account_id ?? readLocal(LAST_ACCOUNT_KEY + (fixedKind ?? initialKind)) ?? '')
-  const [toAccountId, setToAccountId] = useState(tx?.to_account_id ?? '')
+  const [accountId, setAccountId] = useState(() => {
+    if (tx) return tx.account_id
+    const remembered = readLocal(LAST_ACCOUNT_KEY + (fixedKind ?? initialKind)) ?? ''
+    const target = initialToAccountId ? lookups.accountById.get(initialToAccountId) : undefined
+    if (!target) return remembered
+    // Para pagar una tarjeta, el origen debe ser una cuenta de dinero del mismo titular.
+    const sameOwner = (a: Account) => a.owner_id === target.owner_id && MONEY.includes(a.kind) && !a.archived_at
+    const rememberedAccount = lookups.accountById.get(remembered)
+    if (rememberedAccount && sameOwner(rememberedAccount)) return remembered
+    return lookups.accounts.find(sameOwner)?.id ?? remembered
+  })
+  const [toAccountId, setToAccountId] = useState(tx?.to_account_id ?? initialToAccountId ?? '')
+  const [msi, setMsi] = useState(false)
+  const [months, setMonths] = useState('12')
+  // D30: una compra a meses solo cambia descripción, categoría y notas.
+  const lockedByPlan = Boolean(tx?.installment_plan_id)
   const [categoryId, setCategoryId] = useState(tx?.category_id ?? '')
   const [date, setDate] = useState(tx?.operation_date ?? todayMx())
   const [description, setDescription] = useState(tx?.description ?? '')
@@ -76,9 +93,9 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, onDone }: T
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   const record = useOperation<Record<string, unknown>, { id: string; version: number }>('record_transaction')
+  const recordMsi = useOperation<Record<string, unknown>, { id: string; version: number }>('record_installment_purchase')
   const update = useOperation<Record<string, unknown>, { id: string; version: number }>('update_transaction')
   const propose = useOperation<Record<string, unknown>, { id: string }>('propose_correction')
-  const operation = mode === 'create' ? record : mode === 'edit' ? update : propose
 
   // ---- Opciones de cuentas según el tipo de captura -------------------
   const usable = usableAccounts(lookups.accounts)
@@ -144,6 +161,9 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, onDone }: T
   // Si la cuenta elegida ya no aplica (cambió el tipo), se toma la primera válida.
   const effectiveAccountId = fromOptions.some((a) => a.id === accountId) ? accountId : (fromOptions[0]?.id ?? '')
   const effectiveToId = toOptions.some((a) => a.id === toAccountId) ? toAccountId : (toOptions[0]?.id ?? '')
+  const canUseMsi = mode === 'create' && kind === 'expense' && lookups.accountById.get(effectiveAccountId)?.kind === 'credit_card'
+  const useMsi = canUseMsi && msi
+  const operation = mode === 'create' ? (useMsi ? recordMsi : record) : mode === 'edit' ? update : propose
 
   const categoryOptions = lookups.categories.filter(
     (c) => c.kind === kind && !c.is_member_internal && (!c.archived_at || c.id === tx?.category_id),
@@ -182,11 +202,22 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, onDone }: T
 
     try {
       if (mode === 'create') {
-        const response = await record.mutateAsync({ p_household_id: householdId, p_kind: kind, ...payload })
+        const response = useMsi
+          ? await recordMsi.mutateAsync({
+            p_household_id: householdId,
+            p_operation_date: payload.p_operation_date,
+            p_amount: payload.p_amount,
+            p_account_id: payload.p_account_id,
+            p_category_id: payload.p_category_id,
+            p_months: Number(months),
+            p_description: payload.p_description,
+            p_notes: payload.p_notes,
+          })
+          : await record.mutateAsync({ p_household_id: householdId, p_kind: kind, ...payload })
         writeLocal(LAST_ACCOUNT_KEY + kind, effectiveAccountId)
         if (needsCategory) writeLocal(RECENT_CATEGORIES_KEY, [categoryId, ...recentIds.filter((id) => id !== categoryId)].slice(0, 12).join(','))
         const created = response.result
-        toast.success('Guardado', {
+        toast.success(useMsi ? `Guardado a ${months} meses sin intereses` : 'Guardado', {
           duration: 5000,
           action: {
             label: 'Deshacer',
@@ -205,6 +236,7 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, onDone }: T
         setAmount('')
         setDescription('')
         setNotes('')
+        setMsi(false)
         onDone?.()
       } else if (mode === 'edit' && tx) {
         await update.mutateAsync({ p_transaction_id: tx.id, p_expected_version: tx.version, ...payload })
@@ -238,6 +270,13 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, onDone }: T
         </Notice>
       )}
 
+      {lockedByPlan && (
+        <Notice>
+          Es una compra a meses sin intereses: aquí solo cambias la descripción, la categoría y las notas.
+          Para cambiar el importe, la fecha, la tarjeta o los meses, anúlala y vuelve a capturarla.
+        </Notice>
+      )}
+
       {mode === 'create' && (
         <Segmented
           label="Tipo de movimiento"
@@ -268,6 +307,7 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, onDone }: T
         className="h-16 text-3xl font-semibold tabular-nums"
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
+        disabled={lockedByPlan}
         error={fieldErrors.amount}
       />
 
@@ -302,11 +342,29 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, onDone }: T
           label={kind === 'income' ? '¿A qué cuenta llegó?' : needsTo ? 'Desde' : '¿Con qué pagaste?'}
           value={effectiveAccountId}
           onChange={(e) => setAccountId(e.target.value)}
+          disabled={lockedByPlan}
           error={fieldErrors.account}
         >
           {fromOptions.length === 0 && <option value="">No hay cuentas disponibles</option>}
           {fromOptions.map((a) => <option key={a.id} value={a.id}>{label(a)}</option>)}
         </SelectField>
+      )}
+
+      {canUseMsi && (
+        <div className="space-y-3 rounded-xl border border-slate-200 p-3">
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" className="mt-0.5 h-5 w-5" checked={msi} onChange={(e) => setMsi(e.target.checked)} />
+            <span>
+              <span className="font-medium">A meses sin intereses</span>
+              <span className="block text-slate-500">Cada corte cuenta solo la mensualidad; la deuda total sí aparece en la tarjeta.</span>
+            </span>
+          </label>
+          {msi && (
+            <SelectField label="¿A cuántos meses?" value={months} onChange={(e) => setMonths(e.target.value)}>
+              {MSI_MONTHS.map((m) => <option key={m} value={m}>{m} meses</option>)}
+            </SelectField>
+          )}
+        </div>
       )}
 
       {needsTo && (
@@ -317,7 +375,7 @@ export function TransactionForm({ mode, initialKind = 'expense', tx, onDone }: T
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Fecha" type="date" value={date} onChange={(e) => setDate(e.target.value)} error={fieldErrors.date} />
+        <Field label="Fecha" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={lockedByPlan} error={fieldErrors.date} />
         <Field label="Descripción (opcional)" maxLength={120} placeholder="Ej. Súper de la semana" value={description} onChange={(e) => setDescription(e.target.value)} />
       </div>
 

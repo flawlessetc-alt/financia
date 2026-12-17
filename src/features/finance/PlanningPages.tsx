@@ -12,6 +12,7 @@ import { addDays, formatDay, formatFortnight, formatShortDay, fortnightStart, to
 import { formatMoney, parseAmountInput } from '@/lib/money'
 import { callRpc, useOperation } from '@/lib/rpc'
 import { cn } from '@/lib/utils'
+import { type CardCommitment, useCardCommitments } from './cards'
 import { type Account, type Owner, usableAccounts } from './data'
 import {
   type Occurrence,
@@ -69,6 +70,7 @@ export function PlanningPage() {
   const { from, to } = useCalendarRange()
   const planned = usePlanned(from, to)
   const items = useScheduledItems()
+  const cards = useCardCommitments(to)
   const [filter, setFilter] = useState<OwnerFilter>('all')
 
   if (lookups.loading || planned.isPending || items.isPending) return <Loading />
@@ -85,12 +87,19 @@ export function PlanningPage() {
 
   const rows = planned.data.filter((o) => matches(o.owner_id))
   const overdue = rows.filter((o) => o.is_overdue)
-  const groups: { start: string; items: Occurrence[] }[] = []
-  for (const o of rows.filter((r) => !r.is_overdue)) {
-    const last = groups[groups.length - 1]
-    if (last && last.start === o.fortnight_start) last.items.push(o)
-    else groups.push({ start: o.fortnight_start, items: [o] })
+  // Pagos de tarjeta (Fase 2C): uno por corte, calculado por la base.
+  const cardRows = (cards.data ?? []).filter((c) => Number(c.pending) > 0 && matches(c.owner_id))
+  const overdueCards = cardRows.filter((c) => c.status === 'overdue')
+  const byStart = new Map<string, { start: string; items: Occurrence[]; cards: CardCommitment[] }>()
+  const groupFor = (start: string) => {
+    let group = byStart.get(start)
+    if (!group) byStart.set(start, (group = { start, items: [], cards: [] }))
+    return group
   }
+  for (const o of rows.filter((r) => !r.is_overdue)) groupFor(o.fortnight_start).items.push(o)
+  for (const c of cardRows.filter((r) => r.status !== 'overdue')) groupFor(fortnightStart(c.due_date)).cards.push(c)
+  const groups = [...byStart.values()].sort((a, b) => a.start.localeCompare(b.start))
+  const hasItems = (items.data ?? []).length > 0
   const activeItems = (items.data ?? []).filter((i) => !i.archived_at && matches(i.owner_id))
   const archivedItems = (items.data ?? []).filter((i) => i.archived_at && matches(i.owner_id))
 
@@ -114,7 +123,7 @@ export function PlanningPage() {
       />
       <Segmented label="Mostrar" value={filter} onChange={setFilter} options={filterOptions} />
 
-      {(items.data ?? []).length === 0 ? (
+      {!hasItems && (
         <Card className="space-y-3">
           <CalendarClock className="h-6 w-6 text-brand-600" aria-hidden />
           <CardTitle>Registra tus ingresos y pagos fijos</CardTitle>
@@ -126,37 +135,42 @@ export function PlanningPage() {
             <Link to="/planeacion/nuevo?tipo=expense"><Button variant="outline">Un pago fijo</Button></Link>
           </div>
         </Card>
-      ) : (
+      )}
+      {(hasItems || cardRows.length > 0) && (
         <>
-          {overdue.length > 0 && (
+          {(overdue.length > 0 || overdueCards.length > 0) && (
             <section className="space-y-2">
               <h2 className="flex items-center gap-2 px-1 text-lg font-semibold text-red-700">
                 <AlertTriangle className="h-5 w-5" aria-hidden /> Vencidos sin confirmar
               </h2>
               <p className="px-1 text-sm text-slate-600">Siguen contando como comprometidos hasta que los confirmes o los saltes.</p>
-              <OccurrenceList items={overdue} lookups={lookups} />
+              {overdue.length > 0 && <OccurrenceList items={overdue} lookups={lookups} />}
+              {overdueCards.length > 0 && <CardCommitmentList items={overdueCards} lookups={lookups} />}
             </section>
           )}
           {groups.map((group) => (
             <section key={group.start} className="space-y-2">
               <h2 className="px-1 text-lg font-semibold first-letter:uppercase">{formatFortnight(group.start)}</h2>
-              <OccurrenceList items={group.items} lookups={lookups} />
+              {group.items.length > 0 && <OccurrenceList items={group.items} lookups={lookups} />}
+              {group.cards.length > 0 && <CardCommitmentList items={group.cards} lookups={lookups} />}
             </section>
           ))}
-          {groups.length === 0 && overdue.length === 0 && (
+          {groups.length === 0 && overdue.length === 0 && overdueCards.length === 0 && (
             <Card><CardText>No hay nada programado en las próximas quincenas.</CardText></Card>
           )}
 
-          <section className="space-y-2">
-            <h2 className="px-1 text-lg font-semibold">Programados</h2>
-            <ItemList items={activeItems} lookups={lookups} />
-            {archivedItems.length > 0 && (
-              <details>
-                <summary className="cursor-pointer px-1 text-sm text-slate-600">Archivados ({archivedItems.length})</summary>
-                <div className="mt-2"><ItemList items={archivedItems} lookups={lookups} /></div>
-              </details>
-            )}
-          </section>
+          {hasItems && (
+            <section className="space-y-2">
+              <h2 className="px-1 text-lg font-semibold">Programados</h2>
+              <ItemList items={activeItems} lookups={lookups} />
+              {archivedItems.length > 0 && (
+                <details>
+                  <summary className="cursor-pointer px-1 text-sm text-slate-600">Archivados ({archivedItems.length})</summary>
+                  <div className="mt-2"><ItemList items={archivedItems} lookups={lookups} /></div>
+                </details>
+              )}
+            </section>
+          )}
         </>
       )}
     </div>
@@ -177,6 +191,29 @@ function ItemList({ items, lookups }: { items: ScheduledItem[]; lookups: Lookups
           </div>
           <span className={cn('tabular-nums font-semibold', item.direction === 'inflow' && 'text-emerald-700')}>
             {item.expected_amount === null ? 'Por definir' : `${item.amount_is_estimate ? '~' : ''}${formatMoney(item.expected_amount)}`}
+          </span>
+        </Link>
+      ))}
+    </div>
+  )
+}
+
+function CardCommitmentList({ items, lookups }: { items: CardCommitment[]; lookups: Lookups }) {
+  return (
+    <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      {items.map((c) => (
+        <Link key={`${c.account_id}:${c.cutoff_date}`} to={`/cuentas/${c.account_id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
+          <div className="min-w-0">
+            <p className="truncate font-medium">Pago de tarjeta · {c.card_name}</p>
+            <p className="text-sm text-slate-500">
+              <span className="capitalize">{formatShortDay(c.due_date)}</span>
+              {c.status === 'overdue' && <span className="ml-1 font-medium text-red-700">· vencido</span>}
+              {' · '}corte {formatShortDay(c.cutoff_date)} · {whoLabel(lookups.ownerById.get(c.owner_id), lookups.myOwner?.id)}
+              {c.is_estimate && ' · estimado'}
+            </p>
+          </div>
+          <span className={cn('tabular-nums font-semibold', c.status === 'overdue' && 'text-red-700')}>
+            {c.is_estimate ? '~' : ''}{formatMoney(c.pending)}
           </span>
         </Link>
       ))}

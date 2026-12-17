@@ -7,10 +7,11 @@ import { Button } from '@/components/ui/button'
 import { Card, CardText, CardTitle } from '@/components/ui/card'
 import { Notice } from '@/components/ui/notice'
 import { Segmented } from '@/components/ui/select'
+import { useCardCommitments } from '@/features/finance/cards'
 import { useTransactions } from '@/features/finance/data'
 import { type Availability, useAvailability, type ViewKind } from '@/features/finance/planning'
 import { Loading, TransactionList, useLookups } from '@/features/finance/ui'
-import { formatDay, formatShortDay } from '@/lib/dates'
+import { formatDay, formatShortDay, todayMx } from '@/lib/dates'
 import { formatMoney, isNegative } from '@/lib/money'
 import { cn } from '@/lib/utils'
 
@@ -139,6 +140,7 @@ function AvailabilityCard({ data, view, otherName }: { data: Availability; view:
 
   return (
     <div className="space-y-4">
+      {(view === 'me' || view === 'shared') && <StatementReminders shared={view === 'shared'} />}
       <Card className="space-y-3">
         <CardText className="first-letter:uppercase">{title}</CardText>
         <p className={cn('text-4xl font-bold tabular-nums', negative && 'text-red-700')}>{formatMoney(data.available)}</p>
@@ -210,7 +212,7 @@ function AvailabilityCard({ data, view, otherName }: { data: Availability; view:
         ) : (
           <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
             {payments.map((p) => (
-              <Link key={`${p.item_id}:${p.due_date}`} to={`/planeacion/${p.item_id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
+              <Link key={`${p.item_id}:${p.due_date}`} to={p.purpose === 'card_payment' ? `/cuentas/${p.item_id}` : `/planeacion/${p.item_id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{p.title}</p>
                   <p className="text-sm text-slate-500">
@@ -218,6 +220,7 @@ function AvailabilityCard({ data, view, otherName }: { data: Availability; view:
                     {p.is_overdue && <span className="ml-1 font-medium text-red-700">· vencido</span>}
                     {p.status === 'partial' && ' · parcial'}
                     {p.purpose === 'contribution' && ' · aportación'}
+                    {p.purpose === 'card_payment' && ` · pago de tarjeta${p.cutoff_date ? ` (corte ${formatShortDay(p.cutoff_date)})` : ''}`}
                   </p>
                 </div>
                 <span className="tabular-nums font-semibold">
@@ -239,6 +242,7 @@ function AvailabilityCard({ data, view, otherName }: { data: Availability; view:
         {data.receivable > 0 && <Line label={you ? 'Te deben' : personal ? 'Le deben' : 'Les deben'} value={data.receivable} />}
         {data.payable > 0 && <Line label={you ? 'Debes' : personal ? 'Debe' : 'Deben'} value={data.payable} />}
         {data.debts > 0 && <Line label="Tarjetas y préstamos" value={data.debts} />}
+        {data.unused_credit > 0 && <Line label="Crédito sin usar (no cuenta)" value={data.unused_credit} tone="text-slate-500" />}
         {data.receivable > 0 && (
           <span className="col-span-2 text-xs text-slate-500">Lo que se debe no cuenta como disponible hasta que se pague.</span>
         )}
@@ -248,5 +252,27 @@ function AvailabilityCard({ data, view, otherName }: { data: Availability; view:
         <Link to="/ahorro-comun" className="block text-sm font-medium text-brand-700">Ver el historial del ahorro común</Link>
       )}
     </div>
+  )
+}
+
+/** Aviso después de cada corte: capturar el estado de cuenta (G.2). */
+function StatementReminders({ shared }: { shared: boolean }) {
+  const lookups = useLookups()
+  const commitments = useCardCommitments(todayMx())
+  if (lookups.loading || !commitments.data) return null
+  const sharedOwner = lookups.owners.find((o) => o.kind === 'shared')
+  const pending = commitments.data.filter(
+    (c) => c.needs_statement && (shared ? c.owner_id === sharedOwner?.id : c.owner_id === lookups.myOwner?.id),
+  )
+  if (pending.length === 0) return null
+  return (
+    <Notice>
+      {pending.map((c) => (
+        <p key={`${c.account_id}:${c.cutoff_date}`}>
+          La tarjeta {c.card_name} cortó el {formatShortDay(c.cutoff_date)}.{' '}
+          <Link to={`/cuentas/${c.account_id}`} className="font-medium underline">Captura su estado de cuenta</Link>
+        </p>
+      ))}
+    </Notice>
   )
 }

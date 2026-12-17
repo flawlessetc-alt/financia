@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
-**Última actualización:** 13 de diciembre de 2026
-**Fase actual:** 2 — MVP financiero · Entrega 2A publicada · Entrega 2B (planeación y disponible) publicada
+**Última actualización:** 16 de diciembre de 2026
+**Fase actual:** 2 — MVP financiero · Entregas 2A y 2B publicadas · Entrega 2C (tarjetas y MSI) publicada
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -65,4 +65,16 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Pantallas: Inicio con "Puedes usar hasta…" y selector Yo / la otra persona / Juntos / Ahorro común, desglose, próximo ingreso, pagos, proyectado; Planeación por quincena con vencidos, confirmar (también parcial), saltar, reabrir y poner importe; alta y edición de programados; apartados en el detalle de cuenta; navegación móvil Inicio · Movimientos · (+) · Planeación · Más | ✔ código · typecheck, 18 pruebas unitarias y build OK |
 | Pruebas automáticas en navegador (Playwright, P4b): `npm run test:e2e`, 14 pruebas × celular y escritorio, con Supabase simulado (sin tocar la base real), día fijo 14-dic-2026, sobre una compilación de producción (`dist-e2e`) | ✔ 28/28 pasan (dos corridas seguidas) |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 16-dic-2026 (respaldo `2026-12-16_antes-2B`) |
-| Fuera de la 2B: compromisos de tarjeta (DSP-05 con tarjeta, DSP-08) → entrega 2C | — |
+| Fuera de la 2B: compromisos de tarjeta (DSP-05 con tarjeta, DSP-08) → entrega 2C | ✔ cubiertos en la 2C |
+
+### Entrega 2C — Tarjetas de crédito y meses sin intereses
+
+| Entregable | Estado |
+|---|---|
+| Decisiones D28–D30 (lo no pagado queda vencido en su corte, el pago de más no adelanta MSI, las compras a MSI se anulan y recapturan) | ✔ 16-dic-2026 en `DECISIONES.md` |
+| Migración `20261216120000_fase2c_tarjetas.sql`: datos de la tarjeta (`credit_card_details`), estados de cuenta (`card_statements`), planes MSI (`installment_plans`, enlazados con `transactions.installment_plan_id`); ciclos calculados por día de corte (fin de mes, corte movido ±10 días); un pago por corte con pagos aplicados al corte más antiguo; alta con saldo desglosado y MSI vigentes; estado de cuenta con intereses y comisiones; compras a MSI; `card_overview`, `card_commitments`; disponible y proyectado con pagos de tarjeta y crédito sin usar (informativo); INV-8 | ✔ aplicada en Supabase el 16-dic-2026 |
+| Pruebas `supabase/tests/fase2c_pruebas.sql`: TC-01..TC-13, D28/D29/D30, DSP-05/DSP-08 con tarjeta, corte movido, fin de mes, intereses, conflictos, validaciones, aislamiento SEC-40..52, idempotencia, INV-7 e INV-8, auditoría. Ajustes en 2A/2B: las tarjetas ya se crean con `create_credit_card` | ✔ las 4 (fase 1, 2A, 2B, 2C) pasan en base local y en Supabase (16-dic-2026); no dejan datos |
+| Pantallas: alta de tarjeta (corte, fecha límite, límite, lo que falta del último estado de cuenta, compras desde el corte, MSI vigentes); detalle con deuda, crédito sin usar, pagos por corte (estimado ~ o del banco), capturar/corregir/quitar estado de cuenta, MSI vigentes y "Agregar uno que ya tenías", cambiar corte y límite, "Pagar tarjeta"; opción "A meses sin intereses" al capturar un gasto con tarjeta; aviso de corte en Inicio; pagos de tarjeta en Inicio y Planeación | ✔ código · typecheck, 18 pruebas unitarias y build OK |
+| Pruebas en navegador: 10 nuevas de tarjetas (en total 24, cada una en celular y escritorio) | ✔ 48/48 pasan |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 16-dic-2026 (respaldo `2026-12-16_antes-2C`) |
+| Pendiente: las pruebas de la 2B usan fechas de 2027 y dejarán de pasar hacia mediados de febrero de 2027 (fuera del rango permitido de fechas); hay que volverlas relativas a hoy | Pendiente |

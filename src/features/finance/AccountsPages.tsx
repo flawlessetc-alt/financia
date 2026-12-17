@@ -15,6 +15,7 @@ import { formatMoney, parseAmountInput } from '@/lib/money'
 import { useOperation } from '@/lib/rpc'
 import { useMembership } from '@/app/household'
 import { AllocationsSection } from './Allocations'
+import { CardSection, NewCardForm } from './CardPages'
 import { ACCOUNT_KIND_LABEL, type Account, type AccountKind, useAccountEntries, useBalances, useOwnerTotals } from './data'
 import { accountLabel, BalanceText, describeTransaction, Loading, ownerLabel, PageHeader, SignedAmount, sortOwners, useLookups } from './ui'
 
@@ -146,10 +147,29 @@ export function NewAccountPage() {
     resetOptions: { keepDirtyValues: true },
   })
   const kind = form.watch('kind')
-  const owes = kind === 'credit_card' || kind === 'loan'
+  const owes = kind === 'loan'
 
   if (lookups.loading) return <Loading />
   const ownerOptions = lookups.owners.filter((o) => o.id === lookups.myOwner?.id || o.kind === 'shared')
+
+  const kindSelect = (
+    <SelectField label="Tipo de cuenta" {...form.register('kind')}>
+      {CREATABLE.map((k) => <option key={k} value={k}>{ACCOUNT_KIND_LABEL[k]}</option>)}
+    </SelectField>
+  )
+
+  if (kind === 'credit_card') {
+    // Las tarjetas tienen su propio alta: corte, fecha límite y saldo desglosado (G.1).
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Nueva tarjeta de crédito" description="Con su día de corte y lo que debes hoy, la app calcula cuánto pagar en cada corte." />
+        <Card className="space-y-4">
+          {kindSelect}
+          <NewCardForm ownerOptions={ownerOptions} defaultOwnerId={lookups.myOwner?.id ?? ''} />
+        </Card>
+      </div>
+    )
+  }
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
@@ -182,9 +202,7 @@ export function NewAccountPage() {
               <option key={o.id} value={o.id}>{o.kind === 'shared' ? 'Ahorro común (de las dos personas)' : 'Mía'}</option>
             ))}
           </SelectField>
-          <SelectField label="Tipo de cuenta" {...form.register('kind')}>
-            {CREATABLE.map((k) => <option key={k} value={k}>{ACCOUNT_KIND_LABEL[k]}</option>)}
-          </SelectField>
+          {kindSelect}
           <Field label="Nombre" placeholder="Ej. Nómina BBVA, Efectivo, Tarjeta Oro" {...form.register('name')} error={form.formState.errors.name?.message} />
           <Field
             label={owes ? '¿Cuánto debes hoy?' : '¿Cuánto tienes hoy?'}
@@ -263,6 +281,7 @@ export function AccountDetailPage() {
       {canManage && editing && <EditAccountForm account={account} onDone={() => setEditing(false)} />}
 
       {!account.archived_at && <AllocationsSection account={account} canManage={canManage} />}
+      {!account.archived_at && <CardSection account={account} canManage={canManage} />}
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">Movimientos</h2>

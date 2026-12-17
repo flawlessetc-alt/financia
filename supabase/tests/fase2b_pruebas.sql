@@ -21,7 +21,8 @@
 --
 -- Diferencias con las cifras de F.2 (escritas antes de D3b, D7 y D25):
 --   * A tiene 2,500 en efectivo (no 2,000) → Tienes 12,900.
---   * La tarjeta (DSP-05, DSP-08) entra en la 2C.
+--   * Tarjeta (2C): estado de cuenta del 5 de enero, 5,000 al 25 de enero.
+--     Entra en DSP-05 y en "Juntos" (fin de mes), no en DSP-02 (antes del 15).
 --   * En "Juntos" la cuenta común de ahorro no cuenta (D7) y el horizonte
 --     es fin de mes (D4b).
 -- =====================================================================
@@ -243,7 +244,11 @@ select pg_temp.as_user('a');
 set local role authenticated;
 select set_config('t.da', (public.create_account(gen_random_uuid(), pg_temp.s('h1'), pg_temp.s('oa'), 'checking', 'Débito A', 17400, '2026-12-01') -> 'result' ->> 'account_id'), true);
 select set_config('t.ea', (public.create_account(gen_random_uuid(), pg_temp.s('h1'), pg_temp.s('oa'), 'cash', 'Efectivo A', 2500, '2026-12-01') -> 'result' ->> 'account_id'), true);
-select set_config('t.ta', (public.create_account(gen_random_uuid(), pg_temp.s('h1'), pg_temp.s('oa'), 'credit_card', 'Tarjeta A', 5000, '2026-12-01') -> 'result' ->> 'account_id'), true);
+-- Tarjeta de A (2C): corte el 5, límite 20 días después, límite de crédito 30,000.
+-- Al darla de alta debía 5,000 del corte del 5 de noviembre; después se
+-- captura el estado de cuenta del 5 de enero (F.2): 5,000, fecha límite 25 de enero.
+select set_config('t.ta', (public.create_credit_card(gen_random_uuid(), pg_temp.s('h1'), pg_temp.s('oa'), 'Tarjeta A', 5, 'days_after_cutoff', 20, 30000, null, null, '2026-12-01', 5000) -> 'result' ->> 'account_id'), true);
+select public.register_card_statement(gen_random_uuid(), pg_temp.s('ta'), '2027-01-05', 0, 5000, '2027-01-25');
 select set_config('t.cc', (public.create_account(gen_random_uuid(), pg_temp.s('h1'), pg_temp.s('oc'), 'savings', 'Cuenta común', 3500, '2026-12-01') -> 'result' ->> 'account_id'), true);
 
 reset role;
@@ -369,20 +374,23 @@ begin
   perform pg_temp.expect('DSP-07 Te deben', pg_temp.n(v, 'receivable'), 7000);
   -- Deudas informativas (tarjeta)
   perform pg_temp.expect('DSP Deudas', pg_temp.n(v, 'debts'), 5000);
+  -- DSP-08: el crédito sin usar se informa, pero no es disponible (D5)
+  perform pg_temp.expect('DSP-08 crédito sin usar', pg_temp.n(v, 'unused_credit'), 25000);
+  perform pg_temp.expect('DSP-08 tarjeta fuera del horizonte', pg_temp.n(v, 'card_committed'), 0);
   perform pg_temp.expect('DSP Vencido', pg_temp.n(v, 'overdue'), 0);
   if jsonb_array_length(v -> 'items') <> 4 then raise exception 'FALLA DSP detalle: %', v -> 'items'; end if;
 
   -- Proyectado a fechas (siempre estimado)
   p := public.projected_balance(pg_temp.s('h1'), 'member', pg_temp.s('oa'), '2027-01-15', '2027-01-08');
   perform pg_temp.expect('DSP-04b proyectado 15 ene', pg_temp.n(p, 'projected'), 18800);
-  -- DSP-05 (sin tarjeta, 2C): justo antes del segundo ingreso no hay más pagos
+  -- DSP-05 (con tarjeta, 2C): el 25 de enero se pagan los 5,000 del estado de cuenta
   p := public.projected_balance(pg_temp.s('h1'), 'member', pg_temp.s('oa'), '2027-01-30', '2027-01-08');
-  perform pg_temp.expect('DSP-05 proyectado 30 ene', pg_temp.n(p, 'projected'), 18800);
+  perform pg_temp.expect('DSP-05 proyectado 30 ene', pg_temp.n(p, 'projected'), 13800);
   p := public.projected_balance(pg_temp.s('h1'), 'member', pg_temp.s('oa'), '2027-01-31', '2027-01-08');
-  perform pg_temp.expect('DSP-05b proyectado 31 ene', pg_temp.n(p, 'projected'), 28800);
-  -- 14 feb: 2 ingresos (20,000) y 2 meses de pagos (4,200)
+  perform pg_temp.expect('DSP-05b proyectado 31 ene', pg_temp.n(p, 'projected'), 23800);
+  -- 14 feb: 2 ingresos (20,000), 2 meses de pagos (4,200) y la tarjeta (5,000)
   p := public.projected_balance(pg_temp.s('h1'), 'member', pg_temp.s('oa'), '2027-02-14', '2027-01-08');
-  perform pg_temp.expect('DSP-05c proyectado 14 feb', pg_temp.n(p, 'projected'), 26700);
+  perform pg_temp.expect('DSP-05c proyectado 14 feb', pg_temp.n(p, 'projected'), 21700);
   perform pg_temp.expect_fail('PROJ-01 fecha pasada', 'invalid_input',
     format('select public.projected_balance(%L, ''member'', %L, ''2027-01-01'', ''2027-01-08'')', pg_temp.s('h1'), pg_temp.s('oa')));
 
@@ -422,7 +430,7 @@ begin
   v := pg_temp.av('member', pg_temp.s('oa'));
   perform pg_temp.expect('D26 personal', pg_temp.n(v, 'committed'), 2600);
   v := pg_temp.av('joint', null);
-  perform pg_temp.expect('D26 juntos', pg_temp.n(v, 'committed'), 3100);
+  perform pg_temp.expect('D26 juntos', pg_temp.n(v, 'committed'), 8100);
   perform public.set_scheduled_item_archived(gen_random_uuid(), pg_temp.s('apo'), 1, true);
   raise notice 'OK D26';
 end $$;
@@ -476,15 +484,15 @@ begin
   perform pg_temp.expect('DSP-10 Disponible', pg_temp.n(v, 'available'), 21200);
   perform pg_temp.expect('DSP-10 Debes', pg_temp.n(v, 'payable'), 7000);
 
-  -- DSP-11 "Juntos" hasta fin de mes (D4b). La cuenta común de ahorro no es
+  -- DSP-11 "Juntos" hasta fin de mes (D4b), con la tarjeta de A (25 de enero). La cuenta común de ahorro no es
   -- disponible (D7). La deuda B→A es interna y no aparece.
   v := pg_temp.av('joint', null);
   perform pg_temp.expect_text('DSP-11 horizonte', v ->> 'horizon', '2027-01-31');
   perform pg_temp.expect_text('DSP-11 razón', v ->> 'horizon_reason', 'end_of_month');
   perform pg_temp.expect('DSP-11 Tienes', pg_temp.n(v, 'real'), 35100);
   perform pg_temp.expect('DSP-11 Apartado', pg_temp.n(v, 'allocated'), 2000);
-  perform pg_temp.expect('DSP-11 Comprometido', pg_temp.n(v, 'committed'), 3100);
-  perform pg_temp.expect('DSP-11 Disponible', pg_temp.n(v, 'available'), 30000);
+  perform pg_temp.expect('DSP-11 Comprometido', pg_temp.n(v, 'committed'), 8100);
+  perform pg_temp.expect('DSP-11 Disponible', pg_temp.n(v, 'available'), 25000);
   perform pg_temp.expect('DSP-11 Ingresos', pg_temp.n(v, 'expected_income'), 32000);
   perform pg_temp.expect('DSP-11 Te deben (interno)', pg_temp.n(v, 'receivable'), 0);
   perform pg_temp.expect('DSP-11 Debes (interno)', pg_temp.n(v, 'payable'), 0);

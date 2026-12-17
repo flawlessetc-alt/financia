@@ -195,7 +195,7 @@ select set_config('t.da', (public.create_account(pg_temp.s('req_da'), pg_temp.s(
                            -> 'result' ->> 'account_id'), true);
 select set_config('t.ea', (public.create_account(gen_random_uuid(), pg_temp.s('h1'), pg_temp.s('oa'), 'cash', 'Efectivo A', 1000, '2026-12-01')
                            -> 'result' ->> 'account_id'), true);
-select set_config('t.ta', (public.create_account(gen_random_uuid(), pg_temp.s('h1'), pg_temp.s('oa'), 'credit_card', 'Tarjeta A', 0, '2026-12-01')
+select set_config('t.ta', (public.create_credit_card(gen_random_uuid(), pg_temp.s('h1'), pg_temp.s('oa'), 'Tarjeta A', 5, 'days_after_cutoff', 20, null, null, null, '2026-12-01')
                            -> 'result' ->> 'account_id'), true);
 select set_config('t.cc', (public.create_account(gen_random_uuid(), pg_temp.s('h1'), pg_temp.s('oc'), 'savings', 'Cuenta común', 0, '2026-12-01')
                            -> 'result' ->> 'account_id'), true);

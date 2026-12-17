@@ -64,6 +64,8 @@ export interface Transaction {
   recorded_at: string
   updated_at: string
   version: number
+  /** Compra a meses sin intereses (D30: solo se editan descripción, categoría y notas). */
+  installment_plan_id: string | null
 }
 
 export interface Entry {
@@ -249,7 +251,7 @@ export interface TransactionFilters {
 }
 
 const TX_COLUMNS =
-  'id, type, operation_date, amount, account_id, to_account_id, category_id, description, notes, status, void_reason, voided_at, recorded_by, updated_by, recorded_at, updated_at, version'
+  'id, type, operation_date, amount, account_id, to_account_id, category_id, description, notes, status, void_reason, voided_at, recorded_by, updated_by, recorded_at, updated_at, version, installment_plan_id'
 
 export function useTransactions(filters: TransactionFilters) {
   const { householdId } = useMembership()

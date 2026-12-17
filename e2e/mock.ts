@@ -29,6 +29,10 @@ export const IDS = {
   itemTandaB: '00000000-0000-4000-8000-0000000000f3',
   itemLuz: '00000000-0000-4000-8000-0000000000f4',
   allocation: '00000000-0000-4000-8000-0000000000a9',
+  ta: '00000000-0000-4000-8000-0000000000d5',
+  planTv: '00000000-0000-4000-8000-0000000000a8',
+  txTv: '00000000-0000-4000-8000-0000000000a7',
+  statementDec: '00000000-0000-4000-8000-0000000000a6',
 }
 
 const owners = [
@@ -47,6 +51,7 @@ const accounts = [
   account(IDS.ea, 'Efectivo Ana', 'cash', IDS.ownerA, true),
   account(IDS.cc, 'Cuenta común', 'savings', IDS.ownerC, false),
   account(IDS.db, 'Débito Beto', 'checking', IDS.ownerB, true),
+  account(IDS.ta, 'Tarjeta Ana', 'credit_card', IDS.ownerA, false),
 ]
 
 const categories = [
@@ -89,7 +94,7 @@ export const plannedOccurrences = [
 /** Respuesta de availability para la vista personal de Ana (cifras de la base). */
 export const availabilityMe = {
   view: 'member', owner_ids: [IDS.ownerA], as_of: '2026-12-14', horizon: '2026-12-15', horizon_reason: 'next_income',
-  real: 12900, allocated: 2000, committed: 2100, overdue: 600, unknown_amount_count: 1, available: 8800,
+  real: 12900, allocated: 2000, committed: 2100, overdue: 600, card_committed: 0, unused_credit: 0, unknown_amount_count: 1, available: 8800,
   expected_income: 10000, projected_at_horizon: 18800, receivable: 7000, payable: 0, debts: 5000,
   next_income: { date: '2026-12-15', amount: 10000, unknown_amount: false, titles: ['Sueldo'] },
   items: [
@@ -106,6 +111,35 @@ export const availabilityJoint = {
   expected_income: 32000, projected_at_horizon: 61900, receivable: 0, payable: 0, next_income: null, items: [],
 }
 
+/** Tarjeta de Ana (corte día 5, paga 20 días después). Cifras como las daría la base. */
+const cycle = (cutoff_date: string, due_date: string, status: string, amount_due: number, pending: number,
+  extra: Partial<Record<string, unknown>> = {}) => ({
+  period_start: '2026-11-06', cutoff_date, due_date, statement_id: null, has_statement: false, statement_amount: null,
+  regular_charges: amount_due, installments: 0, payments_applied: amount_due - pending, amount_due, pending, status,
+  is_estimate: true, needs_statement: false, ...extra,
+})
+
+export const cardOverview = {
+  account_id: IDS.ta, name: 'Tarjeta Ana', owner_id: IDS.ownerA, as_of: '2026-12-14', cutoff_day: 5,
+  due_rule: 'days_after_cutoff', due_value: 20, credit_limit: 30000, starts_on: '2026-12-01', version: 1,
+  debt: 9800, balance: -9800, unused_credit: 20200,
+  cycles: [
+    cycle('2027-01-05', '2027-01-25', 'open', 2800, 2800, { period_start: '2026-12-06', installments: 1000, regular_charges: 1800 }),
+    cycle('2026-12-05', '2026-12-25', 'closed', 5000, 5000, { needs_statement: true }),
+  ],
+  plans: [
+    { id: IDS.planTv, description: 'Televisión', total_amount: 6000, installments_count: 6, installment_amount: 1000,
+      last_installment_amount: 1000, first_cutoff_date: '2027-01-05', is_existing: false, status: 'active', version: 1,
+      transaction_id: IDS.txTv, billed_count: 0, remaining_count: 6, remaining_amount: 6000,
+      next_cutoff: '2027-01-05', last_cutoff: '2027-06-05' },
+  ],
+}
+
+export const cardCommitments = [
+  { account_id: IDS.ta, card_name: 'Tarjeta Ana', owner_id: IDS.ownerA, period_start: '2026-11-06', cutoff_date: '2026-12-05',
+    due_date: '2026-12-25', amount_due: 5000, payments_applied: 0, pending: 5000, status: 'closed', is_estimate: true, needs_statement: true },
+]
+
 export interface RpcCall {
   fn: string
   body: Record<string, unknown>
@@ -116,6 +150,9 @@ export interface MockOptions {
   rpc?: Record<string, (body: Record<string, unknown>) => { status?: number; json: unknown }>
   allocations?: unknown[]
   allocationTotals?: unknown[]
+  cardCommitments?: unknown[]
+  cardOverview?: unknown
+  cardStatements?: unknown[]
 }
 
 export interface Mock {
@@ -149,6 +186,8 @@ async function handle(route: Route, mock: Mock) {
       return json(mock.options.availability ? mock.options.availability(body) : body.p_view === 'joint' ? availabilityJoint : availabilityMe)
     }
     if (fn === 'planned_occurrences') return json(plannedOccurrences)
+    if (fn === 'card_commitments') return json(mock.options.cardCommitments ?? [])
+    if (fn === 'card_overview') return json(mock.options.cardOverview ?? cardOverview)
     if (fn === 'get_operation_result') return json(null)
     mock.unmocked.push(`rpc ${fn}`)
     return json({ message: 'no simulado' }, 404)
@@ -172,7 +211,7 @@ async function handle(route: Route, mock: Mock) {
       case 'account_balances':
         return json([
           { account_id: IDS.da, balance: 10400 }, { account_id: IDS.ea, balance: 2500 },
-          { account_id: IDS.cc, balance: 3500 }, { account_id: IDS.db, balance: 22200 },
+          { account_id: IDS.cc, balance: 3500 }, { account_id: IDS.db, balance: 22200 }, { account_id: IDS.ta, balance: -9800 },
         ])
       case 'owner_totals': return json([])
       case 'transactions': return json([])
@@ -181,6 +220,7 @@ async function handle(route: Route, mock: Mock) {
       case 'scheduled_items': return json(scheduledItems)
       case 'allocations': return json(mock.options.allocations ?? [])
       case 'account_allocation_totals': return json(mock.options.allocationTotals ?? [])
+      case 'card_statements': return json(mock.options.cardStatements ?? [])
       default:
         mock.unmocked.push(`tabla ${table}`)
         return json({ message: 'no simulado' }, 404)

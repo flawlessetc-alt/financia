@@ -49,7 +49,7 @@ export function CapturePage() {
         </Notice>
       ) : (
         <Card>
-          <TransactionForm mode="create" initialKind={initial} />
+          <TransactionForm mode="create" initialKind={initial} initialToAccountId={params.get('hacia') ?? undefined} />
         </Card>
       )}
     </div>

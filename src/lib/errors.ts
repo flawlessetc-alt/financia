@@ -38,6 +38,8 @@ const MESSAGES: Record<string, string> = {
   occurrence_closed: 'Esa fecha ya está confirmada o saltada.',
   allocation_exceeds_balance: 'No alcanza: lo apartado en la cuenta no puede pasar su saldo.',
   allocation_released: 'Ese apartado ya se liberó.',
+  card_cutoff_mismatch: 'Esa fecha no corresponde a un corte de la tarjeta. Revisa el día de corte.',
+  installment_linked: 'Esta compra es a meses: solo se puede cambiar la descripción, la categoría y las notas. Para cambiar lo demás, anúlala y vuelve a capturarla.',
   unknown: 'Algo salió mal. Intenta de nuevo en un momento.',
 }
 
