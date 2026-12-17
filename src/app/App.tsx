@@ -6,6 +6,7 @@ import { Notice } from '@/components/ui/notice'
 import { LoginPage, SignUpPage } from '@/features/auth/AuthPages'
 import { AccountDetailPage, AccountsPage, NewAccountPage } from '@/features/finance/AccountsPages'
 import { CategoriesPage, MorePage, SharedSavingsPage } from '@/features/finance/OtherPages'
+import { NewScheduledItemPage, PlanningPage, ScheduledItemPage } from '@/features/finance/PlanningPages'
 import { CapturePage, TransactionDetailPage, TransactionsPage } from '@/features/finance/TransactionsPages'
 import { HomePage } from '@/features/home/HomePage'
 import { AcceptInvitationPage, CreateHouseholdPage, HouseholdPage } from '@/features/household/HouseholdPages'
@@ -77,6 +78,9 @@ export function App() {
           <Route path="registrar" element={<CapturePage />} />
           <Route path="movimientos" element={<TransactionsPage />} />
           <Route path="movimientos/:id" element={<TransactionDetailPage />} />
+          <Route path="planeacion" element={<PlanningPage />} />
+          <Route path="planeacion/nuevo" element={<NewScheduledItemPage />} />
+          <Route path="planeacion/:id" element={<ScheduledItemPage />} />
           <Route path="cuentas" element={<AccountsPage />} />
           <Route path="cuentas/nueva" element={<NewAccountPage />} />
           <Route path="cuentas/:id" element={<AccountDetailPage />} />

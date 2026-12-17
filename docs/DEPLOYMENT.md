@@ -29,6 +29,7 @@ Pruebas desde la terminal (se revierten solas):
 ```powershell
 npx.cmd supabase db query --remote --yes -f supabase/tests/fase1_pruebas.sql
 npx.cmd supabase db query --remote --yes -f supabase/tests/fase2a_pruebas.sql
+npx.cmd supabase db query --remote --yes -f supabase/tests/fase2b_pruebas.sql
 ```
 La contraseña de la base va en tu gestor de contraseñas; no se guarda en el repositorio.
 

@@ -14,6 +14,7 @@ import { todayMx, formatDay } from '@/lib/dates'
 import { formatMoney, parseAmountInput } from '@/lib/money'
 import { useOperation } from '@/lib/rpc'
 import { useMembership } from '@/app/household'
+import { AllocationsSection } from './Allocations'
 import { ACCOUNT_KIND_LABEL, type Account, type AccountKind, useAccountEntries, useBalances, useOwnerTotals } from './data'
 import { accountLabel, BalanceText, describeTransaction, Loading, ownerLabel, PageHeader, SignedAmount, sortOwners, useLookups } from './ui'
 
@@ -260,6 +261,8 @@ export function AccountDetailPage() {
         </div>
       )}
       {canManage && editing && <EditAccountForm account={account} onDone={() => setEditing(false)} />}
+
+      {!account.archived_at && <AllocationsSection account={account} canManage={canManage} />}
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">Movimientos</h2>

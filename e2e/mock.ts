@@ -1,0 +1,245 @@
+import { test as base, type Page, type Route } from '@playwright/test'
+
+/**
+ * Supabase simulado para las pruebas en navegador (decisión P4b).
+ * Solo datos ficticios. Las cifras de "disponible" las calcula la base real
+ * (y las prueban los archivos de supabase/tests); aquí solo se comprueba que
+ * la app pide lo correcto y muestra lo que recibe.
+ */
+
+export const FAKE_SUPABASE = 'http://127.0.0.1:54399'
+
+export const IDS = {
+  userA: '00000000-0000-4000-8000-0000000000a1',
+  memberA: '00000000-0000-4000-8000-0000000000a2',
+  memberB: '00000000-0000-4000-8000-0000000000b2',
+  household: '00000000-0000-4000-8000-000000000001',
+  ownerA: '00000000-0000-4000-8000-0000000000a3',
+  ownerB: '00000000-0000-4000-8000-0000000000b3',
+  ownerC: '00000000-0000-4000-8000-0000000000c3',
+  da: '00000000-0000-4000-8000-0000000000d1',
+  ea: '00000000-0000-4000-8000-0000000000d2',
+  cc: '00000000-0000-4000-8000-0000000000d3',
+  db: '00000000-0000-4000-8000-0000000000d4',
+  catSueldo: '00000000-0000-4000-8000-0000000000e1',
+  catInternet: '00000000-0000-4000-8000-0000000000e2',
+  catSalud: '00000000-0000-4000-8000-0000000000e3',
+  itemInternet: '00000000-0000-4000-8000-0000000000f1',
+  itemSueldo: '00000000-0000-4000-8000-0000000000f2',
+  itemTandaB: '00000000-0000-4000-8000-0000000000f3',
+  itemLuz: '00000000-0000-4000-8000-0000000000f4',
+  allocation: '00000000-0000-4000-8000-0000000000a9',
+}
+
+const owners = [
+  { id: IDS.ownerA, kind: 'member', member_id: IDS.memberA, display_name: 'Ana', status: 'active' },
+  { id: IDS.ownerB, kind: 'member', member_id: IDS.memberB, display_name: 'Beto', status: 'active' },
+  { id: IDS.ownerC, kind: 'shared', member_id: null, display_name: 'Ahorro común', status: 'active' },
+]
+
+const account = (id: string, name: string, kind: string, owner_id: string, is_liquid: boolean) => ({
+  id, name, kind, owner_id, is_liquid, counterpart_owner_id: null, counterparty_id: null,
+  institution: null, last4: null, archived_at: null, version: 1,
+})
+
+const accounts = [
+  account(IDS.da, 'Débito Ana', 'checking', IDS.ownerA, true),
+  account(IDS.ea, 'Efectivo Ana', 'cash', IDS.ownerA, true),
+  account(IDS.cc, 'Cuenta común', 'savings', IDS.ownerC, false),
+  account(IDS.db, 'Débito Beto', 'checking', IDS.ownerB, true),
+]
+
+const categories = [
+  { id: IDS.catSueldo, name: 'Sueldo', kind: 'income', system_key: null, is_member_internal: false, archived_at: null, version: 1 },
+  { id: IDS.catInternet, name: 'Teléfono e internet', kind: 'expense', system_key: null, is_member_internal: false, archived_at: null, version: 1 },
+  { id: IDS.catSalud, name: 'Salud', kind: 'expense', system_key: null, is_member_internal: false, archived_at: null, version: 1 },
+]
+
+const item = (id: string, purpose: string, title: string, owner_id: string, amount: number | null, recurrence: string,
+  starts_on: string, account_id: string | null, category_id: string | null) => ({
+  id, purpose, direction: purpose === 'income' ? 'inflow' : 'outflow', title, owner_id, expected_amount: amount,
+  amount_is_estimate: false, account_id, to_account_id: null, category_id, recurrence, starts_on, ends_on: null,
+  notes: null, archived_at: null, created_by: IDS.memberA, version: 1,
+})
+
+export const scheduledItems = [
+  item(IDS.itemSueldo, 'income', 'Sueldo', IDS.ownerA, 10000, 'semimonthly', '2026-12-15', IDS.da, IDS.catSueldo),
+  item(IDS.itemInternet, 'expense', 'Internet', IDS.ownerA, 600, 'monthly', '2026-12-10', IDS.da, IDS.catInternet),
+  item(IDS.itemTandaB, 'expense', 'Tanda de Beto', IDS.ownerB, 1000, 'monthly', '2026-12-20', IDS.db, IDS.catSalud),
+  item(IDS.itemLuz, 'expense', 'Luz', IDS.ownerA, null, 'once', '2026-12-22', IDS.da, IDS.catInternet),
+]
+
+const occurrence = (it: (typeof scheduledItems)[number], due_date: string, fortnight_start: string,
+  extra: Partial<Record<string, unknown>> = {}) => ({
+  item_id: it.id, due_date, fortnight_start, occurrence_id: null, occurrence_version: 0, title: it.title,
+  purpose: it.purpose, direction: it.direction, owner_id: it.owner_id, account_id: it.account_id,
+  to_account_id: null, category_id: it.category_id, amount_is_estimate: false, expected_amount: it.expected_amount,
+  confirmed_amount: 0, pending_amount: it.expected_amount ?? 0, status: 'pending', is_overdue: false, is_waived: false,
+  item_version: 1, ...extra,
+})
+
+export const plannedOccurrences = [
+  occurrence(scheduledItems[1]!, '2026-12-10', '2026-12-01', { is_overdue: true }),
+  occurrence(scheduledItems[0]!, '2026-12-15', '2026-12-01'),
+  occurrence(scheduledItems[2]!, '2026-12-20', '2026-12-16'),
+  occurrence(scheduledItems[3]!, '2026-12-22', '2026-12-16'),
+  occurrence(scheduledItems[0]!, '2026-12-31', '2026-12-16'),
+]
+
+/** Respuesta de availability para la vista personal de Ana (cifras de la base). */
+export const availabilityMe = {
+  view: 'member', owner_ids: [IDS.ownerA], as_of: '2026-12-14', horizon: '2026-12-15', horizon_reason: 'next_income',
+  real: 12900, allocated: 2000, committed: 2100, overdue: 600, unknown_amount_count: 1, available: 8800,
+  expected_income: 10000, projected_at_horizon: 18800, receivable: 7000, payable: 0, debts: 5000,
+  next_income: { date: '2026-12-15', amount: 10000, unknown_amount: false, titles: ['Sueldo'] },
+  items: [
+    { item_id: IDS.itemInternet, due_date: '2026-12-10', direction: 'outflow', purpose: 'expense', title: 'Internet', owner_id: IDS.ownerA,
+      expected_amount: 600, confirmed_amount: 0, pending_amount: 600, status: 'pending', amount_is_estimate: false, is_overdue: true },
+    { item_id: IDS.itemSueldo, due_date: '2026-12-15', direction: 'inflow', purpose: 'income', title: 'Sueldo', owner_id: IDS.ownerA,
+      expected_amount: 10000, confirmed_amount: 0, pending_amount: 10000, status: 'pending', amount_is_estimate: false, is_overdue: false },
+  ],
+}
+
+export const availabilityJoint = {
+  ...availabilityMe, view: 'joint', owner_ids: [IDS.ownerA, IDS.ownerB, IDS.ownerC], horizon: '2026-12-31',
+  horizon_reason: 'end_of_month', real: 35100, committed: 3100, overdue: 0, unknown_amount_count: 0, available: 30000,
+  expected_income: 32000, projected_at_horizon: 61900, receivable: 0, payable: 0, next_income: null, items: [],
+}
+
+export interface RpcCall {
+  fn: string
+  body: Record<string, unknown>
+}
+
+export interface MockOptions {
+  availability?: (body: Record<string, unknown>) => unknown
+  rpc?: Record<string, (body: Record<string, unknown>) => { status?: number; json: unknown }>
+  allocations?: unknown[]
+  allocationTotals?: unknown[]
+}
+
+export interface Mock {
+  calls: RpcCall[]
+  unmocked: string[]
+  options: MockOptions
+}
+
+function fakeJwt(): string {
+  const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
+  const exp = Math.floor(Date.now() / 1000) + 24 * 3600
+  return `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: IDS.userA, role: 'authenticated', aud: 'authenticated', exp })}.firma-ficticia`
+}
+
+async function handle(route: Route, mock: Mock) {
+  const request = route.request()
+  const url = new URL(request.url())
+  const path = url.pathname
+  const json = (body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+
+  if (path.startsWith('/rest/v1/rpc/')) {
+    const fn = path.slice('/rest/v1/rpc/'.length)
+    const body = (request.postDataJSON() ?? {}) as Record<string, unknown>
+    mock.calls.push({ fn, body })
+    const custom = mock.options.rpc?.[fn]
+    if (custom) {
+      const r = custom(body)
+      return json(r.json, r.status ?? 200)
+    }
+    if (fn === 'availability') {
+      return json(mock.options.availability ? mock.options.availability(body) : body.p_view === 'joint' ? availabilityJoint : availabilityMe)
+    }
+    if (fn === 'planned_occurrences') return json(plannedOccurrences)
+    if (fn === 'get_operation_result') return json(null)
+    mock.unmocked.push(`rpc ${fn}`)
+    return json({ message: 'no simulado' }, 404)
+  }
+
+  if (path.startsWith('/rest/v1/')) {
+    const table = path.slice('/rest/v1/'.length)
+    const select = url.searchParams.get('select') ?? ''
+    switch (table) {
+      case 'household_members':
+        if (select.includes('households')) {
+          return json({ id: IDS.memberA, role: 'admin', household_id: IDS.household, households: { id: IDS.household, name: 'Casa de prueba' } })
+        }
+        return json([
+          { id: IDS.memberA, profiles: { display_name: 'Ana' } },
+          { id: IDS.memberB, profiles: { display_name: 'Beto' } },
+        ])
+      case 'economic_owners': return json(owners)
+      case 'accounts': return json(accounts)
+      case 'categories': return json(categories)
+      case 'account_balances':
+        return json([
+          { account_id: IDS.da, balance: 10400 }, { account_id: IDS.ea, balance: 2500 },
+          { account_id: IDS.cc, balance: 3500 }, { account_id: IDS.db, balance: 22200 },
+        ])
+      case 'owner_totals': return json([])
+      case 'transactions': return json([])
+      case 'transaction_entries': return json([])
+      case 'correction_proposals': return json([])
+      case 'scheduled_items': return json(scheduledItems)
+      case 'allocations': return json(mock.options.allocations ?? [])
+      case 'account_allocation_totals': return json(mock.options.allocationTotals ?? [])
+      default:
+        mock.unmocked.push(`tabla ${table}`)
+        return json({ message: 'no simulado' }, 404)
+    }
+  }
+
+  if (path.startsWith('/auth/v1/')) {
+    mock.unmocked.push(`auth ${path}`)
+    return json({}, 200)
+  }
+  mock.unmocked.push(path)
+  return route.abort()
+}
+
+/** Abre una sesión ficticia de Ana y simula Supabase. */
+export async function setupMock(page: Page, options: MockOptions = {}): Promise<Mock> {
+  const mock: Mock = { calls: [], unmocked: [], options }
+  const session = {
+    access_token: fakeJwt(),
+    token_type: 'bearer',
+    expires_in: 24 * 3600,
+    expires_at: Math.floor(Date.now() / 1000) + 24 * 3600,
+    refresh_token: 'refresh-ficticio',
+    user: {
+      id: IDS.userA, aud: 'authenticated', role: 'authenticated', email: 'ana@financia.test',
+      user_metadata: { display_name: 'Ana' }, app_metadata: {}, created_at: '2026-12-01T00:00:00Z',
+    },
+  }
+  // supabase-js guarda la sesión en "sb-<primera parte del host>-auth-token".
+  await page.addInitScript((value) => {
+    window.localStorage.setItem('sb-127-auth-token', value)
+  }, JSON.stringify(session))
+
+  await page.route(`${FAKE_SUPABASE}/**`, (route) => handle(route, mock))
+  // Red de seguridad: nada puede salir hacia un proyecto real de Supabase.
+  await page.route(/supabase\.co/, (route) => {
+    mock.unmocked.push(`REAL ${route.request().url()}`)
+    return route.abort()
+  })
+  // Tiempo real: se acepta la conexión y no se envían avisos.
+  await page.routeWebSocket(/\/realtime\/v1\/websocket/, () => {})
+  return mock
+}
+
+/** Día fijo de las pruebas: los datos simulados están pensados para esta fecha. */
+export const TODAY = '2026-12-14T12:00:00-06:00'
+
+export const test = base.extend<{ mock: Mock }>({
+  // auto: toda prueba usa el Supabase simulado, aunque no pida "mock".
+  mock: [
+    async ({ page }, use) => {
+      await page.clock.setFixedTime(new Date(TODAY))
+      const mock = await setupMock(page)
+      await use(mock)
+      // Ninguna petición puede quedar sin simular.
+      if (mock.unmocked.length > 0) throw new Error(`Peticiones sin simular: ${mock.unmocked.join(', ')}`)
+    },
+    { auto: true },
+  ],
+})
+
+export { expect } from '@playwright/test'

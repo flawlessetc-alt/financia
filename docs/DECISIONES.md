@@ -34,6 +34,11 @@ Cada decisión aprobada por el propietario queda aquí, con fecha y su efecto t�
 | 2026-12-13 | D3c-bis | La opción "dividir un gasto" **se pospone** junto con D3b | La captura de la Fase 2 no ofrece reparto |
 | 2026-12-13 | D11b | Se mantiene un solo proyecto Supabase también para datos reales. Al terminar la entrega 2A se borran los mensajes de la pantalla "Prueba" (con autorización) y empieza la captura real | Las pruebas SQL siempre en transacciones revertidas; respaldo antes de cada migración (D16) |
 | 2026-12-13 | P4 | Pruebas automáticas en navegador con Playwright a partir de la entrega 2B | Dependencia de desarrollo; se instala con autorización |
+| 2026-12-13 | D24 | Repeticiones de ingresos y pagos programados: una sola vez · cada semana · cada 2 semanas · cada quincena (día 15 y último día del mes) · cada mes en un día fijo (si el mes no tiene ese día, se usa el último) | `scheduled_items.recurrence` ∈ `once`, `weekly`, `biweekly`, `semimonthly`, `monthly`; las ocurrencias se calculan en la base |
+| 2026-12-13 | D25 | En la vista "Ahorro común" cuentan **todas** sus cuentas (sean de ahorro o no). En la vista "Juntos" sigue D7 | "Tienes" del ahorro común = Σ saldos de sus cuentas `cash`/`checking`/`savings`; en "Juntos" solo las marcadas como disponibles |
+| 2026-12-13 | D26 | Una aportación programada al ahorro común **es compromiso** en la vista personal de quien aporta; en "Juntos" no se descuenta (queda entre ustedes) | Ocurrencias `outflow` con destino al ahorro común entran al comprometido personal y se excluyen en "Juntos" (F.1: acreedor ∈ O) |
+| 2026-12-13 | P4b | Las pruebas en navegador (Playwright) usan **respuestas simuladas** de Supabase: no tocan la base real. Los cálculos y la seguridad los cubren las pruebas SQL | `@playwright/test` como dependencia de desarrollo; las pruebas apuntan a una URL de Supabase ficticia para que ninguna petición llegue a producción |
+| 2026-12-13 | D27 | Ingresos y pagos programados siguen D2: cada persona crea, cambia y confirma los suyos; los del ahorro común, cualquiera de las dos. La otra persona solo los ve | Validación `can_act_for_owner` en las RPC de planeación |
 
 ## Decisiones técnicas tomadas durante la implementación
 

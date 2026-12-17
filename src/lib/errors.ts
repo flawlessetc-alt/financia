@@ -34,6 +34,10 @@ const MESSAGES: Record<string, string> = {
   transaction_void: 'Este movimiento ya está anulado.',
   proposal_pending: 'Ya hay una propuesta de corrección pendiente para este movimiento.',
   proposal_closed: 'Esa propuesta ya se resolvió.',
+  schedule_archived: 'Ese programado está archivado. Reactívalo para usarlo.',
+  occurrence_closed: 'Esa fecha ya está confirmada o saltada.',
+  allocation_exceeds_balance: 'No alcanza: lo apartado en la cuenta no puede pasar su saldo.',
+  allocation_released: 'Ese apartado ya se liberó.',
   unknown: 'Algo salió mal. Intenta de nuevo en un momento.',
 }
 

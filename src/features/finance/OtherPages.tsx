@@ -1,4 +1,4 @@
-import { ChevronRight, FolderTree, LogOut, PiggyBank, RefreshCw, Users } from 'lucide-react'
+import { ChevronRight, FolderTree, LogOut, PiggyBank, RefreshCw, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -192,6 +192,7 @@ function CategoryRow({ category }: { category: Category }) {
 // ---------------------------------------------------------------------
 
 const MORE_LINKS = [
+  { to: '/cuentas', label: 'Cuentas', description: 'Saldos, apartados y movimientos de cada cuenta.', Icon: Wallet },
   { to: '/ahorro-comun', label: 'Ahorro común', description: 'Historial de lo ahorrado entre las dos personas.', Icon: PiggyBank },
   { to: '/categorias', label: 'Categorías', description: 'Agregar, renombrar o archivar.', Icon: FolderTree },
   { to: '/espacio', label: 'Espacio', description: 'Integrantes e invitaciones.', Icon: Users },

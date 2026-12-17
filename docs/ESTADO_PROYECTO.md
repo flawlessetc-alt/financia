@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 13 de diciembre de 2026
-**Fase actual:** 2 — MVP financiero · Entrega 2A (cuentas y movimientos) en curso
+**Fase actual:** 2 — MVP financiero · Entrega 2A publicada · Entrega 2B (planeación y disponible) publicada
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -54,3 +54,15 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Script `scripts/local-db/probar-migraciones.ps1` (prueba de migraciones en base temporal local) | ✔ |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 13-dic-2026 (respaldo `2026-12-13_antes-2A`) |
 | Borrar los mensajes de la pantalla "Prueba" antes de capturar datos reales (D11b) | ✔ 13-dic-2026: 4 mensajes borrados (quedan en el respaldo `2026-12-13_antes-2A`) |
+
+### Entrega 2B — Planeación y disponible
+
+| Entregable | Estado |
+|---|---|
+| Decisiones D24–D27 (repeticiones, vista "Ahorro común", aportación programada, permisos de planeación) | ✔ 13-dic-2026 en `DECISIONES.md` |
+| Migración `20261213230000_fase2b_planeacion.sql`: programados (`scheduled_items`) con repetición, fechas con estado propio (`scheduled_occurrences`), apartados (`allocations`), disponible por vista (`availability`), proyectado (`projected_balance`), calendario (`planned_occurrences`), confirmar/saltar/reabrir/importe por fecha, anulación que regresa la fecha a pendiente (E.13), INV-7 | ✔ aplicada en Supabase el 16-dic-2026 |
+| Pruebas `supabase/tests/fase2b_pruebas.sql`: fechas y quincenas (DSP-14, bisiesto), DSP-01..07 y 10..13 ajustados, D4/D4b/D23/D25/D26/D27, confirmación (IDEM-07, CONC-02, parcial, anulación), apartados, validaciones, aislamiento SEC-26..35, INV-7 | ✔ pasan en base local y en Supabase (16-dic-2026) junto con fase 1 y 2A; no dejan datos |
+| Pantallas: Inicio con "Puedes usar hasta…" y selector Yo / la otra persona / Juntos / Ahorro común, desglose, próximo ingreso, pagos, proyectado; Planeación por quincena con vencidos, confirmar (también parcial), saltar, reabrir y poner importe; alta y edición de programados; apartados en el detalle de cuenta; navegación móvil Inicio · Movimientos · (+) · Planeación · Más | ✔ código · typecheck, 18 pruebas unitarias y build OK |
+| Pruebas automáticas en navegador (Playwright, P4b): `npm run test:e2e`, 14 pruebas × celular y escritorio, con Supabase simulado (sin tocar la base real), día fijo 14-dic-2026, sobre una compilación de producción (`dist-e2e`) | ✔ 28/28 pasan (dos corridas seguidas) |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 16-dic-2026 (respaldo `2026-12-16_antes-2B`) |
+| Fuera de la 2B: compromisos de tarjeta (DSP-05 con tarjeta, DSP-08) → entrega 2C | — |

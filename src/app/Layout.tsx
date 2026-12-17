@@ -1,4 +1,4 @@
-import { FolderTree, Home, LayoutGrid, List, LogOut, PiggyBank, Plus, RefreshCw, Users, Wallet, Wifi, WifiOff } from 'lucide-react'
+import { CalendarClock, FolderTree, Home, LayoutGrid, List, LogOut, PiggyBank, Plus, RefreshCw, Users, Wallet, Wifi, WifiOff } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
@@ -10,6 +10,7 @@ const NAV = [
   { to: '/', label: 'Inicio', Icon: Home },
   { to: '/movimientos', label: 'Movimientos', Icon: List },
   { to: '/registrar', label: 'Registrar', Icon: Plus },
+  { to: '/planeacion', label: 'Planeación', Icon: CalendarClock },
   { to: '/cuentas', label: 'Cuentas', Icon: Wallet },
   { to: '/ahorro-comun', label: 'Ahorro común', Icon: PiggyBank },
   { to: '/categorias', label: 'Categorías', Icon: FolderTree },
@@ -17,12 +18,12 @@ const NAV = [
   { to: '/prueba-sincronizacion', label: 'Prueba', Icon: RefreshCw },
 ]
 
-/** Barra inferior (celular): Inicio · Movimientos · (+) · Cuentas · Más. */
+/** Barra inferior (celular): Inicio · Movimientos · (+) · Planeación · Más (plan 2A/2B). */
 const MOBILE_NAV = [
   { to: '/', label: 'Inicio', Icon: Home },
   { to: '/movimientos', label: 'Movimientos', Icon: List },
   { to: '/registrar', label: 'Registrar', Icon: Plus, primary: true },
-  { to: '/cuentas', label: 'Cuentas', Icon: Wallet },
+  { to: '/planeacion', label: 'Planeación', Icon: CalendarClock },
   { to: '/mas', label: 'Más', Icon: LayoutGrid },
 ]
 

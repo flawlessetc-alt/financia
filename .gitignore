@@ -1,8 +1,12 @@
-# Dependencias y compilación
+# Dependencias y compilaciÃ³n
 node_modules/
 dist/
+dist-e2e/
 dev-dist/
 coverage/
+test-results/
+playwright-report/
+blob-report/
 *.tsbuildinfo
 
 # Variables de entorno: NUNCA subir valores reales
