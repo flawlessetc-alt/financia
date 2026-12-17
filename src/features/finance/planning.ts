@@ -9,7 +9,7 @@ import type { CycleStatus } from './cards'
 // Los importes llegan calculados por la base; aquí no se suman ni restan.
 // ---------------------------------------------------------------------
 
-export type Purpose = 'income' | 'expense' | 'contribution'
+export type Purpose = 'income' | 'expense' | 'contribution' | 'debt_payment'
 export type Recurrence = 'once' | 'weekly' | 'biweekly' | 'semimonthly' | 'monthly'
 export type OccurrenceStatus = 'pending' | 'partial' | 'confirmed' | 'skipped'
 export type ViewKind = 'member' | 'shared' | 'joint'
@@ -207,6 +207,7 @@ export const PURPOSE_LABEL: Record<Purpose, string> = {
   income: 'Ingreso',
   expense: 'Pago',
   contribution: 'Aportación al ahorro común',
+  debt_payment: 'Pago de deuda',
 }
 
 export const RECURRENCE_LABEL: Record<Recurrence, string> = {

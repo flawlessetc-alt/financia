@@ -1,6 +1,6 @@
 import { AlertTriangle, CalendarClock, Check, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { useMembership } from '@/app/household'
 import { Button } from '@/components/ui/button'
@@ -31,6 +31,11 @@ const MONEY: Account['kind'][] = ['cash', 'checking', 'savings']
 const MONEY_AND_CARD: Account['kind'][] = ['cash', 'checking', 'savings', 'credit_card']
 
 type Lookups = ReturnType<typeof useLookups>
+
+/** Un pago de deuda se ve y se paga desde su deuda (capital + intereses). */
+function itemPath(item: { id: string; purpose: Purpose; to_account_id: string | null }): string {
+  return item.purpose === 'debt_payment' && item.to_account_id ? `/deudas/${item.to_account_id}` : `/planeacion/${item.id}`
+}
 
 /** D27: cada persona maneja lo suyo; lo del ahorro común, cualquiera. */
 function canManageOwner(owner: Owner | undefined, myOwnerId: string | undefined): boolean {
@@ -182,7 +187,7 @@ function ItemList({ items, lookups }: { items: ScheduledItem[]; lookups: Lookups
   return (
     <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
       {items.map((item) => (
-        <Link key={item.id} to={`/planeacion/${item.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
+        <Link key={item.id} to={itemPath(item)} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
           <div className="min-w-0">
             <p className="truncate font-medium">{item.title}</p>
             <p className="truncate text-sm text-slate-500">
@@ -283,11 +288,12 @@ export function OccurrenceRow({ occurrence: o, lookups, showOwner = true }: { oc
     <div className="px-4 py-3" data-testid={`fecha-${o.item_id}-${o.due_date}`}>
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <Link to={`/planeacion/${o.item_id}`} className="block truncate font-medium hover:underline">{o.title}</Link>
+          <Link to={itemPath({ id: o.item_id, purpose: o.purpose, to_account_id: o.to_account_id })} className="block truncate font-medium hover:underline">{o.title}</Link>
           <p className="truncate text-sm text-slate-500">
             <span className="capitalize">{formatShortDay(o.due_date)}</span>
             {showOwner && ` · ${whoLabel(owner, lookups.myOwner?.id)}`}
             {o.purpose === 'contribution' && ' · aportación'}
+            {o.purpose === 'debt_payment' && ' · pago de deuda'}
             {o.is_overdue && <span className="ml-1 font-medium text-red-700">· vencido</span>}
             {o.status === 'partial' && <span className="ml-1">· {STATUS_LABEL.partial.toLowerCase()}</span>}
           </p>
@@ -295,7 +301,16 @@ export function OccurrenceRow({ occurrence: o, lookups, showOwner = true }: { oc
         <AmountText o={o} />
       </div>
 
-      {canManage && panel === 'none' && (open || o.is_waived) && (
+      {canManage && panel === 'none' && open && o.purpose === 'debt_payment' && o.to_account_id && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Link to={`/deudas/${o.to_account_id}?pagar=${o.due_date}`}><Button size="sm">Registrar pago</Button></Link>
+          {o.expected_amount === null && <Button size="sm" variant="outline" onClick={() => setPanel('amount')}>Poner importe</Button>}
+          <Button size="sm" variant="ghost" loading={update.isPending} onClick={() => change('skip')}>
+            {o.status === 'partial' ? 'Ya no se espera el resto' : 'Saltar esta vez'}
+          </Button>
+        </div>
+      )}
+      {canManage && panel === 'none' && (open || o.is_waived) && !(open && o.purpose === 'debt_payment') && (
         <div className="mt-2 flex flex-wrap gap-2">
           {open && o.expected_amount !== null && (
             <Button size="sm" onClick={() => setPanel('confirm')}>{o.direction === 'inflow' ? 'Ya llegó' : 'Ya lo pagué'}</Button>
@@ -676,6 +691,7 @@ export function ScheduledItemPage() {
   if (lookups.loading || items.isPending) return <Loading />
   const item = items.data?.find((i) => i.id === id)
   if (!item) return <Notice tone="error">No encontramos este programado.</Notice>
+  if (item.purpose === 'debt_payment' && item.to_account_id) return <Navigate to={`/deudas/${item.to_account_id}`} replace />
 
   const owner = lookups.ownerById.get(item.owner_id)
   const canManage = canManageOwner(owner, lookups.myOwner?.id)

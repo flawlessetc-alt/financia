@@ -25,6 +25,7 @@ import {
   useTransactions,
 } from './data'
 import { AttachmentsSection } from './AttachmentsSection'
+import { useDebtsOverview } from './debts'
 import { isReconciled, useReconciledUntil } from './reconciliation'
 import { TransactionForm } from './TransactionForm'
 import { accountLabel, Loading, ownerLabel, PageHeader, sortOwners, TransactionList, useLookups } from './ui'
@@ -192,6 +193,7 @@ export function TransactionDetailPage() {
         {tx.status === 'void' && (
           <Notice tone="info">Anulado{tx.void_reason ? `: ${tx.void_reason}` : ''}. Ya no cuenta en los saldos, pero queda en el historial.</Notice>
         )}
+        {tx.debt_id && <DebtLink debtId={tx.debt_id} isInterest={tx.type === 'expense'} />}
         {tx.replaces_transaction_id && (
           <p className="mt-2 text-sm">
             Corrige un movimiento anulado. <Link to={`/movimientos/${tx.replaces_transaction_id}`} className="font-medium text-brand-700">Ver el original</Link>
@@ -380,5 +382,17 @@ function TransactionHistory({ tx, who }: { tx: Transaction; who: (id: string) =>
         })}
       </ol>
     </section>
+  )
+}
+
+/** Movimiento que es parte del pago de una deuda (capital o intereses). */
+function DebtLink({ debtId, isInterest }: { debtId: string; isInterest: boolean }) {
+  const overview = useDebtsOverview()
+  const debt = overview.data?.debts.find((d) => d.id === debtId)
+  return (
+    <p className="mt-2 text-sm">
+      {isInterest ? 'Intereses y comisiones' : 'Capital'} de un pago de deuda{debt ? ` (${debt.name})` : ''}.{' '}
+      {debt && <Link to={`/deudas/${debt.account_id}`} className="font-medium text-brand-700">Ver la deuda</Link>}
+    </p>
   )
 }

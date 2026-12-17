@@ -41,6 +41,8 @@ const MESSAGES: Record<string, string> = {
   card_cutoff_mismatch: 'Esa fecha no corresponde a un corte de la tarjeta. Revisa el día de corte.',
   reconciled: 'Este movimiento ya está conciliado: el importe, la fecha y la cuenta no se cambian. Usa "Anular y reemplazar".',
   installment_linked: 'Esta compra es a meses: solo se puede cambiar la descripción, la categoría y las notas. Para cambiar lo demás, anúlala y vuelve a capturarla.',
+  debt_exists: 'Esta cuenta ya tiene los datos de su deuda.',
+  debt_linked: 'Este movimiento es parte del pago de una deuda: así ya no cuadraría con ella. Anula el pago completo desde la deuda y regístralo de nuevo.',
   unknown: 'Algo salió mal. Intenta de nuevo en un momento.',
 }
 

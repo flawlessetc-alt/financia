@@ -220,6 +220,7 @@ function AvailabilityCard({ data, view, otherName }: { data: Availability; view:
                     {p.is_overdue && <span className="ml-1 font-medium text-red-700">· vencido</span>}
                     {p.status === 'partial' && ' · parcial'}
                     {p.purpose === 'contribution' && ' · aportación'}
+                    {p.purpose === 'debt_payment' && ' · pago de deuda'}
                     {p.purpose === 'card_payment' && ` · pago de tarjeta${p.cutoff_date ? ` (corte ${formatShortDay(p.cutoff_date)})` : ''}`}
                   </p>
                 </div>

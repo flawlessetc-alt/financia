@@ -17,6 +17,7 @@ const accounts = () => import('@/features/finance/AccountsPages')
 const other = () => import('@/features/finance/OtherPages')
 const planning = () => import('@/features/finance/PlanningPages')
 const transactions = () => import('@/features/finance/TransactionsPages')
+const debts = () => import('@/features/finance/DebtPages')
 const AccountsPage = page(accounts, 'AccountsPage')
 const NewAccountPage = page(accounts, 'NewAccountPage')
 const AccountDetailPage = page(accounts, 'AccountDetailPage')
@@ -29,6 +30,9 @@ const ScheduledItemPage = page(planning, 'ScheduledItemPage')
 const CapturePage = page(transactions, 'CapturePage')
 const TransactionsPage = page(transactions, 'TransactionsPage')
 const TransactionDetailPage = page(transactions, 'TransactionDetailPage')
+const DebtsPage = page(debts, 'DebtsPage')
+const NewDebtPage = page(debts, 'NewDebtPage')
+const DebtDetailPage = page(debts, 'DebtDetailPage')
 const SyncTestPage = page(() => import('@/features/sync/SyncTestPage'), 'SyncTestPage')
 const auth = () => import('@/features/auth/AuthPages')
 const household = () => import('@/features/household/HouseholdPages')
@@ -104,6 +108,9 @@ export function App() {
           <Route path="planeacion" element={<PlanningPage />} />
           <Route path="planeacion/nuevo" element={<NewScheduledItemPage />} />
           <Route path="planeacion/:id" element={<ScheduledItemPage />} />
+          <Route path="deudas" element={<DebtsPage />} />
+          <Route path="deudas/nueva" element={<NewDebtPage />} />
+          <Route path="deudas/:accountId" element={<DebtDetailPage />} />
           <Route path="cuentas" element={<AccountsPage />} />
           <Route path="cuentas/nueva" element={<NewAccountPage />} />
           <Route path="cuentas/:id" element={<AccountDetailPage />} />

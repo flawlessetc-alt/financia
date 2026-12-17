@@ -1,4 +1,4 @@
-import { CalendarClock, FolderTree, Home, LayoutGrid, List, LogOut, PiggyBank, Plus, RefreshCw, Users, Wallet, Wifi, WifiOff } from 'lucide-react'
+import { CalendarClock, FolderTree, HandCoins, Home, LayoutGrid, List, LogOut, PiggyBank, Plus, RefreshCw, Users, Wallet, Wifi, WifiOff } from 'lucide-react'
 import { Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,7 @@ const NAV = [
   { to: '/movimientos', label: 'Movimientos', Icon: List },
   { to: '/registrar', label: 'Registrar', Icon: Plus },
   { to: '/planeacion', label: 'Planeación', Icon: CalendarClock },
+  { to: '/deudas', label: 'Deudas', Icon: HandCoins },
   { to: '/cuentas', label: 'Cuentas', Icon: Wallet },
   { to: '/ahorro-comun', label: 'Ahorro común', Icon: PiggyBank },
   { to: '/categorias', label: 'Categorías', Icon: FolderTree },
@@ -19,12 +20,13 @@ const NAV = [
   { to: '/prueba-sincronizacion', label: 'Prueba', Icon: RefreshCw },
 ]
 
-/** Barra inferior (celular): Inicio · Movimientos · (+) · Planeación · Más (plan 2A/2B). */
+/** Barra inferior (celular): Inicio · Movimientos · (+) · Planeación · Deudas · Más (Deudas entra en la Fase 3). */
 const MOBILE_NAV = [
   { to: '/', label: 'Inicio', Icon: Home },
   { to: '/movimientos', label: 'Movimientos', Icon: List },
   { to: '/registrar', label: 'Registrar', Icon: Plus, primary: true },
   { to: '/planeacion', label: 'Planeación', Icon: CalendarClock },
+  { to: '/deudas', label: 'Deudas', Icon: HandCoins },
   { to: '/mas', label: 'Más', Icon: LayoutGrid },
 ]
 
@@ -92,7 +94,7 @@ export function Layout() {
 
       {/* Móvil: barra inferior */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-6 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label="Navegación principal"
       >
         {MOBILE_NAV.map(({ to, label, Icon, primary }) => (
@@ -103,7 +105,7 @@ export function Layout() {
             aria-label={label}
             className={({ isActive }) =>
               cn(
-                'flex flex-col items-center gap-1 py-2.5 text-xs font-medium',
+                'flex min-w-0 flex-col items-center gap-1 py-2.5 text-[11px] font-medium tracking-tight',
                 isActive ? 'text-brand-700' : 'text-slate-500',
               )
             }

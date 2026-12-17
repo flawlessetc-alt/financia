@@ -283,6 +283,9 @@ export function AccountDetailPage() {
 
       {!account.archived_at && <AllocationsSection account={account} canManage={canManage} />}
       {!account.archived_at && <CardSection account={account} canManage={canManage} />}
+      {(account.kind === 'loan' || account.kind === 'external_balance') && (
+        <Link to={`/deudas/${account.id}`} className="inline-block text-sm font-medium text-brand-700">Ver la deuda: pagos, intereses y calendario</Link>
+      )}
       <ReconciliationSection account={account} canManage={canManage} />
 
       <section className="space-y-2">

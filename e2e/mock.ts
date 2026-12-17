@@ -33,6 +33,9 @@ export const IDS = {
   planTv: '00000000-0000-4000-8000-0000000000a8',
   txTv: '00000000-0000-4000-8000-0000000000a7',
   statementDec: '00000000-0000-4000-8000-0000000000a6',
+  pa: '00000000-0000-4000-8000-0000000000d6',
+  debtPa: '00000000-0000-4000-8000-0000000000a5',
+  itemPa: '00000000-0000-4000-8000-0000000000f5',
 }
 
 const owners = [
@@ -53,6 +56,25 @@ const accounts = [
   account(IDS.db, 'Débito Beto', 'checking', IDS.ownerB, true),
   account(IDS.ta, 'Tarjeta Ana', 'credit_card', IDS.ownerA, false),
 ]
+
+/** Préstamo de Ana (3A): solo aparece si la prueba lo pide (withLoan). */
+export const loanAccount = account(IDS.pa, 'Préstamo auto', 'loan', IDS.ownerA, false)
+
+/** Respuesta de debts_overview con el préstamo de Ana (cifras de la base). */
+export const debtPa = {
+  id: IDS.debtPa, version: 1, account_id: IDS.pa, name: 'Préstamo auto', kind: 'loan', owner_id: IDS.ownerA, archived: false,
+  creditor: 'Banco Uno', original_amount: 60000, annual_rate: 24, contracted_on: '2026-06-01', maturity_on: '2028-06-01', notes: null,
+  owed: 50000, capital_paid: 0, interest_paid: 0, payments_count: 0, last_payment_on: null, overdue_count: 1, overdue_amount: 3000,
+  status: 'overdue', suggested_interest: 1000,
+  schedule: { item_id: IDS.itemPa, version: 1, expected_amount: 3000, recurrence: 'monthly', starts_on: '2026-12-10', ends_on: '2028-06-01', account_id: IDS.da },
+  next_payment: { due_date: '2026-12-10', expected_amount: 3000, pending_amount: 3000, status: 'pending', occurrence_version: 0 },
+}
+export const debtsOverview = {
+  as_of: '2026-12-14', total_owed: 59800,
+  by_owner: [{ owner_id: IDS.ownerA, owed: 59800 }],
+  debts: [debtPa],
+  cards: [{ account_id: IDS.ta, name: 'Tarjeta Ana', owner_id: IDS.ownerA, owed: 9800 }],
+}
 
 const categories = [
   { id: IDS.catSueldo, name: 'Sueldo', kind: 'income', system_key: null, is_member_internal: false, archived_at: null, version: 1 },
@@ -165,6 +187,10 @@ export interface MockOptions {
   noMembership?: boolean
   /** Respuesta de Storage (subir, firmar). */
   storage?: (path: string, method: string) => { status?: number; json: unknown } | undefined
+  /** Agrega el préstamo de Ana a las cuentas (3A). */
+  withLoan?: boolean
+  debtsOverview?: unknown
+  debtPayments?: unknown[]
 }
 
 export interface Mock {
@@ -206,6 +232,8 @@ async function handle(route: Route, mock: Mock) {
       })
     }
     if (fn === 'account_history') return json(mock.options.accountHistory ?? [])
+    if (fn === 'debts_overview') return json(mock.options.debtsOverview ?? { ...debtsOverview, debts: [], total_owed: 9800, by_owner: [{ owner_id: IDS.ownerA, owed: 9800 }] })
+    if (fn === 'debt_payments') return json(mock.options.debtPayments ?? [])
     if (fn === 'get_operation_result') return json(null)
     mock.unmocked.push(`rpc ${fn}`)
     return json({ message: 'no simulado' }, 404)
@@ -225,12 +253,13 @@ async function handle(route: Route, mock: Mock) {
           { id: IDS.memberB, profiles: { display_name: 'Beto' } },
         ])
       case 'economic_owners': return json(owners)
-      case 'accounts': return json(accounts)
+      case 'accounts': return json(mock.options.withLoan ? [...accounts, loanAccount] : accounts)
       case 'categories': return json(categories)
       case 'account_balances':
         return json([
           { account_id: IDS.da, balance: 10400 }, { account_id: IDS.ea, balance: 2500 },
           { account_id: IDS.cc, balance: 3500 }, { account_id: IDS.db, balance: 22200 }, { account_id: IDS.ta, balance: -9800 },
+          ...(mock.options.withLoan ? [{ account_id: IDS.pa, balance: -50000 }] : []),
         ])
       case 'owner_totals': return json(mock.options.ownerTotals ?? [])
       case 'transactions': {

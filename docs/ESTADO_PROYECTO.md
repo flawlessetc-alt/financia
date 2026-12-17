@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 16 de diciembre de 2026
-**Fase actual:** 3 — Deudas y acuerdos · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A en desarrollo
+**Fase actual:** 3 — Deudas y acuerdos · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso)
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -97,3 +97,15 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Entregable | Estado |
 |---|---|
 | Plan de la Fase 3 y decisiones D15, D34–D36 | ✔ aprobado 17-dic-2026 |
+
+### Entrega 3A — Deudas con capital e intereses
+
+| Entregable | Estado |
+|---|---|
+| Decisiones técnicas de 3A (pago en dos movimientos, calendario por deuda, interés sugerido) | ✔ 17-dic-2026 en `DECISIONES.md` |
+| Migración `20261218120000_fase3a_deudas.sql`: datos de la deuda (`debts`: acreedor, importe original, tasa, fechas); enlace de cada pago con su deuda (`transactions.debt_id`, `debt_payment_group`); calendario de pagos (`scheduled_items` con propósito `debt_payment`); funciones `create_debt`, `save_debt`, `create_debt_schedule`, `pay_debt`, `void_debt_payment`, `debt_payments`, `debts_overview` | ✔ aplicada en Supabase el 17-dic-2026 |
+| Pruebas `supabase/tests/fase3a_pruebas.sql`: DEU-01..11, SEC-53..65, idempotencia, auditoría, invariantes | ✔ las 6 (fase 1, 2A–2D, 3A) pasan en base local restaurada del respaldo y en Supabase (17-dic-2026); no dejan datos |
+| Pantallas: "Deudas" (en la barra del celular) con total, por titular y tarjetas; alta de préstamo o deuda con una persona; detalle con pagos, intereses pagados, calendario y "Registrar pago" (capital + intereses, con sugerencia); "Anular pago"; los pagos de deudas aparecen en Planeación y en el disponible y llevan a la deuda; los movimientos de un pago enlazan a su deuda | ✔ código · typecheck, 18 pruebas unitarias y build OK |
+| Pruebas en navegador: 10 nuevas (en total 45, cada una en celular y escritorio) | ✔ 90/90 pasan |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 17-dic-2026 (respaldo `2026-12-17_antes-3A`) |
+| Prueba de uso con datos ficticios (agregar una deuda, pagar con intereses, anular) | Pendiente (la hace la persona usuaria) |

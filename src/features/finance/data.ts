@@ -68,6 +68,8 @@ export interface Transaction {
   installment_plan_id: string | null
   /** Movimiento anulado al que este corrige (E.13). */
   replaces_transaction_id: string | null
+  debt_id?: string | null
+  debt_payment_group?: string | null
 }
 
 export interface Entry {
@@ -257,7 +259,7 @@ export interface TransactionFilters {
 }
 
 const TX_COLUMNS =
-  'id, type, operation_date, amount, account_id, to_account_id, category_id, description, notes, status, void_reason, voided_at, recorded_by, updated_by, recorded_at, updated_at, version, installment_plan_id, replaces_transaction_id'
+  'id, type, operation_date, amount, account_id, to_account_id, category_id, description, notes, status, void_reason, voided_at, recorded_by, updated_by, recorded_at, updated_at, version, installment_plan_id, replaces_transaction_id, debt_id, debt_payment_group'
 
 export function useTransactions(filters: TransactionFilters) {
   const { householdId } = useMembership()
