@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 16 de diciembre de 2026
-**Fase actual:** 2 — MVP financiero · Entregas 2A y 2B publicadas · Entrega 2C (tarjetas y MSI) publicada · Entrega 2D (conciliación, comprobantes, salida) publicada
+**Fase actual:** 3 — Deudas y acuerdos · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A en desarrollo
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -91,3 +91,9 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Pruebas en navegador: 11 nuevas (en total 35, cada una en celular y escritorio) | ✔ 70/70 pasan |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 16-dic-2026 (respaldo `2026-12-16_antes-2D`) |
 | Prueba de uso con datos ficticios (conciliar, adjuntar, salir y descargar) | Pendiente (la hace la persona usuaria) |
+
+## Fase 3 — Deudas y acuerdos (plan: `PLAN_FASE_3.md`)
+
+| Entregable | Estado |
+|---|---|
+| Plan de la Fase 3 y decisiones D15, D34–D36 | ✔ aprobado 17-dic-2026 |

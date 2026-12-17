@@ -45,6 +45,10 @@ Cada decisión aprobada por el propietario queda aquí, con fecha y su efecto t�
 | 2026-12-16 | D31 | Exportación personal: al salir (o al ser quitada), **la base guarda una copia** de los datos de esa persona (movimientos, cuentas y saldos, saldos con la otra persona y el ahorro común, aportaciones y retiros, historial). Solo esa persona la ve, por 90 días; la app la descarga como CSV, JSON y un resumen legible | Funciona también cuando el admin quita a la otra persona (su celular no participa) y no requiere servicios nuevos. Tabla `personal_exports` con los datos en JSON |
 | 2026-12-16 | D32 | Comprobantes en la exportación: la exportación los lista y, durante 90 días, quien salió puede descargar **solo esos archivos** (de movimientos donde fue titular o que subió) | Excepción acotada a la regla "solo integrantes activos" en Storage, con pruebas de aislamiento |
 | 2026-12-16 | D33 | Conciliación: se puede deshacer **solo la más reciente** de cada cuenta; se anula su ajuste y los movimientos vuelven a ser editables. Las anteriores quedan fijas | Corrige errores de captura sin reescribir el pasado; todo queda en el historial |
+| 2026-12-17 | D15 | Cambiar un acuerdo aceptado (importe, fechas o forma de pago) **requiere nueva aceptación** de la otra persona; mientras tanto sigue valiendo la versión anterior | Aceptación mutua y trazabilidad (Módulo 5) |
+| 2026-12-17 | D34 | Pagos entre ustedes ligados a un acuerdo: **cuentan al registrarse** (el saldo baja de inmediato) y quien recibe los **confirma después**; si no lo reconoce, lo marca y quien lo registró lo corrige | El libro no depende de que la otra persona abra la app; la confirmación queda como evento |
+| 2026-12-17 | D35 | Préstamos bancarios: el desglose de cada pago (capital e intereses) **se captura como lo dice el banco**, con una sugerencia prellenada si la deuda tiene tasa | Coherente con D8: intereses registrados, no calculados |
+| 2026-12-17 | D36 | Los acuerdos entre ustedes **no llevan intereses**: solo importes y fechas. Si algún día hace falta, se agrega como cargo explícito | Simplicidad |
 
 ## Decisiones técnicas tomadas durante la implementación
 
