@@ -53,6 +53,10 @@ Cada decisión aprobada por el propietario queda aquí, con fecha y su efecto t�
 | 2026-12-17 | D38 | Devolución o cancelación de una compra: **un movimiento nuevo con su fecha** regresa el importe a la tarjeta (o cuenta) de la compra. La compra original no se toca. Si es a meses: devolución total = se acaba el plan; parcial = quedan las mensualidades que diga el banco | El historial queda como pasó; el saldo cuadra con el estado de cuenta |
 | 2026-12-17 | D39 | La devolución **baja el gasto** de la misma categoría en el mes de la devolución. No cuenta como ingreso | El gasto real del mes refleja lo que sí se quedó |
 | 2026-12-17 | D40 | Perdonar lo que falta de un acuerdo (P11): **como un apoyo** (D22): gasto "Apoyo dado" de quien perdona e ingreso "Apoyo recibido" de quien debía, solo en vistas personales (no en "Juntos"). El saldo entre ustedes baja por ese importe y el acuerdo queda cumplido ("perdonado"). Solo quien cobra lo hace y solo esa persona lo anula | Coherente con D22; el saldo entre ustedes refleja la realidad |
+| 2026-12-17 | D41 | La Fase 4 cubre **administrar** una tanda y **participar** en una tanda de otra persona. Al participar, cada aportación no es gasto (la tanda te la debe hasta tu turno) y el turno recibido no es ingreso | Es el caso más común; una tanda es ahorro, no gasto |
+| 2026-12-17 | D42 | Si un participante no aporta a tiempo, queda como **faltante visible** de esa ronda; la entrega del turno se registra con lo realmente entregado. Si quien administra pone el dinero, es una acción explícita y el participante le queda debiendo | Documento Maestro, Módulo 6: no compensar faltantes con dinero personal sin registrarlo |
+| 2026-12-17 | D43 | Las tandas **no tienen comisión** para quien administra; todo lo que entra se entrega a los turnos. Si algún día hace falta, se agrega como cargo explícito | Simplicidad (como D36) |
+| 2026-12-17 | D44 | Un participante puede tener **uno o más turnos completos** (aporta por cada uno). Sin medios números por ahora | Cubre el uso común sin complicar el calendario |
 
 ## Decisiones técnicas tomadas durante la implementación
 
