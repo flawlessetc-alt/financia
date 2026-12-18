@@ -191,6 +191,9 @@ export interface MockOptions {
   withLoan?: boolean
   debtsOverview?: unknown
   debtPayments?: unknown[]
+  /** Acuerdos (3B): objeto fijo o función (para simular cambios en tiempo real). */
+  agreementsOverview?: unknown | (() => unknown)
+  agreementDetail?: unknown
 }
 
 export interface Mock {
@@ -234,6 +237,11 @@ async function handle(route: Route, mock: Mock) {
     if (fn === 'account_history') return json(mock.options.accountHistory ?? [])
     if (fn === 'debts_overview') return json(mock.options.debtsOverview ?? { ...debtsOverview, debts: [], total_owed: 9800, by_owner: [{ owner_id: IDS.ownerA, owed: 9800 }] })
     if (fn === 'debt_payments') return json(mock.options.debtPayments ?? [])
+    if (fn === 'agreements_overview') {
+      const o = mock.options.agreementsOverview
+      return json((typeof o === 'function' ? o() : o) ?? { as_of: '2026-12-14', agreements: [], pairs: [], actions_for_me: 0 })
+    }
+    if (fn === 'agreement_detail' && mock.options.agreementDetail) return json(mock.options.agreementDetail)
     if (fn === 'get_operation_result') return json(null)
     mock.unmocked.push(`rpc ${fn}`)
     return json({ message: 'no simulado' }, 404)

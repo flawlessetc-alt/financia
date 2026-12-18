@@ -17,6 +17,7 @@ Todas las decisiones previas a la Fase 2 se tomaron el 13-dic-2026 (ver `DECISIO
 | P8 | ✔ 2D: exportación personal al salir (D31, D32). Falta: avisar por correo a quien fue quitada (no hay servicio de correo; hoy la ve al volver a entrar) | Cuando haya correo (P1) |
 | P9 | Modo oscuro | Fase 2 (diseño) |
 | P10 | Fijar en Vercel una versión de Node soportada (≥ 22.22) | Al crear el proyecto en Vercel |
+| P11 | **Pregunta abierta (3B):** si quien cobra decide perdonar lo que le deben, ¿cómo se registra? Hoy cancelar un acuerdo no mueve dinero y el saldo entre ustedes queda igual. No se programó una regla sin preguntar | Antes de la 3C |
 
 ## Riesgos vigentes
 Ver propuesta, sección M.4. Cambios: R1 (repositorio público) aceptado por el propietario (D12), mitigado con reglas de no-secretos; R4 (pruebas sobre datos reales) mitigado con pruebas en transacciones revertidas (D11).

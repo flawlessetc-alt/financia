@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardText, CardTitle } from '@/components/ui/card'
 import { Notice } from '@/components/ui/notice'
 import { Segmented } from '@/components/ui/select'
+import { useAgreementsOverview } from '@/features/finance/agreements'
 import { useCardCommitments } from '@/features/finance/cards'
 import { useTransactions } from '@/features/finance/data'
 import { type Availability, useAvailability, type ViewKind } from '@/features/finance/planning'
@@ -68,6 +69,8 @@ export function HomePage() {
         <p className="text-slate-600">Hola{name ? `, ${name}` : ''}</p>
         <h1 className="text-2xl font-semibold">{membership.householdName}</h1>
       </div>
+
+      <AgreementsNotice />
 
       {!hasAccounts ? (
         <Card className="space-y-3">
@@ -212,7 +215,7 @@ function AvailabilityCard({ data, view, otherName }: { data: Availability; view:
         ) : (
           <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
             {payments.map((p) => (
-              <Link key={`${p.item_id}:${p.due_date}`} to={p.purpose === 'card_payment' ? `/cuentas/${p.item_id}` : `/planeacion/${p.item_id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
+              <Link key={`${p.item_id}:${p.due_date}`} to={p.purpose === 'card_payment' ? `/cuentas/${p.item_id}` : p.purpose === 'agreement_payment' ? `/acuerdos/${p.item_id}` : `/planeacion/${p.item_id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{p.title}</p>
                   <p className="text-sm text-slate-500">
@@ -221,6 +224,7 @@ function AvailabilityCard({ data, view, otherName }: { data: Availability; view:
                     {p.status === 'partial' && ' · parcial'}
                     {p.purpose === 'contribution' && ' · aportación'}
                     {p.purpose === 'debt_payment' && ' · pago de deuda'}
+                    {p.purpose === 'agreement_payment' && ' · acuerdo entre ustedes'}
                     {p.purpose === 'card_payment' && ` · pago de tarjeta${p.cutoff_date ? ` (corte ${formatShortDay(p.cutoff_date)})` : ''}`}
                   </p>
                 </div>
@@ -274,6 +278,19 @@ function StatementReminders({ shared }: { shared: boolean }) {
           <Link to={`/cuentas/${c.account_id}`} className="font-medium underline">Captura su estado de cuenta</Link>
         </p>
       ))}
+    </Notice>
+  )
+}
+
+/** Acuerdos que esperan algo de ti: contestar una propuesta o confirmar un pago. */
+function AgreementsNotice() {
+  const overview = useAgreementsOverview()
+  const count = overview.data?.actions_for_me ?? 0
+  if (count === 0) return null
+  return (
+    <Notice>
+      <p>{count === 1 ? 'Tienes un acuerdo por revisar.' : `Tienes ${count} acuerdos por revisar.`}</p>
+      <Link to="/acuerdos" className="font-medium text-brand-700">Ver acuerdos</Link>
     </Notice>
   )
 }

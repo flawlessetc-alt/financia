@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 16 de diciembre de 2026
-**Fase actual:** 3 — Deudas y acuerdos · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso)
+**Fase actual:** 3 — Deudas y acuerdos · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso)
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -109,3 +109,15 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Pruebas en navegador: 10 nuevas (en total 45, cada una en celular y escritorio) | ✔ 90/90 pasan |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 17-dic-2026 (respaldo `2026-12-17_antes-3A`) |
 | Prueba de uso con datos ficticios (agregar una deuda, pagar con intereses, anular) | Pendiente (la hace la persona usuaria) |
+
+### Entrega 3B — Acuerdos entre ustedes
+
+| Entregable | Estado |
+|---|---|
+| Decisiones técnicas de 3B (versiones, confirmación de pagos, calendario calculado, aviso de saldo sin acuerdo) | ✔ 17-dic-2026 en `DECISIONES.md` · algunas esperan confirmación (ver abajo) |
+| Migración `20261219120000_fase3b_acuerdos.sql`: acuerdos (`financial_agreements`), versiones de sus condiciones (`agreement_terms`), historial (`agreement_events`), enlace de cada pago (`transactions.agreement_id`); fechas de pago calculadas en Planeación y en el disponible; exportación personal con los acuerdos; funciones `propose_agreement`, `respond_agreement`, `propose_agreement_change`, `propose_agreement_cancel`, `withdraw_agreement_proposal`, `pay_agreement`, `confirm_agreement_payment`, `agreements_overview`, `agreement_detail` | ✔ aplicada en Supabase el 17-dic-2026 |
+| Pruebas `supabase/tests/fase3b_pruebas.sql`: Caso 5 con acuerdo, ACU-01..16, concurrencia, idempotencia, SEC-66..74, EXIT-07, invariantes INV-10 y auditoría | ✔ las 7 (fase 1, 2A–2D, 3A, 3B) pasan en base local restaurada del respaldo `2026-12-17_antes-3A` y en Supabase (17-dic-2026); no dejan datos |
+| Pantallas: "Entre ustedes" en Deudas (saldo, aviso de lo que no tiene acuerdo); lista de acuerdos; nuevo acuerdo (un pago, en pagos o por definir); detalle con aceptar/rechazar/retirar, proponer cambio o cancelar, registrar pago, confirmar o "no lo reconozco", fechas e historial; avisos en tiempo real y en Inicio; pagos de acuerdos en Planeación y en movimientos | ✔ código · typecheck, 18 pruebas unitarias y build OK |
+| Pruebas en navegador: 9 nuevas (en total 54, cada una en celular y escritorio) | ✔ 108/108 pasan |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 17-dic-2026 (respaldo `2026-12-17_antes-3B`) |
+| Prueba de uso con datos ficticios (proponer desde un celular, aceptar desde el otro, pagar y confirmar) | Pendiente (la hacen las dos personas) |

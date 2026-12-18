@@ -43,6 +43,10 @@ const MESSAGES: Record<string, string> = {
   installment_linked: 'Esta compra es a meses: solo se puede cambiar la descripción, la categoría y las notas. Para cambiar lo demás, anúlala y vuelve a capturarla.',
   debt_exists: 'Esta cuenta ya tiene los datos de su deuda.',
   debt_linked: 'Este movimiento es parte del pago de una deuda: así ya no cuadraría con ella. Anula el pago completo desde la deuda y regístralo de nuevo.',
+  agreement_state: 'Este acuerdo ya cambió de estado (se aceptó, se rechazó, se retiró o se canceló). Revisa cómo está ahora.',
+  agreement_pending: 'Ya hay una propuesta esperando respuesta. Espera a que la contesten o retírala.',
+  agreement_linked: 'Este movimiento es un pago de un acuerdo: tiene que seguir yendo de quien debe a quien cobra. Si fue otra cosa, anúlalo y regístralo de nuevo.',
+  agreement_exceeded: 'Lo pagado no puede pasar del importe del acuerdo.',
   unknown: 'Algo salió mal. Intenta de nuevo en un momento.',
 }
 

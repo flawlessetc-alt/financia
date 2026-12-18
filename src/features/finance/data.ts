@@ -70,6 +70,7 @@ export interface Transaction {
   replaces_transaction_id: string | null
   debt_id?: string | null
   debt_payment_group?: string | null
+  agreement_id?: string | null
 }
 
 export interface Entry {
@@ -259,7 +260,7 @@ export interface TransactionFilters {
 }
 
 const TX_COLUMNS =
-  'id, type, operation_date, amount, account_id, to_account_id, category_id, description, notes, status, void_reason, voided_at, recorded_by, updated_by, recorded_at, updated_at, version, installment_plan_id, replaces_transaction_id, debt_id, debt_payment_group'
+  'id, type, operation_date, amount, account_id, to_account_id, category_id, description, notes, status, void_reason, voided_at, recorded_by, updated_by, recorded_at, updated_at, version, installment_plan_id, replaces_transaction_id, debt_id, debt_payment_group, agreement_id'
 
 export function useTransactions(filters: TransactionFilters) {
   const { householdId } = useMembership()

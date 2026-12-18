@@ -22,6 +22,7 @@ import {
   useDebtPayments,
   useDebtsOverview,
 } from './debts'
+import { AgreementsSection } from './AgreementPages'
 import { type Recurrence, RECURRENCE_LABEL } from './planning'
 import { Loading, ownerLabel, PageHeader, useLookups } from './ui'
 
@@ -142,6 +143,8 @@ export function DebtsPage() {
           </div>
         </section>
       )}
+
+      <AgreementsSection />
 
       {archived.length > 0 && (
         <details>

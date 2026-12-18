@@ -194,6 +194,12 @@ export function TransactionDetailPage() {
           <Notice tone="info">Anulado{tx.void_reason ? `: ${tx.void_reason}` : ''}. Ya no cuenta en los saldos, pero queda en el historial.</Notice>
         )}
         {tx.debt_id && <DebtLink debtId={tx.debt_id} isInterest={tx.type === 'expense'} />}
+        {tx.agreement_id && (
+          <p className="mt-2 text-sm">
+            Pago de un acuerdo entre ustedes.{' '}
+            <Link to={`/acuerdos/${tx.agreement_id}`} className="font-medium text-brand-700">Ver el acuerdo</Link>
+          </p>
+        )}
         {tx.replaces_transaction_id && (
           <p className="mt-2 text-sm">
             Corrige un movimiento anulado. <Link to={`/movimientos/${tx.replaces_transaction_id}`} className="font-medium text-brand-700">Ver el original</Link>

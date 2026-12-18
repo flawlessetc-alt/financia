@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
+import { AgreementAlerts } from '@/features/finance/AgreementAlerts'
 import { cn } from '@/lib/utils'
 import { type SyncStatus, useHousehold } from './household'
 
@@ -89,6 +90,7 @@ export function Layout() {
           <Suspense fallback={<p className="py-10 text-center text-slate-500" role="status">Cargando…</p>}>
             <Outlet />
           </Suspense>
+          <AgreementAlerts />
         </main>
       </div>
 
