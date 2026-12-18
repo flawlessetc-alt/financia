@@ -10,7 +10,7 @@ import type { OccurrenceStatus } from './planning'
 // ---------------------------------------------------------------------
 
 export type AgreementStatus = 'proposed' | 'accepted' | 'rejected' | 'withdrawn' | 'cancelled'
-export type AgreementDisplayStatus = AgreementStatus | 'tbd' | 'fulfilled'
+export type AgreementDisplayStatus = AgreementStatus | 'tbd' | 'fulfilled' | 'forgiven'
 export type PaymentMode = 'single' | 'installments' | 'tbd'
 export type AgreementRecurrence = 'weekly' | 'biweekly' | 'semimonthly' | 'monthly'
 export type PaymentConfirmation = 'confirmed' | 'pending' | 'disputed'
@@ -51,6 +51,10 @@ export interface Agreement {
   payments_to_confirm: number
   payments_disputed: number
   my_action: 'respond' | 'confirm' | null
+  /** Lo perdonado por quien cobra (D40). paid no lo incluye. */
+  forgiven?: number
+  /** Quien consulta es quien cobra y puede perdonar lo que falta. */
+  can_forgive?: boolean
 }
 
 export interface AgreementPair {
@@ -82,6 +86,8 @@ export interface AgreementEvent {
 
 export interface AgreementPayment {
   transaction_id: string
+  /** settlement: pago · forgiveness: lo que faltaba, perdonado (D40). */
+  type?: 'settlement' | 'forgiveness'
   version: number
   operation_date: string
   amount: number
@@ -153,6 +159,7 @@ export const AGREEMENT_STATUS_LABEL: Record<AgreementDisplayStatus, string> = {
   accepted: 'Vigente',
   tbd: 'Por definir',
   fulfilled: 'Cumplido',
+  forgiven: 'Perdonado',
   rejected: 'Rechazado',
   withdrawn: 'Retirado',
   cancelled: 'Cancelado',

@@ -8,7 +8,7 @@ import { Card, CardText, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
 import { Notice } from '@/components/ui/notice'
 import { SelectField } from '@/components/ui/select'
-import { formatDay, formatShortDay } from '@/lib/dates'
+import { formatDay, formatShortDay, todayMx } from '@/lib/dates'
 import { formatMoney, parseAmountInput } from '@/lib/money'
 import { useOperation } from '@/lib/rpc'
 import { cn } from '@/lib/utils'
@@ -18,12 +18,13 @@ import {
   type CardPlan,
   type CardStatement,
   CYCLE_STATUS_LABEL,
+  PLAN_CLOSE_LABEL,
   type DueRule,
   dueRuleText,
   useCardOverview,
   useCardStatements,
 } from './cards'
-import type { Account, Owner } from './data'
+import { type Account, type Owner, useAccounts, usableAccounts } from './data'
 
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
 
@@ -284,7 +285,7 @@ export function CardSection({ account, canManage }: { account: Account; canManag
         </div>
       </div>
 
-      <PlansSection data={data} accountId={account.id} canManage={canManage} />
+      <PlansSection data={data} account={account} canManage={canManage} />
     </section>
   )
 }
@@ -506,10 +507,11 @@ function CardRulesForm({ data, onDone }: { data: CardOverview; onDone: () => voi
 // Meses sin intereses (D6, D21)
 // ---------------------------------------------------------------------
 
-function PlansSection({ data, accountId, canManage }: { data: CardOverview; accountId: string; canManage: boolean }) {
+function PlansSection({ data, account, canManage }: { data: CardOverview; account: Account; canManage: boolean }) {
+  const accountId = account.id
   const [adding, setAdding] = useState(false)
   const active = data.plans.filter((p) => p.status === 'active' && p.remaining_count > 0)
-  const finished = data.plans.filter((p) => p.status === 'cancelled' || p.remaining_count === 0)
+  const finished = data.plans.filter((p) => p.status !== 'active' || p.remaining_count === 0)
 
   return (
     <div className="space-y-2">
@@ -517,13 +519,13 @@ function PlansSection({ data, accountId, canManage }: { data: CardOverview; acco
         <h2 className="text-lg font-semibold">Meses sin intereses</h2>
         {canManage && !adding && <Button size="sm" variant="outline" onClick={() => setAdding(true)}>Agregar uno que ya tenías</Button>}
       </div>
-      <CardText>Las compras nuevas a meses se capturan como gasto con la opción "A meses sin intereses".</CardText>
+      <CardText>Las compras nuevas a meses se capturan como gasto con la opción "A meses sin intereses". Para una devolución, abre la compra y elige "Registrar devolución".</CardText>
       {adding && <ExistingPlanForm accountId={accountId} onDone={() => setAdding(false)} />}
       {active.length === 0 ? (
         <Card><CardText>No hay compras a meses vigentes.</CardText></Card>
       ) : (
         <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          {active.map((p) => <PlanRow key={p.id} plan={p} />)}
+          {active.map((p) => <ActivePlan key={p.id} plan={p} account={account} canManage={canManage} />)}
         </div>
       )}
       {finished.length > 0 && (
@@ -546,7 +548,9 @@ function PlanRow({ plan: p }: { plan: CardPlan }) {
         <p className="text-sm text-slate-500">
           {p.status === 'cancelled'
             ? 'Cancelado'
-            : `${p.billed_count} de ${p.installments_count} · ${formatMoney(p.installment_amount)} al mes`}
+            : p.status === 'closed'
+              ? `${p.close_reason ? PLAN_CLOSE_LABEL[p.close_reason] : 'Cerrado'}${p.closed_on ? ` el ${formatShortDay(p.closed_on)}` : ''} · se quedaron ${p.billed_count} mensualidades cortadas`
+              : `${p.billed_count} de ${p.installments_count} · ${formatMoney(p.installment_amount)} al mes`}
           {p.is_existing && ' · ya existía'}
           {p.status === 'active' && p.next_cutoff && ` · siguiente corte ${formatShortDay(p.next_cutoff)}`}
         </p>
@@ -560,6 +564,148 @@ function PlanRow({ plan: p }: { plan: CardPlan }) {
     </div>
   )
   return p.transaction_id ? <Link to={`/movimientos/${p.transaction_id}`} className="block hover:bg-slate-50">{content}</Link> : content
+}
+
+// Plan vigente con sus acciones (3C, D37): adelantar o liquidar, reestructurar.
+function ActivePlan({ plan, account, canManage }: { plan: CardPlan; account: Account; canManage: boolean }) {
+  const [action, setAction] = useState<'advance' | 'restructure' | null>(null)
+  return (
+    <div>
+      <PlanRow plan={plan} />
+      {canManage && action === null && (
+        <div className="flex flex-wrap gap-2 px-4 pb-3">
+          <Button size="sm" variant="outline" onClick={() => setAction('advance')}>Adelantar o liquidar</Button>
+          <Button size="sm" variant="ghost" onClick={() => setAction('restructure')}>Reestructurar</Button>
+        </div>
+      )}
+      {action === 'advance' && <AdvancePlanForm plan={plan} account={account} onDone={() => setAction(null)} />}
+      {action === 'restructure' && <RestructurePlanForm plan={plan} onDone={() => setAction(null)} />}
+    </div>
+  )
+}
+
+function parseCount(value: string): number | null | 'bad' {
+  if (value.trim() === '') return null
+  const n = Number(value)
+  return Number.isInteger(n) && n >= 1 && n <= 60 ? n : 'bad'
+}
+
+function AdvancePlanForm({ plan, account, onDone }: { plan: CardPlan; account: Account; onDone: () => void }) {
+  const advance = useOperation<Record<string, unknown>, unknown>('advance_installment_plan')
+  const accounts = useAccounts()
+  const sources = usableAccounts(accounts.data).filter(
+    (a) => a.owner_id === account.owner_id && ['cash', 'checking', 'savings'].includes(a.kind),
+  )
+  const [from, setFrom] = useState('')
+  const [date, setDate] = useState(todayMx())
+  const [amount, setAmount] = useState(String(plan.remaining_amount))
+  const [remaining, setRemaining] = useState('')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    const next: Record<string, string> = {}
+    const value = parseAmountInput(amount)
+    const count = parseCount(remaining)
+    if (!from) next.from = 'Elige de qué cuenta salió.'
+    if (!value) next.amount = 'Escribe cuánto adelantaste.'
+    if (!date) next.date = 'Elige la fecha.'
+    if (count === 'bad') next.remaining = 'Entre 1 y 60.'
+    setErrors(next)
+    if (Object.keys(next).length > 0 || count === 'bad') return
+    try {
+      await advance.mutateAsync({
+        p_plan_id: plan.id,
+        p_expected_version: plan.version,
+        p_from_account_id: from,
+        p_operation_date: date,
+        p_amount: value,
+        p_remaining_installments: count,
+      })
+      toast.success('Adelanto registrado')
+      onDone()
+    } catch {
+      /* se muestra arriba */
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-3 border-t border-slate-100 px-4 py-3" noValidate>
+      <CardTitle>Adelantar o liquidar</CardTitle>
+      <CardText>
+        Es un pago a la tarjeta que el banco aplica a esta compra. Faltan {formatMoney(plan.remaining_amount)}. Si pagas todo, queda liquidada; si pagas una parte, escribe cuántas mensualidades quedan según el banco y la app recalcula cada una. Un pago normal de la tarjeta no adelanta mensualidades.
+      </CardText>
+      {advance.error && <Notice tone="error">{advance.error.message}</Notice>}
+      <SelectField label="¿De qué cuenta salió?" value={from} onChange={(e) => setFrom(e.target.value)} error={errors.from}>
+        <option value="">Elige…</option>
+        {sources.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+      </SelectField>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Fecha" type="date" min={plan.change_from ?? undefined} max={todayMx()} value={date} onChange={(e) => setDate(e.target.value)} error={errors.date} />
+        <Field label="Importe" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount} />
+      </div>
+      <Field
+        label="Mensualidades que quedan según el banco"
+        hint="Déjalo vacío si liquidas todo lo que falta."
+        inputMode="numeric"
+        maxLength={2}
+        value={remaining}
+        onChange={(e) => setRemaining(e.target.value)}
+        error={errors.remaining}
+      />
+      <div className="flex gap-2">
+        <Button type="submit" size="sm" loading={advance.isPending}>Registrar adelanto</Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onDone}>Cancelar</Button>
+      </div>
+    </form>
+  )
+}
+
+function RestructurePlanForm({ plan, onDone }: { plan: CardPlan; onDone: () => void }) {
+  const restructure = useOperation<Record<string, unknown>, unknown>('restructure_installment_plan')
+  const [date, setDate] = useState(todayMx())
+  const [count, setCount] = useState('')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    const next: Record<string, string> = {}
+    const n = parseCount(count)
+    if (n === null || n === 'bad') next.count = 'Entre 1 y 60.'
+    if (!date) next.date = 'Elige la fecha.'
+    setErrors(next)
+    if (Object.keys(next).length > 0 || n === null || n === 'bad') return
+    try {
+      await restructure.mutateAsync({
+        p_plan_id: plan.id,
+        p_expected_version: plan.version,
+        p_operation_date: date,
+        p_remaining_installments: n,
+      })
+      toast.success('Compra a meses reestructurada')
+      onDone()
+    } catch {
+      /* se muestra arriba */
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-3 border-t border-slate-100 px-4 py-3" noValidate>
+      <CardTitle>Reestructurar</CardTitle>
+      <CardText>
+        Lo que falta ({formatMoney(plan.remaining_amount)}) se reparte en las mensualidades nuevas que diga el banco, a partir del corte actual. No mueve dinero.
+      </CardText>
+      {restructure.error && <Notice tone="error">{restructure.error.message}</Notice>}
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Fecha" type="date" min={plan.change_from ?? undefined} max={todayMx()} value={date} onChange={(e) => setDate(e.target.value)} error={errors.date} />
+        <Field label="Mensualidades nuevas" inputMode="numeric" maxLength={2} value={count} onChange={(e) => setCount(e.target.value)} error={errors.count} />
+      </div>
+      <div className="flex gap-2">
+        <Button type="submit" size="sm" loading={restructure.isPending}>Reestructurar</Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onDone}>Cancelar</Button>
+      </div>
+    </form>
+  )
 }
 
 function ExistingPlanForm({ accountId, onDone }: { accountId: string; onDone: () => void }) {

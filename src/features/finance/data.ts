@@ -45,6 +45,7 @@ export type TransactionType =
   | 'income' | 'expense' | 'transfer' | 'owner_contribution' | 'owner_withdrawal' | 'member_support'
   | 'card_payment' | 'loan_given' | 'loan_payment' | 'settlement' | 'paid_on_behalf' | 'opening_balance'
   | 'card_charge' | 'loan_received' | 'tanda_contribution' | 'tanda_payout' | 'custody_receipt' | 'adjustment'
+  | 'refund' | 'forgiveness'
 
 export interface Transaction {
   id: string
@@ -71,6 +72,10 @@ export interface Transaction {
   debt_id?: string | null
   debt_payment_group?: string | null
   agreement_id?: string | null
+  /** Adelanto o devolución que cerró un plan MSI (3C, D37, D38). */
+  closes_plan_id?: string | null
+  /** Compra que esta devolución regresa (D38). */
+  refund_of_transaction_id?: string | null
 }
 
 export interface Entry {
@@ -260,7 +265,7 @@ export interface TransactionFilters {
 }
 
 const TX_COLUMNS =
-  'id, type, operation_date, amount, account_id, to_account_id, category_id, description, notes, status, void_reason, voided_at, recorded_by, updated_by, recorded_at, updated_at, version, installment_plan_id, replaces_transaction_id, debt_id, debt_payment_group, agreement_id'
+  'id, type, operation_date, amount, account_id, to_account_id, category_id, description, notes, status, void_reason, voided_at, recorded_by, updated_by, recorded_at, updated_at, version, installment_plan_id, replaces_transaction_id, debt_id, debt_payment_group, agreement_id, closes_plan_id, refund_of_transaction_id'
 
 export function useTransactions(filters: TransactionFilters) {
   const { householdId } = useMembership()
@@ -405,6 +410,8 @@ export const TYPE_LABEL: Record<TransactionType, string> = {
   tanda_payout: 'Entrega de tanda',
   custody_receipt: 'Dinero recibido en custodia',
   adjustment: 'Ajuste',
+  refund: 'Devolución',
+  forgiveness: 'Perdón de lo que se debía',
 }
 
 /** Cuentas donde se puede capturar (sin cuentas de sistema ni archivadas). */

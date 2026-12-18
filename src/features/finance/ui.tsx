@@ -103,8 +103,8 @@ export function describeTransaction(
 export function TransactionRow({ tx, lookups }: { tx: Transaction; lookups: ReturnType<typeof useLookups> }) {
   const { title, detail } = describeTransaction(tx, lookups)
   const tone =
-    tx.type === 'income' ? 'text-emerald-700' : tx.type === 'expense' ? 'text-slate-900' : 'text-slate-600'
-  const sign = tx.type === 'income' ? '+' : tx.type === 'expense' ? '−' : ''
+    tx.type === 'income' || tx.type === 'refund' ? 'text-emerald-700' : tx.type === 'expense' ? 'text-slate-900' : 'text-slate-600'
+  const sign = tx.type === 'income' || tx.type === 'refund' ? '+' : tx.type === 'expense' ? '−' : ''
   return (
     <Link
       to={`/movimientos/${tx.id}`}

@@ -37,14 +37,31 @@ export interface CardPlan {
   last_installment_amount: number
   first_cutoff_date: string
   is_existing: boolean
-  status: 'active' | 'cancelled'
+  /** closed: terminó por adelanto, devolución o reestructura (3C). */
+  status: 'active' | 'closed' | 'cancelled'
   version: number
+  /** La compra original (también en los planes que salieron de ella). */
   transaction_id: string | null
+  origin_plan_id?: string | null
+  replaces_plan_id?: string | null
+  closed_on?: string | null
+  close_reason?: PlanCloseReason | null
+  closing_transaction_id?: string | null
+  /** Desde qué fecha se puede adelantar, devolver o reestructurar. */
+  change_from?: string | null
   billed_count: number
   remaining_count: number
   remaining_amount: number
   next_cutoff: string | null
   last_cutoff: string | null
+}
+
+export type PlanCloseReason = 'advance' | 'refund' | 'restructure'
+
+export const PLAN_CLOSE_LABEL: Record<PlanCloseReason, string> = {
+  advance: 'Adelanto',
+  refund: 'Devolución',
+  restructure: 'Reestructura',
 }
 
 export interface CardOverview {

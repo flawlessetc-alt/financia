@@ -1,4 +1,4 @@
-import { History, Pencil, Plus, Repeat, Send, XCircle } from 'lucide-react'
+import { History, Pencil, Plus, Repeat, Send, Undo2, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
@@ -8,8 +8,8 @@ import { Card, CardText, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
 import { Notice } from '@/components/ui/notice'
 import { SelectField } from '@/components/ui/select'
-import { formatDay } from '@/lib/dates'
-import { absText, formatMoney } from '@/lib/money'
+import { formatDay, todayMx } from '@/lib/dates'
+import { absText, formatMoney, parseAmountInput } from '@/lib/money'
 import { useOperation } from '@/lib/rpc'
 import { formatDateTime } from '@/lib/utils'
 import {
@@ -155,7 +155,7 @@ export function TransactionDetailPage() {
   const names = useMemberNames()
   const proposals = useProposals()
   const reconciled = useReconciledUntil()
-  const [mode, setMode] = useState<'view' | 'edit' | 'propose' | 'void' | 'replace'>('view')
+  const [mode, setMode] = useState<'view' | 'edit' | 'propose' | 'void' | 'replace' | 'refund'>('view')
 
   if (lookups.loading || query.isPending) return <Loading />
   if (query.error) return <Notice tone="error">{query.error.message}</Notice>
@@ -171,7 +171,10 @@ export function TransactionDetailPage() {
   const isAdjustment = tx.type === 'adjustment'
   const locked = isReconciled(reconciled.data, tx.account_id, tx.operation_date)
     || isReconciled(reconciled.data, tx.to_account_id, tx.operation_date)
-  const canReplace = locked && !isAdjustment && !tx.installment_plan_id
+  const canReplace = locked && !isAdjustment && !tx.installment_plan_id && !tx.closes_plan_id
+  // Devolución y perdón no se editan: se anulan y se registran de nuevo (3C).
+  const fixed = tx.type === 'refund' || tx.type === 'forgiveness'
+  const canRefund = canEdit && tx.type === 'expense' && !tx.debt_id
 
   return (
     <div className="space-y-6">
@@ -196,9 +199,18 @@ export function TransactionDetailPage() {
         {tx.debt_id && <DebtLink debtId={tx.debt_id} isInterest={tx.type === 'expense'} />}
         {tx.agreement_id && (
           <p className="mt-2 text-sm">
-            Pago de un acuerdo entre ustedes.{' '}
+            {tx.type === 'forgiveness' ? 'Lo que faltaba de un acuerdo entre ustedes, perdonado. Cuenta como apoyo.' : 'Pago de un acuerdo entre ustedes.'}{' '}
             <Link to={`/acuerdos/${tx.agreement_id}`} className="font-medium text-brand-700">Ver el acuerdo</Link>
           </p>
+        )}
+        {tx.refund_of_transaction_id && (
+          <p className="mt-2 text-sm">
+            Devolución de una compra: baja el gasto de su categoría, no cuenta como ingreso.{' '}
+            <Link to={`/movimientos/${tx.refund_of_transaction_id}`} className="font-medium text-brand-700">Ver la compra</Link>
+          </p>
+        )}
+        {tx.type === 'card_payment' && tx.closes_plan_id && (
+          <p className="mt-2 text-sm">Adelanto de una compra a meses: baja lo que falta de esa compra, no paga el corte.</p>
         )}
         {tx.replaces_transaction_id && (
           <p className="mt-2 text-sm">
@@ -219,7 +231,12 @@ export function TransactionDetailPage() {
         <div className="flex flex-wrap gap-2">
           {canEdit ? (
             <>
-              <Button variant="outline" size="sm" onClick={() => setMode('edit')}><Pencil className="h-4 w-4" aria-hidden /> Editar</Button>
+              {!fixed && (
+                <Button variant="outline" size="sm" onClick={() => setMode('edit')}><Pencil className="h-4 w-4" aria-hidden /> Editar</Button>
+              )}
+              {canRefund && (
+                <Button variant="outline" size="sm" onClick={() => setMode('refund')}><Undo2 className="h-4 w-4" aria-hidden /> Registrar devolución</Button>
+              )}
               {canReplace && (
                 <Button variant="outline" size="sm" onClick={() => setMode('replace')}><Repeat className="h-4 w-4" aria-hidden /> Anular y reemplazar</Button>
               )}
@@ -250,12 +267,83 @@ export function TransactionDetailPage() {
           <TransactionForm mode="propose" tx={tx} lockedByReconciliation={locked} onDone={() => setMode('view')} />
         </Card>
       )}
+      {mode === 'refund' && <RefundForm tx={tx} onDone={(newId) => (newId ? navigate(`/movimientos/${newId}`) : setMode('view'))} />}
       {mode === 'void' && <VoidForm tx={tx} onDone={(voided) => (voided ? navigate(-1) : setMode('view'))} />}
 
       <AttachmentsSection tx={tx} canEdit={canEdit} />
 
       <TransactionHistory tx={tx} who={who} />
     </div>
+  )
+}
+
+// Devolución o cancelación de una compra (D38, D39): un movimiento nuevo
+// con su fecha. Si la compra es a meses, el banco dice cuántas
+// mensualidades quedan (D37).
+function RefundForm({ tx, onDone }: { tx: Transaction; onDone: (newId: string | null) => void }) {
+  const refund = useOperation<Record<string, unknown>, { id: string }>('record_refund')
+  const [date, setDate] = useState(todayMx())
+  const [amount, setAmount] = useState(String(tx.amount))
+  const [remaining, setRemaining] = useState('')
+  const [description, setDescription] = useState('')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const isMsi = Boolean(tx.installment_plan_id)
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    const next: Record<string, string> = {}
+    const value = parseAmountInput(amount)
+    if (!value) next.amount = 'Escribe cuánto te devolvieron.'
+    if (!date) next.date = 'Elige la fecha.'
+    const count = remaining.trim() === '' ? null : Number(remaining)
+    if (count !== null && (!Number.isInteger(count) || count < 1 || count > 60)) next.remaining = 'Entre 1 y 60.'
+    setErrors(next)
+    if (Object.keys(next).length > 0) return
+    try {
+      const result = await refund.mutateAsync({
+        p_transaction_id: tx.id,
+        p_operation_date: date,
+        p_amount: value,
+        p_remaining_installments: count,
+        p_description: description.trim() || null,
+      })
+      toast.success('Devolución registrada')
+      onDone(result.result?.id ?? null)
+    } catch {
+      /* se muestra abajo */
+    }
+  }
+
+  return (
+    <Card>
+      <form onSubmit={submit} className="space-y-3" noValidate>
+        <CardTitle>Registrar devolución</CardTitle>
+        <CardText>
+          El dinero regresa a la misma cuenta o tarjeta y baja el gasto de esta categoría en el mes de la devolución. La compra no se cambia.
+        </CardText>
+        {refund.error && <Notice tone="error">{refund.error.message}</Notice>}
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Fecha" type="date" max={todayMx()} min={tx.operation_date} value={date} onChange={(e) => setDate(e.target.value)} error={errors.date} />
+          <Field label="Importe devuelto" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount} />
+        </div>
+        {isMsi && (
+          <Field
+            label="Mensualidades que quedan según el banco"
+            hint="Si devolviste solo una parte. Déjalo vacío si ya no queda nada por pagar."
+            inputMode="numeric"
+            maxLength={2}
+            value={remaining}
+            onChange={(e) => setRemaining(e.target.value)}
+            error={errors.remaining}
+          />
+        )}
+        <Field label="Descripción (opcional)" maxLength={120} placeholder="Ej. Devolución en tienda" value={description} onChange={(e) => setDescription(e.target.value)} />
+        <div className="flex gap-2">
+          <Button type="submit" size="sm" loading={refund.isPending}>Registrar devolución</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => onDone(null)}>Cancelar</Button>
+        </div>
+      </form>
+    </Card>
   )
 }
 

@@ -74,7 +74,7 @@ function StatusBadge({ status }: { status: Agreement['display_status'] }) {
         'rounded-full px-2 py-0.5 text-xs font-medium',
         status === 'proposed' && 'bg-amber-50 text-amber-800',
         (status === 'accepted' || status === 'tbd') && 'bg-slate-100 text-slate-700',
-        status === 'fulfilled' && 'bg-emerald-50 text-emerald-700',
+        (status === 'fulfilled' || status === 'forgiven') && 'bg-emerald-50 text-emerald-700',
         (status === 'rejected' || status === 'withdrawn' || status === 'cancelled') && 'bg-slate-100 text-slate-500',
       )}
     >
@@ -349,7 +349,7 @@ function NewAgreementForm({ lookups }: { lookups: Lookups }) {
 // Detalle
 // ---------------------------------------------------------------------
 
-type Panel = 'none' | 'pay' | 'change' | 'cancel'
+type Panel = 'none' | 'pay' | 'change' | 'cancel' | 'forgive'
 
 export function AgreementDetailPage() {
   const { agreementId = '' } = useParams()
@@ -378,7 +378,12 @@ export function AgreementDetailPage() {
         <p className="mt-2 text-3xl font-bold tabular-nums" data-testid="falta">{formatMoney(a.status === 'accepted' ? a.remaining : a.terms.amount)}</p>
         <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
           <StatusBadge status={a.display_status} />
-          {a.status === 'accepted' && <span>de {formatMoney(a.terms.amount)} · pagado {formatMoney(a.paid)}</span>}
+          {a.status === 'accepted' && (
+            <span>
+              de {formatMoney(a.terms.amount)} · pagado {formatMoney(a.paid)}
+              {Number(a.forgiven ?? 0) > 0 && <> · perdonado {formatMoney(a.forgiven)}</>}
+            </span>
+          )}
         </p>
         <p className="mt-1 text-sm text-slate-600">{termsText(a.terms)}</p>
         {a.terms.notes && <p className="mt-1 whitespace-pre-wrap text-sm text-slate-500">{a.terms.notes}</p>}
@@ -406,11 +411,13 @@ export function AgreementDetailPage() {
           {Number(a.remaining) > 0 && <Button onClick={() => setPanel('pay')}><Handshake className="h-4 w-4" aria-hidden /> Registrar pago</Button>}
           <Button variant="outline" onClick={() => setPanel('change')}>Proponer cambio</Button>
           <Button variant="ghost" onClick={() => setPanel('cancel')}>Proponer cancelar</Button>
+          {a.can_forgive && <Button variant="ghost" onClick={() => setPanel('forgive')}>Perdonar lo que falta</Button>}
         </div>
       )}
       {panel === 'pay' && canAct && <PayAgreementForm agreement={a} lookups={lookups} onDone={closePanel} />}
       {panel === 'change' && canAct && <ChangeForm agreement={a} onDone={closePanel} />}
       {panel === 'cancel' && canAct && <CancelForm agreement={a} lookups={lookups} onDone={closePanel} />}
+      {panel === 'forgive' && canAct && a.can_forgive && <ForgiveForm agreement={a} lookups={lookups} onDone={closePanel} />}
 
       {a.installments.length > 0 && <InstallmentsSection agreement={a} />}
       <PaymentsSection agreement={a} lookups={lookups} />
@@ -612,6 +619,42 @@ function CancelForm({ agreement: a, lookups, onDone }: { agreement: AgreementDet
   )
 }
 
+// Perdonar lo que falta (D40): cuenta como apoyo de quien cobra a quien
+// debía, solo en sus vistas personales. Solo quien cobra lo hace.
+function ForgiveForm({ agreement: a, lookups, onDone }: { agreement: AgreementDetail; lookups: Lookups; onDone: () => void }) {
+  const forgive = useOperation<Record<string, unknown>, { forgiven: number }>('forgive_agreement')
+  const [note, setNote] = useState('')
+  const debtor = name(a.debtor_owner_id, lookups)
+  const onSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    try {
+      await forgive.mutateAsync({ p_agreement_id: a.id, p_expected_version: a.version, p_note: note.trim() || null })
+      toast.success('Listo: lo que faltaba quedó perdonado')
+      onDone()
+    } catch {
+      /* el error se muestra arriba del formulario */
+    }
+  }
+  return (
+    <Card>
+      <form onSubmit={onSubmit} className="space-y-4" noValidate aria-label="Perdonar lo que falta">
+        <h2 className="text-lg font-semibold">Perdonar lo que falta</h2>
+        <CardText>
+          {debtor} ya no te deberá {formatMoney(a.remaining)}: el saldo entre ustedes baja por ese importe y el acuerdo queda cumplido.
+          Cuenta como un apoyo: gasto "Apoyo dado" para ti e ingreso "Apoyo recibido" para {debtor}, solo en sus vistas personales
+          (no en "Juntos"). No mueve dinero de ninguna cuenta. Lo puedes anular después desde el movimiento.
+        </CardText>
+        {forgive.error && <Notice tone="error">{forgive.error.message}</Notice>}
+        <Field label="Nota (opcional)" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+        <div className="flex gap-2">
+          <Button type="submit" loading={forgive.isPending}>Perdonar {formatMoney(a.remaining)}</Button>
+          <Button type="button" variant="ghost" onClick={onDone}>No</Button>
+        </div>
+      </form>
+    </Card>
+  )
+}
+
 function InstallmentsSection({ agreement: a }: { agreement: AgreementDetail }) {
   return (
     <section className="space-y-2">
@@ -674,7 +717,7 @@ function PaymentRow({ payment: p, lookups, canConfirm }: { payment: AgreementPay
             {formatDay(p.operation_date)}
           </Link>
           <p className="text-sm text-slate-500">
-            Registró {memberLabel(p.recorded_by, lookups)}
+            {p.type === 'forgiveness' ? 'Lo que faltaba, perdonado' : <>Registró {memberLabel(p.recorded_by, lookups)}</>}
             {void_ ? ' · anulado' : p.confirmation && (
               <span className={cn(p.confirmation === 'disputed' && 'font-medium text-red-700', p.confirmation === 'pending' && 'text-amber-800')}>
                 {' · '}{CONFIRMATION_LABEL[p.confirmation]}

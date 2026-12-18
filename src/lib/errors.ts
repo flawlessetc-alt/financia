@@ -47,6 +47,12 @@ const MESSAGES: Record<string, string> = {
   agreement_pending: 'Ya hay una propuesta esperando respuesta. Espera a que la contesten o retírala.',
   agreement_linked: 'Este movimiento es un pago de un acuerdo: tiene que seguir yendo de quien debe a quien cobra. Si fue otra cosa, anúlalo y regístralo de nuevo.',
   agreement_exceeded: 'Lo pagado no puede pasar del importe del acuerdo.',
+  installment_state: 'Esta compra a meses ya no tiene mensualidades por pagar o ya cambió. Revisa cómo está ahora.',
+  installment_exceeded: 'El adelanto no puede pasar de lo que falta de la compra a meses. Si pagaste de más, registra el resto como pago normal de la tarjeta.',
+  refund_exceeded: 'Lo devuelto no puede pasar del importe de la compra.',
+  refund_linked: 'Esta compra tiene devoluciones: no se puede anular ni cambiar su cuenta, categoría o importe por debajo de lo devuelto. Primero anula las devoluciones.',
+  plan_change_linked: 'Este movimiento cambió una compra a meses (adelanto o devolución): solo se cambia la descripción y las notas. Para corregirlo, anúlalo y regístralo de nuevo.',
+  plan_change_order: 'Esta compra a meses cambió otra vez después. Primero anula el cambio más reciente.',
   unknown: 'Algo salió mal. Intenta de nuevo en un momento.',
 }
 

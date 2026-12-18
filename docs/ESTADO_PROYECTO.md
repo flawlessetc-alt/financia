@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 16 de diciembre de 2026
-**Fase actual:** 3 — Deudas y acuerdos · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso)
+**Fase actual:** 3 — Deudas y acuerdos · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -121,3 +121,16 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Pruebas en navegador: 9 nuevas (en total 54, cada una en celular y escritorio) | ✔ 108/108 pasan |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 17-dic-2026 (respaldo `2026-12-17_antes-3B`) |
 | Prueba de uso con datos ficticios (proponer desde un celular, aceptar desde el otro, pagar y confirmar) | Pendiente (la hacen las dos personas) |
+
+### Entrega 3C — MSI completo y cierre
+
+| Entregable | Estado |
+|---|---|
+| Decisiones D37–D40 (adelantar MSI como lo diga el banco, devolución con su fecha, la devolución baja el gasto, perdonar como un apoyo) y técnicas de 3C (cadena de planes, anular en orden, límites) | ✔ 17-dic-2026 en `DECISIONES.md`; P11 resuelta por D40 |
+| Migración `20261220120000_fase3c_msi.sql`: planes MSI que se cierran y continúan en un plan nuevo enlazado (`installment_plans`: estado `closed`, `origin_plan_id`, `replaces_plan_id`, `closed_on`, `close_reason`, `billed_installments`, `absorbed_amount`); tipos de movimiento `refund` (devolución) y `forgiveness` (perdón); enlaces `transactions.closes_plan_id` y `refund_of_transaction_id`; ciclos de tarjeta y resumen con planes cerrados y adelantos; INV-8f..i; funciones `advance_installment_plan`, `restructure_installment_plan`, `record_refund`, `forgive_agreement`; acuerdos con lo perdonado | ✔ aplicada en Supabase el 17-dic-2026 |
+| Pruebas `supabase/tests/fase3c_pruebas.sql`: MSI-00..09 (adelantar, liquidar, anular en orden, reestructurar, devolución parcial y total, anular la compra), REF-01..12, PER-01..08 (D40), SEC-75..82, invariantes INV-1..10 y auditoría | ✔ las 8 (fase 1, 2A–2D, 3A, 3B, 3C) pasan en base local restaurada del respaldo `2026-12-17_antes-3B` (con 3B y 3C aplicadas) y en Supabase (17-dic-2026); TC-01..13 de la 2C siguen pasando; no dejan datos |
+| Pantallas: en la tarjeta, "Adelantar o liquidar" y "Reestructurar" en cada MSI vigente, y planes terminados con su motivo; en un gasto, "Registrar devolución" (con mensualidades que quedan si es a meses); las devoluciones no se editan (se anulan) y enlazan a la compra; en el acuerdo, "Perdonar lo que falta" para quien cobra y estado "Perdonado" | ✔ código · typecheck, 18 pruebas unitarias y build OK |
+| Pruebas en navegador: 10 nuevas (en total 64, cada una en celular y escritorio) | ✔ 128/128 pasan |
+| Ajustes de pantalla de la prueba de uso de la Fase 2 | Esperan los comentarios de la prueba de uso |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 17-dic-2026 (respaldo `2026-12-17_antes-3C`) |
+| Prueba de uso con datos ficticios (adelantar un MSI, registrar una devolución, perdonar un acuerdo) | Pendiente (la hace la persona usuaria) |
