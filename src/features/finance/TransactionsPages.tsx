@@ -104,7 +104,7 @@ export function TransactionsPage() {
           </SelectField>
           <SelectField label="Cuenta" value={accountId} onChange={(e) => { setAccountId(e.target.value); setLimit(PAGE) }}>
             <option value="">Todas</option>
-            {lookups.accounts.filter((a) => a.kind !== 'owner_balance').map((a) => (
+            {lookups.accounts.filter((a) => a.kind !== 'owner_balance' && lookups.ownerById.get(a.owner_id)?.kind !== 'fund').map((a) => (
               <option key={a.id} value={a.id}>{accountLabel(a, lookups.ownerById)}</option>
             ))}
           </SelectField>
@@ -203,6 +203,12 @@ export function TransactionDetailPage() {
             <Link to={`/acuerdos/${tx.agreement_id}`} className="font-medium text-brand-700">Ver el acuerdo</Link>
           </p>
         )}
+        {tx.tanda_id && (
+          <p className="mt-2 text-sm">
+            Movimiento de una tanda: no es gasto ni ingreso. Se anula desde la tanda.{' '}
+            <Link to={`/tandas/${tx.tanda_id}`} className="font-medium text-brand-700">Ver la tanda</Link>
+          </p>
+        )}
         {tx.refund_of_transaction_id && (
           <p className="mt-2 text-sm">
             Devolución de una compra: baja el gasto de su categoría, no cuenta como ingreso.{' '}
@@ -227,7 +233,7 @@ export function TransactionDetailPage() {
 
       {pending && <ProposalCard proposal={pending} tx={tx} canResolve={canEdit && pending.proposed_by !== memberId} who={who} />}
 
-      {tx.status === 'posted' && mode === 'view' && !isAdjustment && (
+      {tx.status === 'posted' && mode === 'view' && !isAdjustment && !tx.tanda_id && (
         <div className="flex flex-wrap gap-2">
           {canEdit ? (
             <>

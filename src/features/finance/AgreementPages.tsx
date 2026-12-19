@@ -109,6 +109,9 @@ export function AgreementsSection({ showAll = false }: { showAll?: boolean }) {
   const data = overview.data
   const open = data.agreements.filter(isOpen)
   const closed = data.agreements.filter((a) => !isOpen(a))
+  // Solo saldos entre ustedes dos (los saldos con una tanda se ven en Tandas).
+  const isMember = (id: string) => lookups.ownerById.get(id)?.kind === 'member'
+  const pairs = data.pairs.filter((p) => isMember(p.debtor_owner_id) && isMember(p.creditor_owner_id))
 
   return (
     <section className="space-y-3" aria-label="Entre ustedes">
@@ -119,10 +122,10 @@ export function AgreementsSection({ showAll = false }: { showAll?: boolean }) {
         </div>
       )}
 
-      {data.pairs.length === 0 && open.length === 0 && (
+      {pairs.length === 0 && open.length === 0 && (
         <Card><CardText>No se deben nada entre ustedes. Si una persona le presta a la otra, aquí pueden acordar cómo se devuelve.</CardText></Card>
       )}
-      {data.pairs.map((p) => <PairCard key={`${p.debtor_owner_id}:${p.creditor_owner_id}`} pair={p} lookups={lookups} />)}
+      {pairs.map((p) => <PairCard key={`${p.debtor_owner_id}:${p.creditor_owner_id}`} pair={p} lookups={lookups} />)}
 
       {open.length > 0 && (
         <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">

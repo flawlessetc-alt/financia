@@ -16,7 +16,7 @@ export interface Owner {
   status: 'active' | 'closed'
 }
 
-export type AccountKind = 'cash' | 'checking' | 'savings' | 'credit_card' | 'loan' | 'owner_balance' | 'external_balance'
+export type AccountKind = 'cash' | 'checking' | 'savings' | 'credit_card' | 'loan' | 'owner_balance' | 'external_balance' | 'custody_cash'
 export interface Account {
   id: string
   name: string
@@ -76,6 +76,7 @@ export interface Transaction {
   closes_plan_id?: string | null
   /** Compra que esta devolución regresa (D38). */
   refund_of_transaction_id?: string | null
+  tanda_id?: string | null
 }
 
 export interface Entry {
@@ -265,7 +266,7 @@ export interface TransactionFilters {
 }
 
 const TX_COLUMNS =
-  'id, type, operation_date, amount, account_id, to_account_id, category_id, description, notes, status, void_reason, voided_at, recorded_by, updated_by, recorded_at, updated_at, version, installment_plan_id, replaces_transaction_id, debt_id, debt_payment_group, agreement_id, closes_plan_id, refund_of_transaction_id'
+  'id, type, operation_date, amount, account_id, to_account_id, category_id, description, notes, status, void_reason, voided_at, recorded_by, updated_by, recorded_at, updated_at, version, installment_plan_id, replaces_transaction_id, debt_id, debt_payment_group, agreement_id, closes_plan_id, refund_of_transaction_id, tanda_id'
 
 export function useTransactions(filters: TransactionFilters) {
   const { householdId } = useMembership()
@@ -389,6 +390,7 @@ export const ACCOUNT_KIND_LABEL: Record<AccountKind, string> = {
   loan: 'Préstamo / crédito',
   owner_balance: 'Saldo entre ustedes',
   external_balance: 'Me deben / debo (fuera del espacio)',
+  custody_cash: 'Caja de tanda',
 }
 
 export const TYPE_LABEL: Record<TransactionType, string> = {
@@ -414,9 +416,9 @@ export const TYPE_LABEL: Record<TransactionType, string> = {
   forgiveness: 'Perdón de lo que se debía',
 }
 
-/** Cuentas donde se puede capturar (sin cuentas de sistema ni archivadas). */
+/** Cuentas donde se puede capturar (sin cuentas de sistema, de tandas ni archivadas). */
 export function usableAccounts(accounts: Account[] | undefined): Account[] {
-  return (accounts ?? []).filter((a) => a.kind !== 'owner_balance' && !a.archived_at)
+  return (accounts ?? []).filter((a) => a.kind !== 'owner_balance' && a.kind !== 'custody_cash' && !a.archived_at)
 }
 
 /** Titular de la persona actual. */

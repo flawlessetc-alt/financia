@@ -53,6 +53,10 @@ const MESSAGES: Record<string, string> = {
   refund_linked: 'Esta compra tiene devoluciones: no se puede anular ni cambiar su cuenta, categoría o importe por debajo de lo devuelto. Primero anula las devoluciones.',
   plan_change_linked: 'Este movimiento cambió una compra a meses (adelanto o devolución): solo se cambia la descripción y las notas. Para corregirlo, anúlalo y regístralo de nuevo.',
   plan_change_order: 'Esta compra a meses cambió otra vez después. Primero anula el cambio más reciente.',
+  tanda_state: 'Esta tanda ya está cerrada.',
+  tanda_linked: 'Este movimiento es de una tanda: no se edita. Anúlalo desde la tanda y regístralo de nuevo.',
+  tanda_custody_short: 'En la caja de la tanda no hay dinero suficiente para eso (en esa fecha o después).',
+  tanda_turn_delivered: 'Ese turno ya se entregó. Si fue un error, anula la entrega desde la tanda.',
   unknown: 'Algo salió mal. Intenta de nuevo en un momento.',
 }
 

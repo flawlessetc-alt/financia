@@ -194,6 +194,9 @@ export interface MockOptions {
   /** Acuerdos (3B): objeto fijo o función (para simular cambios en tiempo real). */
   agreementsOverview?: unknown | (() => unknown)
   agreementDetail?: unknown
+  /** Tandas (4A). */
+  tandasOverview?: unknown | (() => unknown)
+  tandaDetail?: unknown | (() => unknown)
 }
 
 export interface Mock {
@@ -242,6 +245,14 @@ async function handle(route: Route, mock: Mock) {
       return json((typeof o === 'function' ? o() : o) ?? { as_of: '2026-12-14', agreements: [], pairs: [], actions_for_me: 0 })
     }
     if (fn === 'agreement_detail' && mock.options.agreementDetail) return json(mock.options.agreementDetail)
+    if (fn === 'tandas_overview') {
+      const o = mock.options.tandasOverview
+      return json((typeof o === 'function' ? o() : o) ?? { as_of: '2026-12-14', tandas: [], custody_by_account: [] })
+    }
+    if (fn === 'tanda_detail' && mock.options.tandaDetail) {
+      const o = mock.options.tandaDetail
+      return json(typeof o === 'function' ? o() : o)
+    }
     if (fn === 'get_operation_result') return json(null)
     mock.unmocked.push(`rpc ${fn}`)
     return json({ message: 'no simulado' }, 404)

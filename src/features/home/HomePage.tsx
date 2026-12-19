@@ -9,6 +9,7 @@ import { Notice } from '@/components/ui/notice'
 import { Segmented } from '@/components/ui/select'
 import { useAgreementsOverview } from '@/features/finance/agreements'
 import { useCardCommitments } from '@/features/finance/cards'
+import { CustodyNotice } from '@/features/finance/TandaNotice'
 import { useTransactions } from '@/features/finance/data'
 import { type Availability, useAvailability, type ViewKind } from '@/features/finance/planning'
 import { Loading, TransactionList, useLookups } from '@/features/finance/ui'
@@ -92,6 +93,7 @@ export function HomePage() {
           ) : (
             <AvailabilityCard data={availability.data} view={effective} otherName={other?.display_name} />
           )}
+          {effective === 'me' && <CustodyNotice onlyMine />}
 
           <div className="grid grid-cols-3 gap-2">
             <Link to="/registrar?tipo=expense"><Button variant="secondary" className="h-auto w-full flex-col gap-1 py-3"><ArrowUpRight className="h-5 w-5" aria-hidden />Gasto</Button></Link>

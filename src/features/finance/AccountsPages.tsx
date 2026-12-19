@@ -17,6 +17,7 @@ import { useMembership } from '@/app/household'
 import { AllocationsSection } from './Allocations'
 import { CardSection, NewCardForm } from './CardPages'
 import { AccountHistorySection, ReconciliationSection } from './ReconciliationPages'
+import { CustodyNotice } from './TandaNotice'
 import { ACCOUNT_KIND_LABEL, type Account, type AccountKind, useAccountEntries, useBalances, useOwnerTotals } from './data'
 import { accountLabel, BalanceText, describeTransaction, Loading, ownerLabel, PageHeader, SignedAmount, sortOwners, useLookups } from './ui'
 
@@ -281,6 +282,7 @@ export function AccountDetailPage() {
       )}
       {canManage && editing && <EditAccountForm account={account} onDone={() => setEditing(false)} />}
 
+      <CustodyNotice accountId={account.id} />
       {!account.archived_at && <AllocationsSection account={account} canManage={canManage} />}
       {!account.archived_at && <CardSection account={account} canManage={canManage} />}
       {(account.kind === 'loan' || account.kind === 'external_balance') && (

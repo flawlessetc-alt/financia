@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 16 de diciembre de 2026
-**Fase actual:** 3 — Deudas y acuerdos (publicada) · Fase 4 — Tandas: plan aprobado (`PLAN_FASE_4.md`), entrega 4A en curso · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
+**Fase actual:** 3 — Deudas y acuerdos (publicada) · Fase 4 — Tandas: plan aprobado (`PLAN_FASE_4.md`), entrega 4A publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -134,3 +134,16 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Ajustes de pantalla de la prueba de uso de la Fase 2 | Esperan los comentarios de la prueba de uso |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 17-dic-2026 (respaldo `2026-12-17_antes-3C`) |
 | Prueba de uso con datos ficticios (adelantar un MSI, registrar una devolución, perdonar un acuerdo) | Pendiente (la hace la persona usuaria) |
+
+### Entrega 4A — Tandas que administran
+
+| Entregable | Estado |
+|---|---|
+| Decisiones D41–D44 y técnicas de 4A (quien crea la tanda la administra, una entrega por ronda, la caja nunca en negativo, anular desde la tanda) | ✔ 17/18-dic-2026 en `DECISIONES.md` |
+| Migración `20261221120000_fase4a_tandas.sql`: tablas `tandas`, `tanda_members`, `tanda_turns` (RLS, auditoría, tiempo real); cuenta de custodia `custody_cash` con `held_in_account_id`; titular fondo por tanda; enlaces `transactions.tanda_id`, `tanda_member_id`, `tanda_turn_id`; líneas contables de `custody_receipt`, `tanda_contribution` y `tanda_payout` (Op11–Op14); ningún otro movimiento toca cuentas de una tanda; anular solo quien administra (o cada quien su aportación); conciliación bancaria = saldo propio + caja guardada en la cuenta; revisión INV-4a..f; funciones `create_tanda`, `record_tanda_contribution`, `record_tanda_payout`, `swap_tanda_turns`, `tandas_overview`, `tanda_detail` | ✔ aplicada en Supabase el 18-dic-2026 |
+| Pruebas `supabase/tests/fase4a_pruebas.sql`: TND-01 (alta y validaciones), Caso 6 Op11–Op14 centavo por centavo, DSP-09, TND-02..12 (varios turnos, permisos, entrega a una de ustedes, caja sin dinero, anular, no se edita, intercambio, detalle), REC-01..04 (conciliación con custodia), SEC-01..05 y SEC-83..90, idempotencia, INV-4 y auditoría | ✔ las 9 (fase 1, 2A–2D, 3A–3C, 4A) pasan en base local restaurada del respaldo `2026-12-17_antes-3C` (con 3C y 4A aplicadas); ✔ las 9 pasan también en Supabase el 18-dic-2026; no dejan datos |
+| Pantallas: Tandas (lista, nueva con orden de turnos, detalle con caja, rondas, participantes y movimientos); registrar aportación (quien administra, cualquiera; la otra persona, la suya), entregar turno con lo real, cambiar turnos, anular; aviso "En tu Débito hay $X de la tanda" en Inicio y en la cuenta; los movimientos de tanda enlazan a su tanda y no se editan; los saldos con una tanda no aparecen como deuda entre ustedes | ✔ código · typecheck y build OK |
+| Pruebas en navegador: 8 nuevas (en total 72, cada una en celular y escritorio) | ✔ 144/144 pasan |
+| Pruebas unitarias (vitest) | ⚠ no arrancan en esta computadora con Node 26 (falla igual sin los cambios de 4A); pendiente revisar la versión de Node o de vitest |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 18-dic-2026 (respaldo `2026-12-18_antes-4A`) |
+| Prueba de uso con datos ficticios (crear una tanda, aportar desde los dos celulares, entregar un turno) | Pendiente |
