@@ -24,6 +24,7 @@ const tandaShares = () => import('@/features/finance/TandaSharePages')
 const goals = () => import('@/features/finance/GoalPages')
 const simulator = () => import('@/features/finance/SimulatorPages')
 const scenarios = () => import('@/features/finance/ScenarioPages')
+const pantry = () => import('@/features/finance/PantryPages')
 const AccountsPage = page(accounts, 'AccountsPage')
 const NewAccountPage = page(accounts, 'NewAccountPage')
 const AccountDetailPage = page(accounts, 'AccountDetailPage')
@@ -55,6 +56,11 @@ const SimulatorPage = page(simulator, 'SimulatorPage')
 const ScenariosPage = page(scenarios, 'ScenariosPage')
 const ScenarioDetailPage = page(scenarios, 'ScenarioDetailPage')
 const CompareScenariosPage = page(scenarios, 'CompareScenariosPage')
+const PantryPage = page(pantry, 'PantryPage')
+const NewPantryItemPage = page(pantry, 'NewPantryItemPage')
+const PantryItemPage = page(pantry, 'PantryItemPage')
+const ShoppingListPage = page(pantry, 'ShoppingListPage')
+const PantryCategoriesPage = page(pantry, 'PantryCategoriesPage')
 const SyncTestPage = page(() => import('@/features/sync/SyncTestPage'), 'SyncTestPage')
 const auth = () => import('@/features/auth/AuthPages')
 const household = () => import('@/features/household/HouseholdPages')
@@ -134,6 +140,11 @@ export function App() {
           <Route path="simulador/escenarios" element={<ScenariosPage />} />
           <Route path="simulador/escenarios/:scenarioId" element={<ScenarioDetailPage />} />
           <Route path="simulador/comparar" element={<CompareScenariosPage />} />
+          <Route path="despensa" element={<PantryPage />} />
+          <Route path="despensa/nuevo" element={<NewPantryItemPage />} />
+          <Route path="despensa/lista" element={<ShoppingListPage />} />
+          <Route path="despensa/categorias" element={<PantryCategoriesPage />} />
+          <Route path="despensa/:itemId" element={<PantryItemPage />} />
           <Route path="planeacion/:id" element={<ScheduledItemPage />} />
           <Route path="deudas" element={<DebtsPage />} />
           <Route path="deudas/nueva" element={<NewDebtPage />} />

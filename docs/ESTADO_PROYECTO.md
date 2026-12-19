@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 16 de diciembre de 2026
-**Fase actual:** 6 — Despensa: plan aprobado (`PLAN_FASE_6.md`), entrega 6A en construcción; decisiones D51–D54 tomadas · Fase 5 — Metas y simulador: plan aprobado (`PLAN_FASE_5.md`), entrega 5A publicada (falta su prueba de uso), entrega 5B publicada (falta su prueba de uso), entrega 5C publicada (falta su prueba de uso) · Fase 4 — Tandas (publicada completa): entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso), entrega 4C publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
+**Fase actual:** 6 — Despensa: plan aprobado (`PLAN_FASE_6.md`), entrega 6A publicada (falta su prueba de uso); decisiones D51–D54 tomadas · Fase 5 — Metas y simulador: plan aprobado (`PLAN_FASE_5.md`), entrega 5A publicada (falta su prueba de uso), entrega 5B publicada (falta su prueba de uso), entrega 5C publicada (falta su prueba de uso) · Fase 4 — Tandas (publicada completa): entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso), entrega 4C publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -211,3 +211,17 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Ajustes de pantallas por las pruebas de uso de las Fases 2, 3 y 4 | Sin comentarios recibidos todavía |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 18-dic-2026 (respaldo `2026-12-18_antes-5C`) |
 | Prueba de uso en sus celulares con datos ficticios (crear una meta, apartar, simular una compra a meses, guardarla y comprarla) | Pendiente |
+
+## Fase 6 — Despensa (plan: `PLAN_FASE_6.md`)
+
+### Entrega 6A — Inventario y lista de compras
+
+| Entregable | Estado |
+|---|---|
+| Decisiones D51–D54 y técnicas de 6A (categorías, productos y existencia, "Tengo X", lista de compras, permisos, exportación) | ✔ 18-dic-2026 en `DECISIONES.md` |
+| Migración `20261227120000_fase6a_despensa.sql`: tablas `pantry_categories`, `pantry_items`, `pantry_movements`, `shopping_lists`, `shopping_list_items` (RLS, auditoría, tiempo real, sin escritura directa); 10 categorías iniciales por espacio; existencia = suma de movimientos; funciones `create_pantry_category`, `update_pantry_category`, `create_pantry_item`, `update_pantry_item`, `set_pantry_quantity`, `pantry_overview`, `pantry_item_detail`, `add_to_shopping_list`, `update_shopping_list_item`, `remove_shopping_list_item`, `shopping_list`; INV-6; exportación personal con despensa | ✔ aplicada en Supabase el 18-dic-2026 |
+| Pruebas `supabase/tests/fase6a_pruebas.sql`: DES-01..08 (alta y validaciones, existencia = suma de movimientos, "Tengo X", no quedar en negativo, hace falta, lista con texto libre, permisos, archivar), IDEM-6a, SEC-120..126, EXIT-31, el libro no cambia, auditoría e INV | ✔ las 15 (fase 1, 2A–2D, 3A–3C, 4A–4C, 5A–5C, 6A) pasan en base local restaurada del respaldo `2026-12-18_antes-5C` (con 5C y 6A aplicadas); ✔ las 15 pasan también en Supabase el 18-dic-2026; no dejan datos (quedan solo las 10 categorías iniciales de la despensa en el espacio) |
+| Pantallas: Despensa en el menú Más (por categoría, existencia, "hace falta", "en la lista", búsqueda, archivados; ver la de la otra persona sin cambiarla); agregar producto; detalle con "¿Cuánto tienes?", agregar a la lista, editar, archivar e historial con lo que quedó; Lista de compras (sugerencias de lo que hace falta, marcar comprado, quitar, agregar de la despensa o texto libre); categorías de la despensa | ✔ código · typecheck y build OK |
+| Pruebas en navegador: 6 nuevas (en total 117, cada una en celular y escritorio) | ✔ 234/234 pasan |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 18-dic-2026 (respaldo `2026-12-18_antes-6A`) |
+| Prueba de uso con datos ficticios (agregar productos, corregir la existencia, armar la lista) | Pendiente |
