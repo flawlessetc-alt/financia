@@ -1,4 +1,4 @@
-import { CalendarClock, CircleDollarSign, FolderTree, HandCoins, Home, LayoutGrid, List, LogOut, PiggyBank, Plus, RefreshCw, Target, Users, Wallet, Wifi, WifiOff } from 'lucide-react'
+import { CalendarClock, CircleDollarSign, FolderTree, HandCoins, Home, LayoutGrid, List, LogOut, PiggyBank, Plus, RefreshCw, ShoppingBasket, Target, Users, Wallet, Wifi, WifiOff } from 'lucide-react'
 import { Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -16,6 +16,7 @@ const NAV = [
   { to: '/deudas', label: 'Deudas', Icon: HandCoins },
   { to: '/metas', label: 'Metas', Icon: Target },
   { to: '/tandas', label: 'Tandas', Icon: CircleDollarSign },
+  { to: '/despensa', label: 'Despensa', Icon: ShoppingBasket },
   { to: '/cuentas', label: 'Cuentas', Icon: Wallet },
   { to: '/ahorro-comun', label: 'Ahorro común', Icon: PiggyBank },
   { to: '/categorias', label: 'Categorías', Icon: FolderTree },

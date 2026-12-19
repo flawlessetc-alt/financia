@@ -25,6 +25,7 @@ const goals = () => import('@/features/finance/GoalPages')
 const simulator = () => import('@/features/finance/SimulatorPages')
 const scenarios = () => import('@/features/finance/ScenarioPages')
 const pantry = () => import('@/features/finance/PantryPages')
+const trips = () => import('@/features/finance/TripPages')
 const AccountsPage = page(accounts, 'AccountsPage')
 const NewAccountPage = page(accounts, 'NewAccountPage')
 const AccountDetailPage = page(accounts, 'AccountDetailPage')
@@ -61,6 +62,9 @@ const NewPantryItemPage = page(pantry, 'NewPantryItemPage')
 const PantryItemPage = page(pantry, 'PantryItemPage')
 const ShoppingListPage = page(pantry, 'ShoppingListPage')
 const PantryCategoriesPage = page(pantry, 'PantryCategoriesPage')
+const TripsPage = page(trips, 'TripsPage')
+const NewTripPage = page(trips, 'NewTripPage')
+const TripDetailPage = page(trips, 'TripDetailPage')
 const SyncTestPage = page(() => import('@/features/sync/SyncTestPage'), 'SyncTestPage')
 const auth = () => import('@/features/auth/AuthPages')
 const household = () => import('@/features/household/HouseholdPages')
@@ -144,6 +148,9 @@ export function App() {
           <Route path="despensa/nuevo" element={<NewPantryItemPage />} />
           <Route path="despensa/lista" element={<ShoppingListPage />} />
           <Route path="despensa/categorias" element={<PantryCategoriesPage />} />
+          <Route path="despensa/visitas" element={<TripsPage />} />
+          <Route path="despensa/visitas/nueva" element={<NewTripPage />} />
+          <Route path="despensa/visitas/:tripId" element={<TripDetailPage />} />
           <Route path="despensa/:itemId" element={<PantryItemPage />} />
           <Route path="planeacion/:id" element={<ScheduledItemPage />} />
           <Route path="deudas" element={<DebtsPage />} />

@@ -8,7 +8,7 @@ import { Card, CardText, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
 import { Notice } from '@/components/ui/notice'
 import { SelectField } from '@/components/ui/select'
-import { formatDay, todayMx } from '@/lib/dates'
+import { formatDay, formatShortDay, todayMx } from '@/lib/dates'
 import { absText, formatMoney, parseAmountInput } from '@/lib/money'
 import { useOperation } from '@/lib/rpc'
 import { formatDateTime } from '@/lib/utils'
@@ -29,6 +29,7 @@ import { useDebtsOverview } from './debts'
 import { isReconciled, useReconciledUntil } from './reconciliation'
 import { TransactionForm } from './TransactionForm'
 import { accountLabel, Loading, ownerLabel, PageHeader, sortOwners, TransactionList, useLookups } from './ui'
+import { useTransactionTrip } from './pantry'
 
 // ---------------------------------------------------------------------
 // Captura rápida
@@ -226,6 +227,7 @@ export function TransactionDetailPage() {
         {tx.type === 'card_payment' && tx.closes_plan_id && (
           <p className="mt-2 text-sm">Adelanto de una compra a meses: baja lo que falta de esa compra, no paga el corte.</p>
         )}
+        {tx.type === 'expense' && <TripLink txId={tx.id} />}
         {tx.replaces_transaction_id && (
           <p className="mt-2 text-sm">
             Corrige un movimiento anulado. <Link to={`/movimientos/${tx.replaces_transaction_id}`} className="font-medium text-brand-700">Ver el original</Link>
@@ -501,6 +503,20 @@ function DebtLink({ debtId, isInterest }: { debtId: string; isInterest: boolean 
     <p className="mt-2 text-sm">
       {isInterest ? 'Intereses y comisiones' : 'Capital'} de un pago de deuda{debt ? ` (${debt.name})` : ''}.{' '}
       {debt && <Link to={`/deudas/${debt.account_id}`} className="font-medium text-brand-700">Ver la deuda</Link>}
+    </p>
+  )
+}
+
+/** "Visita al súper del 14 dic" si el gasto está enlazado a una visita (6B). */
+function TripLink({ txId }: { txId: string }) {
+  const link = useTransactionTrip(txId, true)
+  if (!link.data) return null
+  const trip = link.data.shopping_trips
+  return (
+    <p className="mt-2 text-sm">
+      <Link to={`/despensa/visitas/${link.data.trip_id}`} className="font-medium text-brand-700">
+        Visita al súper{trip ? ` del ${formatShortDay(trip.trip_date)}${trip.store ? ` · ${trip.store}` : ''}` : ''}
+      </Link>
     </p>
   )
 }

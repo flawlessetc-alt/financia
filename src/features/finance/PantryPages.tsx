@@ -10,6 +10,7 @@ import { Field } from '@/components/ui/field'
 import { Notice } from '@/components/ui/notice'
 import { Segmented, SelectField } from '@/components/ui/select'
 import { formatShortDay } from '@/lib/dates'
+import { formatMoney } from '@/lib/money'
 import { useOperation } from '@/lib/rpc'
 import { cn } from '@/lib/utils'
 import {
@@ -36,7 +37,7 @@ import { Loading, PageHeader, sortOwners, useLookups } from './ui'
 type Lookups = ReturnType<typeof useLookups>
 
 /** Escribe y luego refresca todo lo del espacio. */
-function useWrite<TResult = Record<string, unknown>>(fn: string) {
+export function useWrite<TResult = Record<string, unknown>>(fn: string) {
   const op = useOperation<Record<string, unknown>, TResult>(fn)
   const queryClient = useQueryClient()
   const { householdId } = useMembership()
@@ -49,7 +50,7 @@ function useWrite<TResult = Record<string, unknown>>(fn: string) {
 }
 
 /** Personas con despensa (yo primero) y la elegida en la dirección (?de=). */
-function usePantryOwner(lookups: Lookups) {
+export function usePantryOwner(lookups: Lookups) {
   const [params, setParams] = useSearchParams()
   const members = sortOwners(lookups.owners, lookups.myOwner?.id).filter((o) => o.kind === 'member')
   const ownerId = params.get('de') ?? lookups.myOwner?.id
@@ -58,7 +59,7 @@ function usePantryOwner(lookups: Lookups) {
   return { members, owner, choose, suffix: owner && owner.id !== lookups.myOwner?.id ? `?de=${owner.id}` : '' }
 }
 
-function OwnerPicker({ lookups, picker }: { lookups: Lookups; picker: ReturnType<typeof usePantryOwner> }) {
+export function OwnerPicker({ lookups, picker }: { lookups: Lookups; picker: ReturnType<typeof usePantryOwner> }) {
   if (picker.members.length < 2 || !picker.owner) return null
   return (
     <Segmented
@@ -70,11 +71,11 @@ function OwnerPicker({ lookups, picker }: { lookups: Lookups; picker: ReturnType
   )
 }
 
-function ReadOnlyNotice({ name }: { name: string }) {
+export function ReadOnlyNotice({ name }: { name: string }) {
   return <Notice>Es la despensa de {name}: puedes verla, pero solo esa persona la cambia.</Notice>
 }
 
-function Tag({ tone, children }: { tone: 'warn' | 'info' | 'muted'; children: string }) {
+export function Tag({ tone, children }: { tone: 'warn' | 'info' | 'muted'; children: string }) {
   return (
     <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
       tone === 'warn' && 'bg-amber-100 text-amber-900',
@@ -120,7 +121,12 @@ export function PantryPage() {
       <PageHeader
         title="Despensa"
         description="Lo que hay en casa y lo que hace falta."
-        action={<Link to={`/despensa/lista${picker.suffix}`}><Button size="sm" variant="outline"><ShoppingCart className="h-4 w-4" aria-hidden /> Lista de compras</Button></Link>}
+        action={
+          <div className="flex flex-wrap justify-end gap-2">
+            <Link to={`/despensa/lista${picker.suffix}`}><Button size="sm" variant="outline"><ShoppingCart className="h-4 w-4" aria-hidden /> Lista de compras</Button></Link>
+            <Link to={`/despensa/visitas${picker.suffix}`}><Button size="sm" variant="ghost">Visitas</Button></Link>
+          </div>
+        }
       />
       <OwnerPicker lookups={lookups} picker={picker} />
       {!data.can_manage && <ReadOnlyNotice name={picker.owner.display_name} />}
@@ -332,7 +338,8 @@ export function PantryItemPage() {
               <div key={m.id} className="flex items-center gap-3 px-4 py-3" data-testid="movimiento">
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{MOVEMENT_LABEL[m.kind]}</p>
-                  <p className="truncate text-sm text-slate-500">{formatShortDay(m.occurred_on)}{m.note && ` · ${m.note}`}</p>
+                  <p className="truncate text-sm text-slate-500">{formatShortDay(m.occurred_on)}{m.note && ` · ${m.note}`}{m.price !== null && m.price !== undefined && ` · ${formatMoney(m.price)}`}</p>
+                  {m.trip_id && <Link to={`/despensa/visitas/${m.trip_id}`} className="text-sm font-medium text-brand-700">Ver la visita</Link>}
                 </div>
                 <div className="text-right text-sm">
                   <p><Signed value={m.quantity} unit={item.unit} /></p>
@@ -526,10 +533,16 @@ export function ShoppingListPage() {
 
       {data.can_manage && <AddEntryForm ownerId={data.owner_id} items={pantry.data!.items} />}
 
+      {data.can_manage && (
+        <Link to={`/despensa/visitas/nueva${bought.length ? '?desde=lista' : ''}`} className="block">
+          <Button variant="outline" className="w-full">Registrar visita al súper</Button>
+        </Link>
+      )}
+
       {bought.length > 0 && (
         <section className="space-y-2">
           <h2 className="px-1 text-sm font-semibold text-slate-500">Ya comprado</h2>
-          <CardText className="px-1">Marcarlo solo lo tacha de la lista. Para sumarlo a la despensa, anota en el producto cuánto tienes.</CardText>
+          <CardText className="px-1">Al registrar la visita al súper, lo tachado pasa a la visita y suma a tu despensa.</CardText>
           <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
             {bought.map((e) => <EntryRow key={e.id} entry={e} canManage={data.can_manage} />)}
           </div>

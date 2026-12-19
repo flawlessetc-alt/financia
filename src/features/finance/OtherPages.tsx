@@ -196,7 +196,7 @@ const MORE_LINKS = [
   { to: '/ahorro-comun', label: 'Ahorro común', description: 'Historial de lo ahorrado entre las dos personas.', Icon: PiggyBank },
   { to: '/metas', label: 'Metas', description: 'Ahorro con propósito y compras futuras.', Icon: Target },
   { to: '/simulador', label: 'Simular una compra', description: 'Contado, tarjeta, meses, crédito o esperar: qué conviene.', Icon: Calculator },
-  { to: '/despensa', label: 'Despensa', description: 'Lo que hay en casa, lo que hace falta y la lista de compras.', Icon: ShoppingBasket },
+  { to: '/despensa', label: 'Despensa', description: 'Lo que hay en casa, la lista de compras y las visitas al súper.', Icon: ShoppingBasket },
   { to: '/tandas', label: 'Tandas', description: 'Tandas que administran o en las que participan.', Icon: CircleDollarSign },
   { to: '/categorias', label: 'Categorías', description: 'Agregar, renombrar o archivar.', Icon: FolderTree },
   { to: '/espacio', label: 'Espacio', description: 'Integrantes e invitaciones.', Icon: Users },

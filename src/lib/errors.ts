@@ -65,6 +65,9 @@ const MESSAGES: Record<string, string> = {
   account_dedicated: 'Esa cuenta está dedicada a una meta: todo su saldo ya cuenta para ella.',
   scenario_mismatch: 'Solo se comparan dos escenarios distintos de la misma compra.',
   category_in_use: 'Esa categoría tiene productos activos: muévelos a otra categoría o archívalos primero.',
+  expense_in_trip: 'Ese gasto ya está enlazado a otra visita al súper.',
+  expense_not_eligible: 'Solo se pueden enlazar gastos registrados (no anulados) de una cuenta de la misma persona.',
+  stock_would_be_negative: 'No se puede: la existencia quedaría en negativo. Corrige primero cuánto tienes.',
   tanda_write_off_limit: 'Solo se puede dar por perdido lo que la tanda te quedó debiendo de turnos cuya fecha ya pasó.',
   unknown: 'Algo salió mal. Intenta de nuevo en un momento.',
 }

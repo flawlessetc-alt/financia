@@ -203,6 +203,8 @@ export interface MockOptions {
   /** Metas (5A). */
   goalsOverview?: unknown | (() => unknown)
   goalDetail?: unknown | (() => unknown)
+  /** Visita a la que está enlazado un gasto (6B). */
+  tripLinks?: unknown[]
 }
 
 export interface Mock {
@@ -323,6 +325,7 @@ async function handle(route: Route, mock: Mock) {
       case 'allocations': return json(mock.options.allocations ?? [])
       case 'account_allocation_totals': return json(mock.options.allocationTotals ?? [])
       case 'card_statements': return json(mock.options.cardStatements ?? [])
+      case 'shopping_trip_transactions': return json(mock.options.tripLinks ?? [])
       default:
         mock.unmocked.push(`tabla ${table}`)
         return json({ message: 'no simulado' }, 404)

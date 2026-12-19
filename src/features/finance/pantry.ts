@@ -90,6 +90,9 @@ export interface PantryMovement {
   created_at: string
   /** Existencia después de este movimiento. */
   balance: number
+  /** Visita al súper de la que vino la compra (6B). */
+  trip_id?: string | null
+  price?: number | null
 }
 
 export interface PantryItemDetail extends PantryItem {
@@ -165,5 +168,119 @@ export function useShoppingList(ownerId: string | undefined) {
     queryKey: pantryKeys.list(householdId, ownerId ?? ''),
     enabled: Boolean(ownerId),
     queryFn: () => run<ShoppingList>(supabase.rpc('shopping_list', { p_household_id: householdId, p_owner_id: ownerId })),
+  })
+}
+
+// ---------------------------------------------------------------------
+// Visitas al súper (6B, espejo de 20261228120000_fase6b_visitas.sql). La
+// visita no tiene importe propio: lo gastado viene de los gastos enlazados
+// y la diferencia con lo anotado la calcula la base (D54).
+// ---------------------------------------------------------------------
+
+export interface TripSummary {
+  id: string
+  version: number
+  owner_id: string
+  trip_date: string
+  store: string | null
+  notes: string | null
+  lines_count: number
+  priced_lines: number
+  unpriced_lines: number
+  priced_total: number
+  expenses_count: number
+  void_expenses: number
+  expenses_total: number
+  /** none: sin gasto enlazado; void: alguno se anuló; ok. */
+  expense_status: 'none' | 'void' | 'ok'
+  /** Gastado − anotado. Null si no hay precios o no hay gasto vigente. */
+  difference: number | null
+}
+
+export interface TripLine {
+  id: string
+  item_id: string
+  name: string
+  unit: PantryUnit
+  quantity: number
+  price: number | null
+  stock: number
+}
+
+export interface TripExpense {
+  transaction_id: string
+  operation_date: string
+  amount: number
+  account_id: string
+  category_id: string | null
+  description: string | null
+  status: 'posted' | 'void'
+  replacement_id: string | null
+}
+
+export interface TripDetail extends TripSummary {
+  can_manage: boolean
+  lines: TripLine[]
+  expenses: TripExpense[]
+}
+
+export interface LinkableExpense {
+  transaction_id: string
+  operation_date: string
+  amount: number
+  account_id: string
+  category_id: string | null
+  description: string | null
+}
+
+export const tripKeys = {
+  list: (h: string, owner: string) => [...householdKeys.all(h), 'shopping_trips', owner] as const,
+  detail: (h: string, id: string) => [...householdKeys.all(h), 'shopping_trip_detail', id] as const,
+  linkable: (h: string, id: string) => [...householdKeys.all(h), 'linkable_trip_expenses', id] as const,
+  ofTransaction: (h: string, txId: string) => [...householdKeys.all(h), 'shopping_trip_transactions', txId] as const,
+}
+
+export function useShoppingTrips(ownerId: string | undefined) {
+  const { householdId } = useMembership()
+  return useQuery({
+    queryKey: tripKeys.list(householdId, ownerId ?? ''),
+    enabled: Boolean(ownerId),
+    queryFn: () =>
+      run<{ owner_id: string; can_manage: boolean; trips: TripSummary[] }>(
+        supabase.rpc('shopping_trips', { p_household_id: householdId, p_owner_id: ownerId }),
+      ),
+  })
+}
+
+export function useShoppingTrip(id: string) {
+  const { householdId } = useMembership()
+  return useQuery({
+    queryKey: tripKeys.detail(householdId, id),
+    enabled: Boolean(id),
+    queryFn: () => run<TripDetail>(supabase.rpc('shopping_trip_detail', { p_trip_id: id })),
+  })
+}
+
+export function useLinkableExpenses(tripId: string, enabled: boolean) {
+  const { householdId } = useMembership()
+  return useQuery({
+    queryKey: tripKeys.linkable(householdId, tripId),
+    enabled: enabled && Boolean(tripId),
+    queryFn: () => run<LinkableExpense[]>(supabase.rpc('linkable_trip_expenses', { p_trip_id: tripId })),
+  })
+}
+
+/** La visita a la que está enlazado un gasto, si hay. */
+export function useTransactionTrip(txId: string, enabled: boolean) {
+  const { householdId } = useMembership()
+  return useQuery({
+    queryKey: tripKeys.ofTransaction(householdId, txId),
+    enabled: enabled && Boolean(txId),
+    queryFn: async () => {
+      const rows = await run<{ trip_id: string; shopping_trips: { trip_date: string; store: string | null } | null }[]>(
+        supabase.from('shopping_trip_transactions').select('trip_id, shopping_trips(trip_date, store)').eq('transaction_id', txId).limit(1),
+      )
+      return rows[0] ?? null
+    },
   })
 }

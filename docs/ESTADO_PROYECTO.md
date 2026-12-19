@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 16 de diciembre de 2026
-**Fase actual:** 6 — Despensa: plan aprobado (`PLAN_FASE_6.md`), entrega 6A publicada (falta su prueba de uso); decisiones D51–D54 tomadas · Fase 5 — Metas y simulador: plan aprobado (`PLAN_FASE_5.md`), entrega 5A publicada (falta su prueba de uso), entrega 5B publicada (falta su prueba de uso), entrega 5C publicada (falta su prueba de uso) · Fase 4 — Tandas (publicada completa): entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso), entrega 4C publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
+**Fase actual:** 6 — Despensa: plan aprobado (`PLAN_FASE_6.md`), entrega 6A publicada (falta su prueba de uso), entrega 6B publicada (falta su prueba de uso); decisiones D51–D54 tomadas · Fase 5 — Metas y simulador: plan aprobado (`PLAN_FASE_5.md`), entrega 5A publicada (falta su prueba de uso), entrega 5B publicada (falta su prueba de uso), entrega 5C publicada (falta su prueba de uso) · Fase 4 — Tandas (publicada completa): entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso), entrega 4C publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -225,3 +225,15 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Pruebas en navegador: 6 nuevas (en total 117, cada una en celular y escritorio) | ✔ 234/234 pasan |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 18-dic-2026 (respaldo `2026-12-18_antes-6A`) |
 | Prueba de uso con datos ficticios (agregar productos, corregir la existencia, armar la lista) | Pendiente |
+
+### Entrega 6B — Visitas al súper ligadas a su gasto
+
+| Entregable | Estado |
+|---|---|
+| Decisiones técnicas de 6B (visita, precios, registrar visita y gasto, enlazar, gasto anulado o corregido, lista, exportación) | ✔ 18-dic-2026 en `DECISIONES.md` |
+| Migración `20261228120000_fase6b_visitas.sql`: tablas `shopping_trips`, `shopping_trip_items`, `shopping_trip_transactions` (RLS, auditoría, tiempo real, sin escritura directa; un gasto en una sola visita); funciones `create_shopping_trip` (con pagos en la misma operación), `update_shopping_trip`, `add_shopping_trip_items`, `remove_shopping_trip_item`, `link_shopping_trip_expense`, `unlink_shopping_trip_expense`, `shopping_trips`, `shopping_trip_detail`, `linkable_trip_expenses`; el enlace sigue al gasto corregido; la lista oculta lo que ya entró en una visita; historial del producto con su visita y precio; INV-6b, 6e y 6f; exportación con visitas | ✔ aplicada en Supabase el 18-dic-2026 |
+| Pruebas `supabase/tests/fase6b_pruebas.sql`: VIS-01 (validaciones), CASO 9 al centavo (850 una vez, disponible −250, tarjeta 600, arroz +2 kg, diferencia 30), VIS-02 (gastos con fecha de la visita, lista, historial), IDEM-6b, prueba de cierre "visita + movimiento = un gasto" (registrar, enlazar, quitar y volver a enlazar), VIS-03..05 (enlazar, un gasto en dos visitas, gasto ajeno o anulado), VIS-06 (corregir y anular), VIS-07 (sin precios), VIS-08 (editar, agregar y quitar productos, no quedar en negativo), VIS-09 y SEC-130..136 (permisos y aislamiento), EXIT-32, auditoría e INV | ✔ las 16 (fase 1, 2A–2D, 3A–3C, 4A–4C, 5A–5C, 6A, 6B) pasan en base local restaurada del respaldo `2026-12-18_antes-6A` (con 6A y 6B aplicadas); ✔ las 16 pasan también en Supabase el 18-dic-2026; no dejan datos |
+| Pantallas: Visitas (lista con gasto y diferencia; ver las de la otra persona sin cambiarlas); Registrar visita (productos de la despensa o nuevos, cantidad y precio opcional; desde la lista llega con lo tachado; uno o varios pagos, o enlazar después); detalle (gastado contra anotado, aviso de gasto anulado, quitar y agregar productos, enlazar un gasto ya capturado, quitar enlaces, editar); en el gasto, "Visita al súper del …"; en el historial del producto, la visita y el precio. "Despensa" en la barra lateral de escritorio (faltaba desde 6A) | ✔ código · typecheck y build OK |
+| Pruebas en navegador: 4 nuevas (en total 121, cada una en celular y escritorio) | ✔ 242/242 pasan |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 18-dic-2026 (respaldo `2026-12-18_antes-6B`) |
+| Prueba de uso con datos ficticios (registrar una visita con dos pagos desde la lista, enlazar un gasto ya capturado) | Pendiente |
