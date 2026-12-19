@@ -1,4 +1,4 @@
-import { Bell, Calculator, ChevronRight, CircleDollarSign, FolderTree, LogOut, PiggyBank, RefreshCw, ShoppingBasket, Target, Users, Wallet } from 'lucide-react'
+import { Bell, CalendarCheck, Calculator, ChevronRight, CircleDollarSign, FolderTree, LogOut, PiggyBank, RefreshCw, ShoppingBasket, Target, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -192,6 +192,7 @@ function CategoryRow({ category }: { category: Category }) {
 // ---------------------------------------------------------------------
 
 const MORE_LINKS = [
+  { to: '/cierre', label: 'Cierre semanal', description: 'Lo que entró, salió y quedó pendiente cada semana.', Icon: CalendarCheck },
   { to: '/avisos', label: 'Avisos y recordatorios', description: 'Lo que vence pronto, tus recordatorios y las notificaciones del celular.', Icon: Bell },
   { to: '/cuentas', label: 'Cuentas', description: 'Saldos, apartados y movimientos de cada cuenta.', Icon: Wallet },
   { to: '/ahorro-comun', label: 'Ahorro común', description: 'Historial de lo ahorrado entre las dos personas.', Icon: PiggyBank },

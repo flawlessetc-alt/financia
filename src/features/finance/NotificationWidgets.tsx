@@ -9,7 +9,7 @@ import { type AppNotification, useInbox, useRefreshNotificationsOnOpen } from '.
 // propósito: se carga en todas las pantallas; las páginas de avisos van aparte.
 
 /** Avisos que no tienen fecha de vencimiento propia: la fecha es desde cuándo están pendientes. */
-export const SINCE_TYPES = new Set(['agreement_proposal', 'agreement_payment', 'goal_wait'])
+export const SINCE_TYPES = new Set(['agreement_proposal', 'agreement_payment', 'goal_wait', 'weekly_review'])
 
 export function dueText(n: AppNotification, today: string): string {
   if (SINCE_TYPES.has(n.source_type)) return n.due_date === today ? 'Desde hoy' : `Desde el ${formatShortDay(n.due_date)}`

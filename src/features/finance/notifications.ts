@@ -10,9 +10,9 @@ import { supabase } from '@/lib/supabase'
 // La base decide qué avisar, a quién y cuándo; aquí solo se muestran.
 // ---------------------------------------------------------------------
 
-export type NotificationKind = 'scheduled' | 'card' | 'debt' | 'agreement' | 'tanda' | 'goal' | 'custom'
+export type NotificationKind = 'scheduled' | 'card' | 'debt' | 'agreement' | 'tanda' | 'goal' | 'custom' | 'weekly'
 
-export const KINDS: NotificationKind[] = ['scheduled', 'card', 'debt', 'agreement', 'tanda', 'goal', 'custom']
+export const KINDS: NotificationKind[] = ['scheduled', 'card', 'debt', 'agreement', 'tanda', 'goal', 'custom', 'weekly']
 
 export const KIND_LABEL: Record<NotificationKind, string> = {
   scheduled: 'Pagos e ingresos programados',
@@ -22,6 +22,7 @@ export const KIND_LABEL: Record<NotificationKind, string> = {
   tanda: 'Tandas',
   goal: 'Metas y compras futuras',
   custom: 'Mis recordatorios',
+  weekly: 'Cierre semanal',
 }
 
 export const DAYS_BEFORE_LABEL: Record<number, string> = { 0: 'El mismo día', 1: '1 día antes', 3: '3 días antes' }

@@ -196,13 +196,16 @@ select set_config('t.oa', (select o.id::text from public.economic_owners o where
        set_config('t.ob', (select o.id::text from public.economic_owners o where o.member_id = pg_temp.s('hmb')), true),
        set_config('t.os', (select o.id::text from public.economic_owners o where o.household_id = pg_temp.s('h1') and o.kind = 'shared'), true);
 
+-- El aviso del cierre semanal (7B) se prueba en fase7b_pruebas.sql: aquí se apaga.
 select pg_temp.as_user('b');
 set local role authenticated;
+select public.update_reminder_setting(gen_random_uuid(), pg_temp.s('h1'), 'weekly', false, 1, true);
 select set_config('t.db', (public.create_account(gen_random_uuid(), pg_temp.s('h1'), pg_temp.s('ob'), 'checking', 'Débito B', 5000, '2026-10-01') -> 'result' ->> 'account_id'), true);
 
 reset role;
 select pg_temp.as_user('a');
 set local role authenticated;
+select public.update_reminder_setting(gen_random_uuid(), pg_temp.s('h1'), 'weekly', false, 1, true);
 select set_config('t.da', (public.create_account(gen_random_uuid(), pg_temp.s('h1'), pg_temp.s('oa'), 'checking', 'Débito A', 10000, '2026-10-01') -> 'result' ->> 'account_id'), true);
 select set_config('t.renta', public.create_scheduled_item(gen_random_uuid(), pg_temp.s('h1'), 'expense', 'Renta', pg_temp.s('oa'), 5000,
   'monthly', '2026-12-15', null, false, pg_temp.s('da'), null, pg_temp.cat('Súper y despensa')) -> 'result' ->> 'id', true);
@@ -311,7 +314,8 @@ select private.run_daily_notifications();
 do $$
 begin
   perform pg_temp.expect('AVI-03 sigue habiendo 7 + 2', pg_temp.live('hma') + pg_temp.live('hmb'), 9);
-  perform pg_temp.expect('AVI-03 un aviso por persona, cosa y fecha', (select count(*) from public.notifications), 9);
+  -- 7B: el cierre semanal (apagado arriba) tiene su propia prueba en fase7b.
+  perform pg_temp.expect('AVI-03 un aviso por persona, cosa y fecha', (select count(*) from public.notifications where kind <> 'weekly'), 9);
   perform pg_temp.expect_text('AVI-10 avisar no cambia el libro ni las ocurrencias', pg_temp.ledger(), current_setting('t.ledger0'));
   raise notice 'OK AVI-03 sin duplicados, AVI-10 no escribe';
 end $$;
@@ -337,7 +341,7 @@ select pg_temp.expect_text('AVI-04 sueldo', (pg_temp.notif('hma', pg_temp.s('sue
 select pg_temp.as_user('b');
 set local role authenticated;
 select public.update_reminder_setting(gen_random_uuid(), pg_temp.s('h1'), 'custom', false, 0, true);
-select pg_temp.expect('AVI-04 los ajustes son de cada quien', (select count(*) from public.reminder_settings), 1);
+select pg_temp.expect('AVI-04 los ajustes son de cada quien (cierre semanal y propios)', (select count(*) from public.reminder_settings), 2);
 reset role;
 
 -- ---------------------------------------------------------------------
@@ -536,8 +540,10 @@ select pg_temp.expect_fail('SEC-156 escribir avisos directo', '42501',
          pg_temp.s('h1'), pg_temp.s('hma'), pg_temp.s('predial')));
 select pg_temp.expect_fail('SEC-157 marcar leído directo', '42501', 'update public.notifications set read_at = now()');
 select pg_temp.expect('SEC-158 RLS: no ve avisos ni recordatorios ajenos',
-  (select count(*) from public.notifications) + (select count(*) from public.financial_reminders) + (select count(*) from public.reminder_settings), 0);
-select pg_temp.expect('SEC-159 su bandeja está vacía', jsonb_array_length(public.notifications_inbox(pg_temp.s('h2')) -> 'items'), 0);
+  (select count(*) from public.notifications where household_id = pg_temp.s('h1')) + (select count(*) from public.financial_reminders)
+  + (select count(*) from public.reminder_settings where household_id = pg_temp.s('h1')), 0);
+select pg_temp.expect('SEC-159 su bandeja no trae nada del otro espacio (solo su cierre semanal, 7B)',
+  (select count(*) from jsonb_array_elements(public.notifications_inbox(pg_temp.s('h2')) -> 'items') i where i ->> 'kind' <> 'weekly'), 0);
 reset role;
 
 -- ---------------------------------------------------------------------
@@ -548,7 +554,7 @@ declare
   va jsonb := (select x.data from private.build_personal_export(pg_temp.s('hma')) x);
 begin
   perform pg_temp.expect('EXIT-34 recordatorios propios de A (no los comunes)', jsonb_array_length(va -> 'reminders' -> 'financial_reminders'), 1);
-  perform pg_temp.expect('EXIT-34 ajustes de A', jsonb_array_length(va -> 'reminders' -> 'settings'), 1);
+  perform pg_temp.expect('EXIT-34 ajustes de A (cierre semanal y programaciones)', jsonb_array_length(va -> 'reminders' -> 'settings'), 2);
   perform pg_temp.expect('EXIT-34 sigue lo anterior', (case when va ? 'pantry' then 1 else 0 end), 1);
   perform pg_temp.expect('CON auditado: recordatorios', (select count(*) from public.audit_logs l
     where l.table_name = 'financial_reminders' and l.household_id = pg_temp.s('h1')), 4);

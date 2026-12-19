@@ -45,6 +45,7 @@ npx.cmd supabase db query --remote --yes -f supabase/tests/fase6a_pruebas.sql
 npx.cmd supabase db query --remote --yes -f supabase/tests/fase6b_pruebas.sql
 npx.cmd supabase db query --remote --yes -f supabase/tests/fase6c_pruebas.sql
 npx.cmd supabase db query --remote --yes -f supabase/tests/fase7a_pruebas.sql
+npx.cmd supabase db query --remote --yes -f supabase/tests/fase7b_pruebas.sql
 ```
 La contraseña de la base va en tu gestor de contraseñas; no se guarda en el repositorio.
 
@@ -57,6 +58,7 @@ Ningún valor de estos pasos va en el repositorio.
 5. Activar `pg_cron` y `pg_net` y programar la tarea: migración `20261230130000_fase7a_tarea_diaria.sql` con `db push`.
 6. Vercel → Environment Variables: `VITE_VAPID_PUBLIC_KEY` (la pública) y volver a publicar.
 7. Probar con un celular real: Ajustes de avisos → "Recibir avisos en este dispositivo". En iPhone, primero agregar FINANCIA a la pantalla de inicio (iOS 16.4+).
+8. Aviso del cierre semanal (7B): migración `20261231130000_fase7b_tarea_domingo.sql` con `db push` (tarea `financia-cierre-domingo`, domingo 18:00 de México; usa los mismos secretos del Vault).
 
 ## 3. Configuración de Auth en el panel
 Supabase → Authentication:

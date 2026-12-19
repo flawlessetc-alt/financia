@@ -167,10 +167,14 @@ function SettingRow({ setting }: { setting: ReminderSetting }) {
       </label>
       {setting.enabled && (
         <div className="grid gap-3 sm:grid-cols-2">
+          {setting.kind === 'weekly' ? (
+            <p className="self-end pb-2 text-sm text-slate-500">Llega el domingo a las 6 de la tarde.</p>
+          ) : (
           <SelectField label={`Cuándo avisar: ${label}`} value={String(setting.days_before)} disabled={update.pending}
             onChange={(e) => void save({ days_before: Number(e.target.value) as 0 | 1 | 3 })}>
             {[0, 1, 3].map((d) => <option key={d} value={d}>{DAYS_BEFORE_LABEL[d]}</option>)}
           </SelectField>
+          )}
           <label className="flex items-center gap-2 self-end pb-2 text-sm">
             <input type="checkbox" className="h-4 w-4 accent-brand-600" checked={setting.push} disabled={update.pending}
               aria-label={`Al celular: ${label}`} onChange={(e) => void save({ push: e.target.checked })} />

@@ -269,3 +269,15 @@ Plan aprobado el 19-dic-2026 (D18, D55–D57).
 | Pruebas en navegador: 6 nuevas (en total 131, cada una en celular y escritorio) | ✔ 262/262 pasan |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 19-dic-2026 (respaldo `2026-12-19_antes-7A`) |
 | Prueba con un celular real (Android y iPhone con la app instalada) | Pendiente |
+
+### Entrega 7B — Cierre semanal
+
+| Entregable | Estado |
+|---|---|
+| Decisiones técnicas de 7B (ingresos y gastos, apoyos, compromisos, no planeado, metas, semana por omisión, aviso) | ✔ 19-dic-2026 en `DECISIONES.md` (por confirmar con ustedes) |
+| Migración `20261231120000_fase7b_cierre.sql`: tabla `financial_checkins` (RLS, auditoría, aviso en vivo); `weekly_review` por vista (tu dinero, la otra persona, "Juntos", ahorro común) y semana; marcar como revisada con nota y foto de cifras; historial de revisiones; aviso "Tu cierre de la semana está listo"; tipo de aviso "Cierre semanal" en los ajustes; al apagar un tipo de aviso, sus pendientes salen de la bandeja; exportación con revisiones | ✔ aplicada en Supabase el 19-dic-2026 |
+| Migración `20261231130000_fase7b_tarea_domingo.sql` (tarea del domingo 18:00 de México) | ✔ aplicada el 19-dic-2026; tarea `financia-cierre-domingo` (`0 0 * * 1`) activa |
+| Pruebas `supabase/tests/fase7b_pruebas.sql` con cifras escritas antes (Caso 10: entraron $10,000, salieron $4,850, 2 de 3 cubiertos, pendiente Internet $600, renta sin diferencia, $850 no planeados): CIE-01..08 (vistas, semana que cruza mes y año, anulados, aportaciones al ahorro común que no son gasto, foto de cifras, aviso del domingo), SEC-160..165, EXIT-35; ajuste de `fase7a_pruebas.sql` para el nuevo tipo de aviso | ✔ las 19 (fase 1 a 7B) pasan en base local restaurada del respaldo `2026-12-19_antes-7A`; ✔ las 19 pasan también en Supabase el 19-dic-2026; no dejan datos |
+| Pantalla "Cierre semanal" (menú y Más): resumen en palabras, por categoría, lo programado, lo no planeado, disponible y próximos 14 días, ahorro común, metas, súper; semana anterior/siguiente; marcar como revisada con nota; ver las cifras guardadas | ✔ código · typecheck y build OK |
+| Pruebas en navegador: 3 nuevas (en total 134, cada una en celular y escritorio) | ✔ 268/268 pasan |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 19-dic-2026 (respaldo `2026-12-19_antes-7B`) |
