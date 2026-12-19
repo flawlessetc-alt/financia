@@ -71,6 +71,7 @@ const NotificationsPage = page(notices, 'NotificationsPage')
 const NotificationSettingsPage = page(notices, 'NotificationSettingsPage')
 const RemindersPage = page(notices, 'RemindersPage')
 const WeeklyReviewPage = page(() => import('@/features/finance/WeeklyPages'), 'WeeklyReviewPage')
+const AssistantPage = page(() => import('@/features/finance/AssistantPages'), 'AssistantPage')
 const SyncTestPage = page(() => import('@/features/sync/SyncTestPage'), 'SyncTestPage')
 const auth = () => import('@/features/auth/AuthPages')
 const household = () => import('@/features/household/HouseholdPages')
@@ -145,6 +146,7 @@ export function App() {
           <Route path="avisos/ajustes" element={<NotificationSettingsPage />} />
           <Route path="avisos/recordatorios" element={<RemindersPage />} />
           <Route path="cierre" element={<WeeklyReviewPage />} />
+          <Route path="preguntar" element={<AssistantPage />} />
           <Route path="movimientos" element={<TransactionsPage />} />
           <Route path="movimientos/:id" element={<TransactionDetailPage />} />
           <Route path="planeacion" element={<PlanningPage />} />

@@ -281,3 +281,18 @@ Plan aprobado el 19-dic-2026 (D18, D55–D57).
 | Pantalla "Cierre semanal" (menú y Más): resumen en palabras, por categoría, lo programado, lo no planeado, disponible y próximos 14 días, ahorro común, metas, súper; semana anterior/siguiente; marcar como revisada con nota; ver las cifras guardadas | ✔ código · typecheck y build OK |
 | Pruebas en navegador: 3 nuevas (en total 134, cada una en celular y escritorio) | ✔ 268/268 pasan |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 19-dic-2026 (respaldo `2026-12-19_antes-7B`) |
+
+### Entrega 7C — Pregúntale a FINANCIA
+
+**Parte 1 — Preguntas guiadas (sin IA)**
+
+| Entregable | Estado |
+|---|---|
+| Decisiones técnicas (preguntas guiadas, qué cuenta en cada respuesta, "corresponde aportar", "solo cita cifras") | ✔ 19-dic-2026 en `DECISIONES.md` |
+| Migración `20270101120000_fase7c_asistente.sql`: `assistant_answer` (solo lectura) con 8 preguntas, vista "Yo"/"Juntos", "no hay información suficiente" cuando falta; comprobador de cifras `asst_unbacked_amounts` | ✔ aplicada en Supabase el 19-dic-2026 |
+| Pruebas `supabase/tests/fase7c_pruebas.sql` con cifras escritas antes (hoy = 21 dic 2026): ASI-01 disponible 11,250 ("Juntos" 15,250), ASI-02 antes de la quincena 4,600 (vencido 600), ASI-03 comprar 1,500 → saldo más bajo 2,500 (colchón 3,000; 4,500 → −500), ASI-04 deudas en orden sin recomendar, ASI-05 ahorro común 1,300 y Viaje 25%, ASI-06 esta semana 4,000 + 600 de antes, ASI-07/08 aportaciones sin inventar reparto, ASI-09 toda cifra del texto tiene respaldo y una inventada se detecta, ASI-10 sin información suficiente y "preguntar no escribe", SEC-170/171 | ✔ las 20 (fase 1 a 7C) pasan en base local restaurada del respaldo `2026-12-19_antes-7A`; ✔ las 20 pasan también en Supabase el 19-dic-2026; no dejan datos |
+| Pantalla "Pregúntale a FINANCIA" (menú "Preguntar" y Más): preguntas como botones, búsqueda por palabras, "Yo"/"Juntos", importe para "¿Puedo comprar?", enlace a la pantalla de cada tema | ✔ código · typecheck y build OK |
+| Pruebas en navegador: 3 nuevas (en total 137, cada una en celular y escritorio) | ✔ 274/274 pasan |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 19-dic-2026 (respaldo `2026-12-19_antes-7C`) |
+
+**Parte 2 — Preguntas libres con IA:** no iniciada. Requiere autorización para contratar la API de Anthropic y fijar el tope mensual, guardar la clave como secreto de Supabase y publicar la Edge Function.
