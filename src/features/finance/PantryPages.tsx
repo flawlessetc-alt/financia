@@ -9,7 +9,7 @@ import { Card, CardText, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
 import { Notice } from '@/components/ui/notice'
 import { Segmented, SelectField } from '@/components/ui/select'
-import { formatShortDay } from '@/lib/dates'
+import { addDays, formatMonth, formatShortDay, todayMx } from '@/lib/dates'
 import { formatMoney } from '@/lib/money'
 import { useOperation } from '@/lib/rpc'
 import { cn } from '@/lib/utils'
@@ -21,10 +21,14 @@ import {
   type PantryItemDetail,
   type PantryUnit,
   parseQuantityInput,
+  type InsightRow,
   type ShoppingEntry,
   UNIT_LABEL,
   UNITS,
+  WASTE_REASON_LABEL,
+  type WasteReason,
   usePantry,
+  usePantryInsights,
   usePantryItem,
   useShoppingList,
 } from './pantry'
@@ -125,6 +129,7 @@ export function PantryPage() {
           <div className="flex flex-wrap justify-end gap-2">
             <Link to={`/despensa/lista${picker.suffix}`}><Button size="sm" variant="outline"><ShoppingCart className="h-4 w-4" aria-hidden /> Lista de compras</Button></Link>
             <Link to={`/despensa/visitas${picker.suffix}`}><Button size="sm" variant="ghost">Visitas</Button></Link>
+            <Link to={`/despensa/historial${picker.suffix}`}><Button size="sm" variant="ghost">Historial</Button></Link>
           </div>
         }
       />
@@ -150,7 +155,7 @@ export function PantryPage() {
             <section key={category.id} className="space-y-2">
               <h2 className="px-1 text-sm font-semibold text-slate-500">{category.name}</h2>
               <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                {items.map((item) => <ItemRow key={item.id} item={item} />)}
+                {items.map((item) => <ItemRow key={item.id} item={item} canManage={data.can_manage} />)}
               </div>
             </section>
           ))}
@@ -172,9 +177,10 @@ export function PantryPage() {
   )
 }
 
-function ItemRow({ item }: { item: PantryItem }) {
+function ItemRow({ item, canManage }: { item: PantryItem; canManage: boolean }) {
   return (
-    <Link to={`/despensa/${item.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50" data-testid="producto">
+    <div className="flex items-center hover:bg-slate-50" data-testid="producto">
+    <Link to={`/despensa/${item.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 pr-2">
       <div className="min-w-0 flex-1">
         <p className={cn('truncate font-medium', item.archived && 'text-slate-400')}>{item.name}</p>
         <p className="text-sm text-slate-500">
@@ -187,6 +193,8 @@ function ItemRow({ item }: { item: PantryItem }) {
       {item.on_list && <Tag tone="info">En la lista</Tag>}
       <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
     </Link>
+    {canManage && !item.archived && Number(item.stock) > 0 && <FinishButton item={item} />}
+    </div>
   )
 }
 
@@ -323,6 +331,8 @@ export function PantryItemPage() {
         </div>
         {item.notes && <CardText>{item.notes}</CardText>}
       </Card>
+      {item.can_manage && !item.archived && Number(item.stock) > 0 && <ConsumeCard item={item} />}
+      {item.can_manage && !item.archived && Number(item.stock) > 0 && <WasteCard item={item} />}
       {item.can_manage && !item.archived && <StockForm item={item} />}
       {item.can_manage && !item.archived && !item.on_list && <AddToListForm item={item} />}
       {item.can_manage && (editing
@@ -340,6 +350,12 @@ export function PantryItemPage() {
                   <p className="font-medium">{MOVEMENT_LABEL[m.kind]}</p>
                   <p className="truncate text-sm text-slate-500">{formatShortDay(m.occurred_on)}{m.note && ` · ${m.note}`}{m.price !== null && m.price !== undefined && ` · ${formatMoney(m.price)}`}</p>
                   {m.trip_id && <Link to={`/despensa/visitas/${m.trip_id}`} className="text-sm font-medium text-brand-700">Ver la visita</Link>}
+                  {m.waste_record_id && (
+                    <p className="text-sm text-slate-500">
+                      {m.estimated_value !== null && m.estimated_value !== undefined ? `Valor estimado ${formatMoney(m.estimated_value)}` : 'Sin precio anotado para estimar su valor'}
+                    </p>
+                  )}
+                  {m.waste_record_id && item.can_manage && <VoidWasteButton recordId={m.waste_record_id} version={m.waste_version ?? 1} />}
                 </div>
                 <div className="text-right text-sm">
                   <p><Signed value={m.quantity} unit={item.unit} /></p>
@@ -350,6 +366,7 @@ export function PantryItemPage() {
           </div>
         )}
       </section>
+      <PriceHistory item={item} />
     </div>
   )
 }
@@ -735,5 +752,270 @@ function CategoryRow({ category }: { category: PantryCategory }) {
         {category.archived ? 'Restaurar' : 'Archivar'}
       </Button>
     </div>
+  )
+}
+
+// ---------------------------------------------------------------------
+// Consumo y desperdicio (6C): movimientos de despensa, no tocan dinero.
+// ---------------------------------------------------------------------
+
+/** "Se acabó" desde la lista de la despensa, con confirmación. */
+function FinishButton({ item }: { item: PantryItem }) {
+  const consume = useWrite('consume_pantry_item')
+  const [asking, setAsking] = useState(false)
+  const onConfirm = async () => {
+    try {
+      await consume.write({ p_item_id: item.id, p_quantity: null, p_all: true, p_note: null })
+      toast.success(`${item.name}: se acabó`)
+    } catch (error) {
+      toast.error((error as Error).message)
+    }
+    setAsking(false)
+  }
+  if (!asking) {
+    return <Button size="sm" variant="ghost" className="mr-2 shrink-0" aria-label={`Se acabó ${item.name}`} onClick={() => setAsking(true)}>Se acabó</Button>
+  }
+  return (
+    <div className="mr-2 flex shrink-0 gap-1">
+      <Button size="sm" variant="outline" loading={consume.pending} aria-label={`Sí, se acabó ${item.name}`} onClick={() => void onConfirm()}>Sí</Button>
+      <Button size="sm" variant="ghost" onClick={() => setAsking(false)}>No</Button>
+    </div>
+  )
+}
+
+function ConsumeCard({ item }: { item: PantryItemDetail }) {
+  const consume = useWrite<{ consumed: number; stock: number }>('consume_pantry_item')
+  const [value, setValue] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [asking, setAsking] = useState(false)
+  const onSubmit = async (event: FormEvent) => {
+    event.preventDefault()
+    const quantity = parseQuantityInput(value)
+    if (!quantity) return setError('Escribe una cantidad mayor que cero, con hasta 3 decimales.')
+    setError(null)
+    try {
+      await consume.write({ p_item_id: item.id, p_quantity: quantity, p_all: false, p_note: null })
+      setValue('')
+      toast.success('Consumo anotado')
+    } catch {
+      /* se muestra abajo */
+    }
+  }
+  const onFinish = async () => {
+    try {
+      await consume.write({ p_item_id: item.id, p_quantity: null, p_all: true, p_note: null })
+      setAsking(false)
+      toast.success('Anotado: se acabó')
+    } catch {
+      /* se muestra abajo */
+    }
+  }
+  return (
+    <Card>
+      <form onSubmit={onSubmit} className="space-y-3" noValidate aria-label="Anotar consumo">
+        <CardTitle>¿Usaste algo?</CardTitle>
+        {consume.error && <Notice tone="error">{consume.error.message}</Notice>}
+        <Field label={`Usé (${UNIT_LABEL[item.unit][1]})`} inputMode="decimal" value={value} error={error ?? undefined}
+          onChange={(e) => setValue(e.target.value)} />
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" variant="outline" loading={consume.pending && !asking}>Anotar consumo</Button>
+          {asking ? (
+            <>
+              <Button type="button" variant="destructive" loading={consume.pending} onClick={() => void onFinish()}>Sí, se acabó</Button>
+              <Button type="button" variant="ghost" onClick={() => setAsking(false)}>No</Button>
+            </>
+          ) : (
+            <Button type="button" variant="ghost" onClick={() => setAsking(true)}>Se acabó</Button>
+          )}
+        </div>
+        {asking && <CardText>Deja la existencia en cero ({formatQuantity(item.stock, item.unit)} como consumo).</CardText>}
+      </form>
+    </Card>
+  )
+}
+
+function WasteCard({ item }: { item: PantryItemDetail }) {
+  const record = useWrite<{ estimated_value: number | null }>('record_waste')
+  const [open, setOpen] = useState(false)
+  const [value, setValue] = useState('')
+  const [reason, setReason] = useState<WasteReason>('expired')
+  const [note, setNote] = useState('')
+  const [confirmed, setConfirmed] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  if (!open) return <Button variant="outline" onClick={() => setOpen(true)}>Se echó a perder…</Button>
+
+  const onSubmit = async (event: FormEvent) => {
+    event.preventDefault()
+    const quantity = parseQuantityInput(value)
+    if (!quantity) return setError('Escribe cuánto se desperdició: mayor que cero, con hasta 3 decimales.')
+    if (!confirmed) return setError('Confirma que de verdad se desperdició.')
+    setError(null)
+    try {
+      const result = await record.write({ p_item_id: item.id, p_quantity: quantity, p_reason: reason, p_note: note.trim() || null, p_confirmed: true })
+      toast.success(result.estimated_value !== null ? `Desperdicio registrado: ${formatMoney(result.estimated_value)} estimados` : 'Desperdicio registrado')
+      setOpen(false)
+      setValue('')
+      setNote('')
+      setConfirmed(false)
+    } catch {
+      /* se muestra abajo */
+    }
+  }
+  return (
+    <Card>
+      <form onSubmit={onSubmit} className="space-y-3" noValidate aria-label="Registrar desperdicio">
+        <CardTitle>Se echó a perder</CardTitle>
+        {(error || record.error) && <Notice tone="error">{error ?? record.error?.message}</Notice>}
+        <Field label={`Cuánto se desperdició (${UNIT_LABEL[item.unit][1]})`} inputMode="decimal" value={value}
+          onChange={(e) => setValue(e.target.value)} />
+        <Segmented label="Motivo" value={reason} onChange={setReason}
+          options={(Object.keys(WASTE_REASON_LABEL) as WasteReason[]).map((k) => ({ value: k, label: WASTE_REASON_LABEL[k] }))} />
+        <Field label="Nota (opcional)" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} />
+        <CardText>
+          {item.last_unit_price !== null && item.last_unit_price !== undefined
+            ? `El valor estimado usa el último precio anotado: ${formatMoney(item.last_unit_price)} por ${UNIT_LABEL[item.unit][0]}. Solo es informativo.`
+            : 'No hay precio anotado de este producto: se registra sin valor estimado.'}
+        </CardText>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" className="h-4 w-4" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+          Confirmo que se desperdició
+        </label>
+        <div className="flex gap-2">
+          <Button type="submit" variant="destructive" loading={record.pending}>Registrar desperdicio</Button>
+          <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
+        </div>
+      </form>
+    </Card>
+  )
+}
+
+function VoidWasteButton({ recordId, version }: { recordId: string; version: number }) {
+  const voidRecord = useWrite('void_waste_record')
+  const onVoid = async () => {
+    try {
+      await voidRecord.write({ p_record_id: recordId, p_expected_version: version })
+      toast.success('Desperdicio anulado: la existencia volvió a como estaba')
+    } catch (error) {
+      toast.error((error as Error).message)
+    }
+  }
+  return (
+    <Button size="sm" variant="ghost" className="px-0" loading={voidRecord.pending} onClick={() => void onVoid()}>Anular desperdicio</Button>
+  )
+}
+
+function PriceHistory({ item }: { item: PantryItemDetail }) {
+  if (!item.prices || item.prices.length === 0) return null
+  return (
+    <section className="space-y-2">
+      <h2 className="px-1 text-sm font-semibold text-slate-500">Precios anotados</h2>
+      <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        {item.prices.map((p, i) => (
+          <Link key={`${p.trip_id}-${i}`} to={`/despensa/visitas/${p.trip_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50" data-testid="precio">
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">{formatShortDay(p.trip_date)}{p.store && ` · ${p.store}`}</p>
+              <p className="text-sm text-slate-500">{formatQuantity(p.quantity, item.unit)} por {formatMoney(p.price)}</p>
+            </div>
+            <p className="tabular-nums">{formatMoney(p.unit_price)} / {UNIT_LABEL[item.unit][0]}</p>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------
+// Historial e indicadores de la despensa
+// ---------------------------------------------------------------------
+
+const PERIODS = [
+  { value: '30', label: '30 días' },
+  { value: '90', label: '90 días' },
+  { value: '365', label: '12 meses' },
+] as const
+
+export function PantryHistoryPage() {
+  const lookups = useLookups()
+  const picker = usePantryOwner(lookups)
+  const [period, setPeriod] = useState<(typeof PERIODS)[number]['value']>('90')
+  const to = todayMx()
+  const from = addDays(to, -(Number(period) - 1))
+  const insights = usePantryInsights(picker.owner?.id, from, to)
+
+  if (lookups.loading || (picker.owner && insights.isPending)) return <Loading />
+  if (!picker.owner) return <Notice tone="error">No encontramos tu despensa.</Notice>
+  if (insights.error) return <Notice tone="error">{insights.error.message}</Notice>
+  const data = insights.data!
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Historial de la despensa" description="Lo que más compras, consumes y desperdicias, y el súper por mes."
+        action={<Link to={`/despensa${picker.suffix}`}><Button size="sm" variant="ghost">Despensa</Button></Link>} />
+      <OwnerPicker lookups={lookups} picker={picker} />
+      <Segmented label="Periodo" value={period} onChange={setPeriod} options={PERIODS.map((p) => ({ ...p }))} />
+
+      <InsightList title="Lo que más compras" rows={data.frequent} empty="Sin compras en el periodo."
+        detail={(r) => `${r.times === 1 ? '1 vez' : `${r.times} veces`} · ${formatQuantity(r.quantity, r.unit)}`} testId="frecuente" />
+      <InsightList title="Lo más consumido" rows={data.consumed} empty="Sin consumos anotados en el periodo."
+        detail={(r) => `${r.times === 1 ? '1 vez' : `${r.times} veces`} · ${formatQuantity(r.quantity, r.unit)}`}
+        value={(r) => r.estimated_value} testId="consumido" />
+      <section className="space-y-2">
+        <InsightList title="Lo más desperdiciado" rows={data.wasted} empty="Sin desperdicio en el periodo. ¡Bien!"
+          detail={(r) => formatQuantity(r.quantity, r.unit)} value={(r) => r.estimated_value} testId="desperdiciado" />
+        {data.wasted.length > 0 && (
+          <CardText className="px-1">
+            Valor estimado desperdiciado: {formatMoney(data.wasted_total)}
+            {data.unpriced_waste > 0 && ` (${data.unpriced_waste === 1 ? '1 registro' : `${data.unpriced_waste} registros`} sin precio)`}.
+          </CardText>
+        )}
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="px-1 text-sm font-semibold text-slate-500">Súper por mes</h2>
+        <CardText className="px-1">Suma de los gastos enlazados a visitas, cada gasto una sola vez.</CardText>
+        <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          {[...data.monthly].reverse().map((m) => (
+            <div key={m.month} className="flex items-center gap-3 px-4 py-2" data-testid="mes">
+              <p className="flex-1 capitalize">{formatMonth(m.month)}</p>
+              <p className="text-sm text-slate-500">{m.expenses === 1 ? '1 gasto' : `${m.expenses} gastos`}</p>
+              <p className="w-28 text-right tabular-nums">{formatMoney(m.total)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function InsightList({ title, rows, empty, detail, value, testId }: {
+  title: string
+  rows: InsightRow[]
+  empty: string
+  detail: (row: InsightRow) => string
+  value?: (row: InsightRow) => number | null | undefined
+  testId: string
+}) {
+  return (
+    <section className="space-y-2">
+      <h2 className="px-1 text-sm font-semibold text-slate-500">{title}</h2>
+      {rows.length === 0 ? (
+        <Card><CardText>{empty}</CardText></Card>
+      ) : (
+        <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          {rows.map((r) => {
+            const v = value?.(r)
+            return (
+              <Link key={r.item_id} to={`/despensa/${r.item_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50" data-testid={testId}>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium">{r.name}</p>
+                  <p className="text-sm text-slate-500">{detail(r)}</p>
+                </div>
+                {value && <p className="tabular-nums">{v !== null && v !== undefined ? formatMoney(v) : 'sin precio'}</p>}
+              </Link>
+            )
+          })}
+        </div>
+      )}
+    </section>
   )
 }

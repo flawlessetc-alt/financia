@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 16 de diciembre de 2026
-**Fase actual:** 6 — Despensa: plan aprobado (`PLAN_FASE_6.md`), entrega 6A publicada (falta su prueba de uso), entrega 6B publicada (falta su prueba de uso); decisiones D51–D54 tomadas · Fase 5 — Metas y simulador: plan aprobado (`PLAN_FASE_5.md`), entrega 5A publicada (falta su prueba de uso), entrega 5B publicada (falta su prueba de uso), entrega 5C publicada (falta su prueba de uso) · Fase 4 — Tandas (publicada completa): entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso), entrega 4C publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
+**Fase actual:** 6 — Despensa: plan aprobado (`PLAN_FASE_6.md`), entrega 6A publicada (falta su prueba de uso), entrega 6B publicada (falta su prueba de uso), entrega 6C publicada (falta su prueba de uso); decisiones D51–D54 tomadas · Fase 5 — Metas y simulador: plan aprobado (`PLAN_FASE_5.md`), entrega 5A publicada (falta su prueba de uso), entrega 5B publicada (falta su prueba de uso), entrega 5C publicada (falta su prueba de uso) · Fase 4 — Tandas (publicada completa): entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso), entrega 4C publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -237,3 +237,16 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Pruebas en navegador: 4 nuevas (en total 121, cada una en celular y escritorio) | ✔ 242/242 pasan |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 18-dic-2026 (respaldo `2026-12-18_antes-6B`) |
 | Prueba de uso con datos ficticios (registrar una visita con dos pagos desde la lista, enlazar un gasto ya capturado) | Pendiente |
+
+### Entrega 6C — Consumo, desperdicio, historial y cierre de la fase
+
+| Entregable | Estado |
+|---|---|
+| Decisiones técnicas de 6C (consumo, desperdicio con valor estimado, indicadores, precio en el tiempo, exportación) | ✔ 18-dic-2026 en `DECISIONES.md` |
+| Migración `20261229120000_fase6c_consumo.sql`: tabla `waste_records` (RLS, auditoría, tiempo real, sin escritura directa); funciones `consume_pantry_item` ("Usé…" y "Se acabó"), `record_waste` (solo con confirmación), `void_waste_record`, `pantry_insights`; el detalle del producto con precios y desperdicio; INV-6g y 6h; exportación con desperdicio | ✔ aplicada en Supabase el 19-dic-2026 |
+| Pruebas `supabase/tests/fase6c_pruebas.sql` con cifras escritas antes: CON-01/02 (usé, se acabó, no pasar de la existencia), CON-03/04 (desperdicio solo con confirmación, 3 × 5.00 = 15.00, sin precio sin valor, anular), IDEM-6c, CON-05 (frecuentes, consumo de leche 10 l = 280.00, desperdicio 15.00, precios 28 y 25 por litro, periodo), CON-06 (súper por mes: dic 600, nov 500 = suma de gastos enlazados vigentes), el dinero no cambia, CON-07 y SEC-140..145 (permisos y aislamiento), EXIT-33, auditoría e INV | ✔ las 17 (fase 1, 2A–2D, 3A–3C, 4A–4C, 5A–5C, 6A–6C) pasan en base local restaurada del respaldo `2026-12-18_antes-6B` (con 6B y 6C aplicadas); ✔ las 17 pasan también en Supabase el 19-dic-2026; no dejan datos |
+| Pantallas: en el producto, "¿Usaste algo?" (Usé… y Se acabó con confirmación), "Se echó a perder…" (cantidad, motivo, nota, valor estimado y confirmación), anular un desperdicio desde el historial y precios anotados; "Se acabó" desde la lista de la despensa; Historial de la despensa (lo que más compras, consumes y desperdicias, y el súper por mes; por persona y periodo) | ✔ código · typecheck y build OK |
+| Pruebas en navegador: 4 nuevas (en total 125, cada una en celular y escritorio) | ✔ 250/250 pasan |
+| Ajustes de pantallas por las pruebas de uso de las fases anteriores | Sin comentarios recibidos todavía |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 19-dic-2026 (respaldo `2026-12-19_antes-6C`) |
+| Prueba de uso en sus celulares con datos ficticios (armar el primer inventario, hacer una lista, registrar una visita con su gasto, consumir y marcar algo desperdiciado) | Pendiente |

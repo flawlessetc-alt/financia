@@ -93,12 +93,48 @@ export interface PantryMovement {
   /** Visita al súper de la que vino la compra (6B). */
   trip_id?: string | null
   price?: number | null
+  /** Registro de desperdicio de este movimiento (6C). */
+  waste_record_id?: string | null
+  waste_version?: number | null
+  estimated_value?: number | null
+}
+
+export interface PriceRecord {
+  trip_id: string
+  trip_date: string
+  store: string | null
+  quantity: number
+  price: number
+  unit_price: number
+}
+
+export type WasteReason = 'expired' | 'spoiled' | 'other'
+
+export const WASTE_REASON_LABEL: Record<WasteReason, string> = {
+  expired: 'Caducó',
+  spoiled: 'Se echó a perder',
+  other: 'Otro',
+}
+
+export interface WasteRecord {
+  id: string
+  version: number
+  occurred_on: string
+  quantity: number
+  reason: WasteReason
+  note: string | null
+  estimated_value: number | null
+  voided: boolean
 }
 
 export interface PantryItemDetail extends PantryItem {
   can_manage: boolean
   category_name: string | null
   movements: PantryMovement[]
+  /** Último precio anotado por unidad (6C); null si nunca se anotó. */
+  last_unit_price?: number | null
+  prices?: PriceRecord[]
+  waste?: WasteRecord[]
 }
 
 export interface ShoppingEntry {
@@ -282,5 +318,40 @@ export function useTransactionTrip(txId: string, enabled: boolean) {
       )
       return rows[0] ?? null
     },
+  })
+}
+
+// ---------------------------------------------------------------------
+// Historial e indicadores de la despensa (6C). Todo calculado en la base.
+// ---------------------------------------------------------------------
+
+export interface InsightRow {
+  item_id: string
+  name: string
+  unit: PantryUnit
+  times: number
+  quantity: number
+  estimated_value?: number | null
+}
+
+export interface PantryInsights {
+  owner_id: string
+  from: string
+  to: string
+  frequent: InsightRow[]
+  consumed: InsightRow[]
+  wasted: InsightRow[]
+  wasted_total: number
+  unpriced_waste: number
+  monthly: { month: string; total: number; expenses: number }[]
+}
+
+export function usePantryInsights(ownerId: string | undefined, from: string, to: string) {
+  const { householdId } = useMembership()
+  return useQuery({
+    queryKey: [...householdKeys.all(householdId), 'pantry_insights', ownerId ?? '', from, to] as const,
+    enabled: Boolean(ownerId),
+    queryFn: () =>
+      run<PantryInsights>(supabase.rpc('pantry_insights', { p_household_id: householdId, p_owner_id: ownerId, p_from: from, p_to: to })),
   })
 }

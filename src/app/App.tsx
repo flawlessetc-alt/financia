@@ -62,6 +62,7 @@ const NewPantryItemPage = page(pantry, 'NewPantryItemPage')
 const PantryItemPage = page(pantry, 'PantryItemPage')
 const ShoppingListPage = page(pantry, 'ShoppingListPage')
 const PantryCategoriesPage = page(pantry, 'PantryCategoriesPage')
+const PantryHistoryPage = page(pantry, 'PantryHistoryPage')
 const TripsPage = page(trips, 'TripsPage')
 const NewTripPage = page(trips, 'NewTripPage')
 const TripDetailPage = page(trips, 'TripDetailPage')
@@ -148,6 +149,7 @@ export function App() {
           <Route path="despensa/nuevo" element={<NewPantryItemPage />} />
           <Route path="despensa/lista" element={<ShoppingListPage />} />
           <Route path="despensa/categorias" element={<PantryCategoriesPage />} />
+          <Route path="despensa/historial" element={<PantryHistoryPage />} />
           <Route path="despensa/visitas" element={<TripsPage />} />
           <Route path="despensa/visitas/nueva" element={<NewTripPage />} />
           <Route path="despensa/visitas/:tripId" element={<TripDetailPage />} />
