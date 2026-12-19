@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 16 de diciembre de 2026
-**Fase actual:** 5 — Metas y simulador: plan aprobado (`PLAN_FASE_5.md`), entrega 5A publicada (falta su prueba de uso) · Fase 4 — Tandas (publicada completa): entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso), entrega 4C publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
+**Fase actual:** 5 — Metas y simulador: plan aprobado (`PLAN_FASE_5.md`), entrega 5A publicada (falta su prueba de uso), entrega 5B lista para publicar · Fase 4 — Tandas (publicada completa): entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso), entrega 4C publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -186,3 +186,15 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Pruebas en navegador: 10 nuevas (en total 99, cada una en celular y escritorio) | ✔ 198/198 pasan |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 18-dic-2026 (respaldo `2026-12-18_antes-5A`) |
 | Prueba de uso con datos ficticios (crear una meta, apartar, dedicar una cuenta, comprar) | Pendiente |
+
+### Entrega 5B — Proyección y simulador de compras
+
+| Entregable | Estado |
+|---|---|
+| Decisiones técnicas de 5B (proyección, colchón por vista, veredicto, alternativas, ¿qué pasa si…?) | ✔ 18-dic-2026 en `DECISIONES.md` (el colchón de "Juntos" queda por confirmar) |
+| Migración `20261225120000_fase5b_simulador.sql`: colchón por titular (`set_safety_cushion`); `projection` (25 quincenas con inicio, ingresos, compromisos, cierre, punto más bajo y colchón); `what_if` (escenario hipotético con y sin); `simulate_purchase` (contado, tarjeta, MSI, crédito, esperar y ahorrar, con veredicto y razones). Solo lectura (STABLE); nada se guarda salvo el colchón | Lista; sin aplicar en Supabase |
+| Pruebas `supabase/tests/fase5b_pruebas.sql`: SIM-01 (cierre de cada quincena = disponible proyectado, en las 4 vistas), SIM-02..15 (quincenas, punto más bajo, colchón, ¿qué pasa si…?, tarjeta, MSI con redondeo, crédito, esperar, veredictos, vistas, tandas y acuerdos), CASO 8 al centavo, SIM-NW (nada se escribe), SEC-110..115 | ✔ las 13 (fase 1, 2A–2D, 3A–3C, 4A–4C, 5A, 5B) pasan en base local restaurada del respaldo `2026-12-18_antes-5A` (con 5A y 5B aplicadas) |
+| Pantallas: Proyección (desde Planeación; Yo / la otra persona / Juntos / Ahorro común; punto más bajo, colchón y cambiarlo, quincenas con su detalle) con "¿Qué pasa si…?"; Simular una compra (en Más y desde una compra futura, que llena el importe y la forma de pago) con las cinco alternativas, su veredicto y sus razones | ✔ código · typecheck y build OK |
+| Pruebas en navegador: 5 nuevas (en total 104, cada una en celular y escritorio) | ✔ 208/208 pasan (en una corrida previa falló una vez la de acuerdos en Planeación; pasó al repetirla) |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | Pendiente de autorización |
+| Prueba de uso con datos ficticios (ver la proyección, cambiar el colchón, probar un ¿qué pasa si…?, simular una compra) | Pendiente |

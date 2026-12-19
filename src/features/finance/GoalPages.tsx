@@ -300,6 +300,11 @@ export function GoalDetailPage() {
             {g.allows_financing && ' · aceptarías financiarla'}
           </p>
         )}
+        {g.kind === 'purchase' && g.status === 'active' && (
+          <Link to={`/simulador?meta=${g.id}`} className="mt-2 inline-block">
+            <Button size="sm" variant="outline">Simular la compra</Button>
+          </Link>
+        )}
       </div>
 
       <Card className="space-y-2">

@@ -1,4 +1,4 @@
-import { AlertTriangle, CalendarClock, Check, Plus } from 'lucide-react'
+import { AlertTriangle, CalendarClock, Check, LineChart, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
@@ -144,6 +144,13 @@ export function PlanningPage() {
         }
       />
       <Segmented label="Mostrar" value={filter} onChange={setFilter} options={filterOptions} />
+      <Link to="/planeacion/proyeccion" className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 hover:bg-slate-50">
+        <LineChart className="h-5 w-5 text-brand-600" aria-hidden />
+        <span className="flex-1">
+          <span className="block font-medium">Proyección y ¿qué pasa si…?</span>
+          <span className="block text-sm text-slate-500">Tu saldo quincena por quincena, 12 meses adelante.</span>
+        </span>
+      </Link>
 
       {!hasItems && (
         <Card className="space-y-3">

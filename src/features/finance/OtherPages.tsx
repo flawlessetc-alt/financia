@@ -1,4 +1,4 @@
-import { ChevronRight, CircleDollarSign, FolderTree, LogOut, PiggyBank, RefreshCw, Target, Users, Wallet } from 'lucide-react'
+import { Calculator, ChevronRight, CircleDollarSign, FolderTree, LogOut, PiggyBank, RefreshCw, Target, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -195,6 +195,7 @@ const MORE_LINKS = [
   { to: '/cuentas', label: 'Cuentas', description: 'Saldos, apartados y movimientos de cada cuenta.', Icon: Wallet },
   { to: '/ahorro-comun', label: 'Ahorro común', description: 'Historial de lo ahorrado entre las dos personas.', Icon: PiggyBank },
   { to: '/metas', label: 'Metas', description: 'Ahorro con propósito y compras futuras.', Icon: Target },
+  { to: '/simulador', label: 'Simular una compra', description: 'Contado, tarjeta, meses, crédito o esperar: qué conviene.', Icon: Calculator },
   { to: '/tandas', label: 'Tandas', description: 'Tandas que administran o en las que participan.', Icon: CircleDollarSign },
   { to: '/categorias', label: 'Categorías', description: 'Agregar, renombrar o archivar.', Icon: FolderTree },
   { to: '/espacio', label: 'Espacio', description: 'Integrantes e invitaciones.', Icon: Users },
