@@ -63,6 +63,7 @@ const MESSAGES: Record<string, string> = {
   goal_state: 'La meta no está activa para eso. Revisa si está en pausa, cumplida, comprada o descartada.',
   goal_not_reached: 'Todavía no juntas el total de la meta. Puedes descartarla o seguir ahorrando.',
   account_dedicated: 'Esa cuenta está dedicada a una meta: todo su saldo ya cuenta para ella.',
+  scenario_mismatch: 'Solo se comparan dos escenarios distintos de la misma compra.',
   tanda_write_off_limit: 'Solo se puede dar por perdido lo que la tanda te quedó debiendo de turnos cuya fecha ya pasó.',
   unknown: 'Algo salió mal. Intenta de nuevo en un momento.',
 }

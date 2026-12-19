@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 16 de diciembre de 2026
-**Fase actual:** 5 — Metas y simulador: plan aprobado (`PLAN_FASE_5.md`), entrega 5A publicada (falta su prueba de uso), entrega 5B publicada (falta su prueba de uso) · Fase 4 — Tandas (publicada completa): entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso), entrega 4C publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
+**Fase actual:** 5 — Metas y simulador: plan aprobado (`PLAN_FASE_5.md`), entrega 5A publicada (falta su prueba de uso), entrega 5B publicada (falta su prueba de uso), entrega 5C publicada (falta su prueba de uso) · Fase 4 — Tandas (publicada completa): entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso), entrega 4C publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -198,3 +198,16 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Pruebas en navegador: 5 nuevas (en total 104, cada una en celular y escritorio) | ✔ 208/208 pasan (en una corrida previa falló una vez la de acuerdos en Planeación; pasó al repetirla) |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 18-dic-2026 (respaldo `2026-12-18_antes-5B`) |
 | Prueba de uso con datos ficticios (ver la proyección, cambiar el colchón, probar un ¿qué pasa si…?, simular una compra) | Pendiente |
+
+### Entrega 5C — Escenarios guardados y cierre de la fase
+
+| Entregable | Estado |
+|---|---|
+| Decisiones técnicas de 5C (escenarios guardados, entonces contra hoy, comparar, exportación) | ✔ 18-dic-2026 en `DECISIONES.md` |
+| Migración `20261226120000_fase5c_escenarios.sql`: tabla `purchase_scenarios` (RLS, auditoría, tiempo real, sin escritura directa); funciones `save_purchase_scenario`, `purchase_scenarios`, `purchase_scenario_detail` (entonces contra hoy), `compare_purchase_scenarios`, `delete_purchase_scenario`; exportación personal con escenarios | ✔ aplicada en Supabase el 18-dic-2026 |
+| Pruebas `supabase/tests/fase5c_pruebas.sql`: SCN-01 (guardar, validaciones, idempotencia, no toca el libro), SCN-02 (entonces −3,000 → hoy 2,000; fecha pasada), SCN-03 (comparar: +4,000; compras distintas no), SCN-04 (borrar y auditoría), SCN-05 (permisos y aislamiento), SCN-06 (exportación), INV | ✔ las 14 (fase 1, 2A–2D, 3A–3C, 4A–4C, 5A–5C) pasan en base local restaurada del respaldo `2026-12-18_antes-5B` (con 5B y 5C aplicadas); ✔ las 14 pasan también en Supabase el 18-dic-2026; no dejan datos |
+| Pantallas: "Guardar escenario" en el simulador; Escenarios guardados (lista, filtrada por compra futura desde la meta); detalle con entonces contra hoy y borrar; comparar dos | ✔ código · typecheck y build OK |
+| Pruebas en navegador: 7 nuevas (en total 111, cada una en celular y escritorio) | ✔ 222/222 pasan |
+| Ajustes de pantallas por las pruebas de uso de las Fases 2, 3 y 4 | Sin comentarios recibidos todavía |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 18-dic-2026 (respaldo `2026-12-18_antes-5C`) |
+| Prueba de uso en sus celulares con datos ficticios (crear una meta, apartar, simular una compra a meses, guardarla y comprarla) | Pendiente |

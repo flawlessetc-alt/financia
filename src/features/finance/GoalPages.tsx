@@ -305,6 +305,11 @@ export function GoalDetailPage() {
             <Button size="sm" variant="outline">Simular la compra</Button>
           </Link>
         )}
+        {g.kind === 'purchase' && (
+          <Link to={`/simulador/escenarios?meta=${g.id}`} className="ml-2 mt-2 inline-block text-sm text-brand-700 underline">
+            Escenarios guardados
+          </Link>
+        )}
       </div>
 
       <Card className="space-y-2">

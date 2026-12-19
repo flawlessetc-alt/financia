@@ -429,7 +429,8 @@ function SimulatorForm({ lookups, goal }: { lookups: Lookups; goal?: GoalDetail 
     <div className="space-y-6">
       <PageHeader
         title="Simular una compra"
-        description="Compara pagarla de contado, con tarjeta, a meses, con un crédito o esperando a juntarla. No se guarda nada."
+        description="Compara pagarla de contado, con tarjeta, a meses, con un crédito o esperando a juntarla. No se guarda nada a menos que lo pidas."
+        action={<Link to="/simulador/escenarios"><Button size="sm" variant="outline">Guardados</Button></Link>}
       />
       {goal && (
         <Notice>
@@ -491,12 +492,56 @@ function SimulatorForm({ lookups, goal }: { lookups: Lookups; goal?: GoalDetail 
             </CardText>
           </Card>
           {simulation.data.alternatives.map((a) => <AlternativeCard key={a.key} alt={a} />)}
+          <SaveScenarioForm input={input} defaultName={goal ? goal.name : `Compra de ${formatMoney(input.amount)}`} key={JSON.stringify(input)} />
           <p className="px-1 text-xs text-slate-500">
             Es una estimación con lo que tienes programado. El veredicto no usa tus ahorros ni lo apartado; solo los menciona.
           </p>
         </section>
       )}
     </div>
+  )
+}
+
+// Guardar la simulación (5C): la base la vuelve a calcular y guarda la foto.
+function SaveScenarioForm({ input, defaultName }: { input: SimulationInput; defaultName: string }) {
+  const save = useOperation<Record<string, unknown>, { id: string }>('save_purchase_scenario')
+  const queryClient = useQueryClient()
+  const { householdId } = useMembership()
+  const [name, setName] = useState(defaultName)
+  const [savedId, setSavedId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const onSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!name.trim()) return setError('Ponle un nombre al escenario.')
+    setError(null)
+    try {
+      const response = await save.mutateAsync({
+        p_household_id: householdId, p_name: name.trim(), p_view: input.view, p_owner_id: input.ownerId,
+        p_amount: input.amount, p_date: input.date, p_options: input.options,
+      })
+      await queryClient.invalidateQueries({ queryKey: householdKeys.all(householdId) })
+      setSavedId(response.result.id)
+      toast.success('Escenario guardado')
+    } catch {
+      /* se muestra abajo */
+    }
+  }
+  if (savedId) {
+    return (
+      <Notice tone="success">
+        Escenario guardado. <Link to={`/simulador/escenarios/${savedId}`} className="font-medium underline">Verlo</Link>
+      </Notice>
+    )
+  }
+  return (
+    <Card>
+      <form onSubmit={onSubmit} className="space-y-3" noValidate aria-label="Guardar escenario">
+        <CardText>Guárdalo para ver más adelante cómo cambió, o para compararlo con otra opción de la misma compra.</CardText>
+        {(error || save.error) && <Notice tone="error">{error ?? save.error?.message}</Notice>}
+        <Field label="Nombre del escenario" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
+        <Button type="submit" variant="outline" loading={save.isPending}>Guardar escenario</Button>
+      </form>
+    </Card>
   )
 }
 

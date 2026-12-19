@@ -23,6 +23,7 @@ const tandas = () => import('@/features/finance/TandaPages')
 const tandaShares = () => import('@/features/finance/TandaSharePages')
 const goals = () => import('@/features/finance/GoalPages')
 const simulator = () => import('@/features/finance/SimulatorPages')
+const scenarios = () => import('@/features/finance/ScenarioPages')
 const AccountsPage = page(accounts, 'AccountsPage')
 const NewAccountPage = page(accounts, 'NewAccountPage')
 const AccountDetailPage = page(accounts, 'AccountDetailPage')
@@ -51,6 +52,9 @@ const NewGoalPage = page(goals, 'NewGoalPage')
 const GoalDetailPage = page(goals, 'GoalDetailPage')
 const ProjectionPage = page(simulator, 'ProjectionPage')
 const SimulatorPage = page(simulator, 'SimulatorPage')
+const ScenariosPage = page(scenarios, 'ScenariosPage')
+const ScenarioDetailPage = page(scenarios, 'ScenarioDetailPage')
+const CompareScenariosPage = page(scenarios, 'CompareScenariosPage')
 const SyncTestPage = page(() => import('@/features/sync/SyncTestPage'), 'SyncTestPage')
 const auth = () => import('@/features/auth/AuthPages')
 const household = () => import('@/features/household/HouseholdPages')
@@ -127,6 +131,9 @@ export function App() {
           <Route path="planeacion/nuevo" element={<NewScheduledItemPage />} />
           <Route path="planeacion/proyeccion" element={<ProjectionPage />} />
           <Route path="simulador" element={<SimulatorPage />} />
+          <Route path="simulador/escenarios" element={<ScenariosPage />} />
+          <Route path="simulador/escenarios/:scenarioId" element={<ScenarioDetailPage />} />
+          <Route path="simulador/comparar" element={<CompareScenariosPage />} />
           <Route path="planeacion/:id" element={<ScheduledItemPage />} />
           <Route path="deudas" element={<DebtsPage />} />
           <Route path="deudas/nueva" element={<NewDebtPage />} />
