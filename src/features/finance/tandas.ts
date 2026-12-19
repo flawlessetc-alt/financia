@@ -4,7 +4,8 @@ import { toAppError } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
 
 // ---------------------------------------------------------------------
-// Tipos (espejo de supabase/migrations/20261221120000_fase4a_tandas.sql)
+// Tipos (espejo de supabase/migrations/20261221120000_fase4a_tandas.sql y
+// 20261222120000_fase4b_tandas_calendario.sql)
 // Los importes llegan calculados por la base; aquí no se suman ni restan.
 // ---------------------------------------------------------------------
 
@@ -36,6 +37,9 @@ export interface TandaSummary {
   delivered_count: number
   next_round: { round_no: number; due_on: string; recipient: string } | null
   my_member_id: string | null
+  /** Lo que no se ha aportado de rondas cuya fecha ya pasó (D42). */
+  shortfall: number
+  ready_to_close: boolean
 }
 
 export interface CustodyByAccount {
@@ -57,12 +61,32 @@ export interface TandaMember {
   counterparty_id: string | null
   member_id: string | null
   is_me: boolean
+  /** Es quien administra la tanda. */
+  is_admin: boolean
   turns: number
   per_round: number
   contributed: number
   received: number
   /** Positivo: la tanda le debe. Negativo: le debe a la tanda. */
   tanda_owes: number
+  /** Lo que debía haber aportado hasta hoy. */
+  expected_to_date: number
+  /** Lo que le falta aportar de rondas que ya llegaron (incluye la de hoy). */
+  due_now: number
+  /** Faltante: lo pendiente de rondas cuya fecha ya pasó. */
+  shortfall: number
+  /** Lo que le cubrió quien administra (E.10). */
+  covered: number
+  /** Persona de fuera: lo que le debe a quien administra por lo cubierto. */
+  owes_admin: number | null
+}
+
+export interface TandaCell {
+  tanda_member_id: string
+  expected: number
+  applied: number
+  pending: number
+  is_shortfall: boolean
 }
 
 export interface TandaRound {
@@ -71,12 +95,23 @@ export interface TandaRound {
   turn_id: string
   tanda_member_id: string
   recipient: string
+  /** Bolsa de la ronda. */
+  expected: number
+  /** Aportado y aplicado a esta ronda. */
+  received: number
+  shortfall: number
+  delivered: number
+  /** Lo que falta entregar de la bolsa. */
+  remaining: number
+  status: 'delivered' | 'partial' | 'pending'
   payout: { transaction_id: string; amount: number; operation_date: string; version: number } | null
+  payouts: { transaction_id: string; amount: number; operation_date: string }[]
+  cells: TandaCell[]
 }
 
 export interface TandaMovement {
   id: string
-  type: 'custody_receipt' | 'tanda_contribution' | 'tanda_payout'
+  type: 'custody_receipt' | 'tanda_contribution' | 'tanda_payout' | 'tanda_cover'
   operation_date: string
   amount: number
   status: 'posted' | 'void'
@@ -111,7 +146,23 @@ export interface TandaDetail {
   members: TandaMember[]
   rounds: TandaRound[]
   movements: TandaMovement[]
+  reconciliation: {
+    expected_to_date: number
+    received: number
+    delivered: number
+    shortfall: number
+    custody: number
+    custody_matches: boolean
+  }
+  /** Lo que falta para poder cerrarla (vacío = se puede). */
+  close_issues: CloseIssue[]
+  can_close: boolean
 }
+
+export type CloseIssue =
+  | { code: 'round'; round_no: number; missing: number }
+  | { code: 'custody'; amount: number }
+  | { code: 'member'; tanda_member_id: string; name: string; tanda_owes: number }
 
 // ---------------------------------------------------------------------
 // Consultas (bajo householdKeys.all → el tiempo real las refresca)

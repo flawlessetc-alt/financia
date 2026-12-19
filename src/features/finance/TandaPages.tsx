@@ -14,11 +14,13 @@ import { useOperation } from '@/lib/rpc'
 import { cn } from '@/lib/utils'
 import { type Account, usableAccounts } from './data'
 import {
+  type CloseIssue,
   TANDA_FREQUENCY_LABEL,
   type TandaDetail,
   type TandaFrequency,
   type TandaMember,
   type TandaMovement,
+  type TandaRound,
   type TandaSummary,
   useTandaDetail,
   useTandasOverview,
@@ -88,13 +90,15 @@ function TandaRow({ tanda: t, lookups }: { tanda: TandaSummary; lookups: Lookups
   return (
     <Link to={`/tandas/${t.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50" aria-label={`Tanda ${t.name}`}>
       <div className="min-w-0 flex-1">
-        <p className="font-medium">{t.name}</p>
+        <p className="font-medium">{t.name}{t.status === 'closed' && <span className="ml-2 text-xs font-normal text-slate-500">Cerrada</span>}</p>
         <p className="text-sm text-slate-500">
           {formatMoney(t.turn_amount)} por turno · {TANDA_FREQUENCY_LABEL[t.frequency].split(' (')[0]} · entregadas {t.delivered_count} de {t.turns_count}
         </p>
-        {t.next_round && (
+        {t.status === 'active' && t.next_round && (
           <p className="text-sm text-slate-600">Ronda {t.next_round.round_no}: {formatShortDay(t.next_round.due_on)} → {t.next_round.recipient}</p>
         )}
+        {Number(t.shortfall) > 0 && <p className="text-sm font-medium text-red-700">Faltan {formatMoney(t.shortfall)} de aportaciones</p>}
+        {t.is_admin && t.ready_to_close && <p className="text-sm text-emerald-700">Todo cuadra: ya puedes cerrarla</p>}
       </div>
       <div className="text-right">
         <p className="text-sm font-semibold tabular-nums">{formatMoney(t.custody)}</p>
@@ -246,7 +250,12 @@ function NewTandaForm({ lookups }: { lookups: Lookups }) {
 // Detalle
 // ---------------------------------------------------------------------
 
-type Panel = 'none' | 'contribute' | 'payout' | 'swap'
+type Panel = 'none' | 'contribute' | 'payout' | 'swap' | 'cover' | 'close'
+
+/** Comparación para mostrar u ocultar (no es aritmética de dinero). */
+function isPositive(value: number | string | null | undefined): boolean {
+  return Number(value ?? 0) > 0
+}
 
 export function TandaDetailPage() {
   const { tandaId = '' } = useParams()
@@ -261,7 +270,9 @@ export function TandaDetailPage() {
   const admin = lookups.owners.find((o) => o.kind === 'member' && o.member_id === t.admin_member_id)
   const mine = t.members.find((m) => m.is_me)
   const active = t.status === 'active'
-  const pending = t.rounds.filter((r) => !r.payout)
+  const open = t.rounds.filter((r) => r.status !== 'delivered')
+  const untouched = t.rounds.filter((r) => r.status === 'pending')
+  const coverable = t.members.filter((m) => !m.is_admin && isPositive(m.due_now))
   const close = () => setPanel('none')
 
   return (
@@ -274,42 +285,42 @@ export function TandaDetailPage() {
         </p>
       </div>
 
+      {!active && <Notice tone="success">Tanda cerrada: todas las rondas se entregaron y todo quedó en cero.</Notice>}
+
       <Card className="space-y-1">
         <CardText>En la caja de la tanda</CardText>
         <p className="text-3xl font-bold tabular-nums" data-testid="caja">{formatMoney(t.custody)}</p>
         <CardText>Guardado en {held?.name ?? 'una cuenta de quien administra'}. Es de la tanda: no cuenta en el disponible de nadie.</CardText>
       </Card>
 
+      {isPositive(t.reconciliation.shortfall) && (
+        <Notice tone="error">
+          <p className="font-medium" data-testid="faltante-total">Faltan {formatMoney(t.reconciliation.shortfall)} de aportaciones de rondas que ya pasaron.</p>
+          <p>{t.is_admin ? 'Puedes esperar a que aporten, entregar el turno con lo que haya o cubrir tú el faltante (te lo quedan debiendo).' : 'Quien administra decide si espera, entrega con lo que haya o lo cubre.'}</p>
+        </Notice>
+      )}
+
       {active && panel === 'none' && (
         <div className="flex flex-wrap gap-2">
           {(t.is_admin || mine) && (
             <Button onClick={() => setPanel('contribute')}>{t.is_admin ? 'Registrar aportación' : 'Registrar mi aportación'}</Button>
           )}
-          {t.is_admin && pending.length > 0 && <Button variant="outline" onClick={() => setPanel('payout')}>Entregar turno</Button>}
-          {t.is_admin && pending.length > 1 && <Button variant="ghost" onClick={() => setPanel('swap')}>Cambiar turnos</Button>}
+          {t.is_admin && open.length > 0 && <Button variant="outline" onClick={() => setPanel('payout')}>Entregar turno</Button>}
+          {t.is_admin && coverable.length > 0 && <Button variant="outline" onClick={() => setPanel('cover')}>Cubrir faltante</Button>}
+          {t.is_admin && untouched.length > 1 && <Button variant="ghost" onClick={() => setPanel('swap')}>Cambiar turnos</Button>}
+          {t.is_admin && <Button variant="ghost" onClick={() => setPanel('close')}>Cerrar tanda</Button>}
         </div>
       )}
       {panel === 'contribute' && <ContributionForm tanda={t} lookups={lookups} onDone={close} />}
       {panel === 'payout' && <PayoutForm tanda={t} lookups={lookups} onDone={close} />}
+      {panel === 'cover' && <CoverForm tanda={t} lookups={lookups} onDone={close} />}
       {panel === 'swap' && <SwapForm tanda={t} onDone={close} />}
+      {panel === 'close' && <ClosePanel tanda={t} onDone={close} />}
 
       <section className="space-y-2" aria-label="Rondas">
         <h2 className="text-lg font-semibold">Rondas</h2>
         <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          {t.rounds.map((r) => (
-            <div key={r.round_no} className="flex items-center gap-3 px-4 py-3" data-testid="ronda">
-              <span className="w-8 text-sm font-semibold text-slate-500">{r.round_no}</span>
-              <div className="flex-1">
-                <p className="font-medium">{memberName(t.members.find((m) => m.id === r.tanda_member_id))}</p>
-                <p className="text-sm text-slate-500 capitalize">{formatDay(r.due_on)}</p>
-              </div>
-              {r.payout ? (
-                <span className="text-right text-sm text-emerald-700">Entregado {formatMoney(r.payout.amount)}<br /><span className="text-xs text-slate-500">{formatShortDay(r.payout.operation_date)}</span></span>
-              ) : (
-                <span className="text-sm text-slate-500">Por entregar</span>
-              )}
-            </div>
-          ))}
+          {t.rounds.map((r) => <RoundRow key={r.round_no} round={r} tanda={t} />)}
         </div>
       </section>
 
@@ -325,9 +336,32 @@ export function TandaDetailPage() {
               <p className="text-sm text-slate-500">
                 Aporta {formatMoney(m.per_round)} por ronda · aportó {formatMoney(m.contributed)} · recibió {formatMoney(m.received)}
               </p>
+              {isPositive(m.shortfall) && (
+                <p className="text-sm font-medium text-red-700">{m.is_me ? 'Te falta aportar' : 'Le falta aportar'} {formatMoney(m.shortfall)} de rondas que ya pasaron</p>
+              )}
+              {isPositive(m.covered) && (
+                <p className="text-sm text-slate-600" data-testid="cubierto">
+                  {t.is_admin ? 'Le cubriste' : 'Quien administra le cubrió'} {formatMoney(m.covered)}
+                  {m.owes_admin !== null && isPositive(m.owes_admin) && ` · ${t.is_admin ? 'te debe' : 'le debe a quien administra'} ${formatMoney(m.owes_admin)}`}
+                  {m.owner_id && ' · queda como saldo entre ustedes'}
+                </p>
+              )}
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="space-y-2" aria-label="Cuadre de la tanda">
+        <h2 className="text-lg font-semibold">Cuadre</h2>
+        <Card className="space-y-1 text-sm" data-testid="cuadre">
+          <CuadreLine label="Debían aportar hasta hoy" value={t.reconciliation.expected_to_date} />
+          <CuadreLine label="Aportado (incluye lo cubierto)" value={t.reconciliation.received} />
+          <CuadreLine label="Entregado" value={t.reconciliation.delivered} />
+          <CuadreLine label="En la caja" value={t.reconciliation.custody} />
+          <p className={cn('pt-1', t.reconciliation.custody_matches ? 'text-emerald-700' : 'text-red-700')}>
+            {t.reconciliation.custody_matches ? 'La caja cuadra: lo aportado menos lo entregado es lo que hay.' : 'La caja no cuadra con lo aportado y entregado. Revisa los movimientos.'}
+          </p>
+        </Card>
       </section>
 
       <section className="space-y-2" aria-label="Movimientos de la tanda">
@@ -345,11 +379,56 @@ export function TandaDetailPage() {
   )
 }
 
+function CuadreLine({ label, value }: { label: string; value: number }) {
+  return (
+    <p className="flex justify-between gap-2">
+      <span className="text-slate-600">{label}</span>
+      <span className="tabular-nums font-medium">{formatMoney(value)}</span>
+    </p>
+  )
+}
+
+function RoundRow({ round: r, tanda: t }: { round: TandaRound; tanda: TandaDetail }) {
+  const missing = r.cells.filter((c) => c.is_shortfall)
+  return (
+    <div className="px-4 py-3" data-testid="ronda">
+      <div className="flex items-center gap-3">
+        <span className="w-8 text-sm font-semibold text-slate-500">{r.round_no}</span>
+        <div className="flex-1">
+          <p className="font-medium">{memberName(t.members.find((m) => m.id === r.tanda_member_id))}</p>
+          <p className="text-sm text-slate-500 capitalize">{formatDay(r.due_on)}</p>
+        </div>
+        {r.status === 'delivered' && (
+          <span className="text-right text-sm text-emerald-700">Entregado {formatMoney(r.delivered)}<br /><span className="text-xs text-slate-500">{formatShortDay(r.payouts[r.payouts.length - 1]?.operation_date ?? r.due_on)}</span></span>
+        )}
+        {r.status === 'partial' && (
+          <span className="text-right text-sm text-amber-700">Entregado {formatMoney(r.delivered)} de {formatMoney(r.expected)}<br /><span className="text-xs">faltan {formatMoney(r.remaining)}</span></span>
+        )}
+        {r.status === 'pending' && <span className="text-sm text-slate-500">Por entregar</span>}
+      </div>
+      {missing.length > 0 && (
+        <ul className="mt-2 space-y-0.5 pl-11 text-sm text-red-700">
+          {missing.map((c) => (
+            <li key={c.tanda_member_id} data-testid="faltante">
+              {memberName(t.members.find((m) => m.id === c.tanda_member_id))}: faltan {formatMoney(c.pending)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function movementLabel(x: TandaMovement, member: TandaMember | undefined): string {
+  if (x.type === 'tanda_payout') return `Entrega · ronda ${x.round_no} · ${memberName(member)}`
+  if (x.type === 'tanda_cover') return `Faltante cubierto · ${memberName(member)}`
+  return `Aportación · ${memberName(member)}`
+}
+
 function MovementRow({ movement: x, tanda: t }: { movement: TandaMovement; tanda: TandaDetail }) {
   const voidTx = useOperation<Record<string, unknown>, { version: number }>('void_transaction')
   const [confirming, setConfirming] = useState(false)
   const member = t.members.find((m) => m.id === x.tanda_member_id)
-  const label = x.type === 'tanda_payout' ? `Entrega · ronda ${x.round_no} · ${memberName(member)}` : `Aportación · ${memberName(member)}`
   const voided = x.status === 'void'
 
   const onVoid = async () => {
@@ -366,7 +445,7 @@ function MovementRow({ movement: x, tanda: t }: { movement: TandaMovement; tanda
     <div className="px-4 py-3" data-testid="movimiento-tanda">
       <div className="flex items-center gap-3">
         <Link to={`/movimientos/${x.id}`} className="min-w-0 flex-1">
-          <p className={cn('font-medium', voided && 'line-through text-slate-500')}>{label}</p>
+          <p className={cn('font-medium', voided && 'line-through text-slate-500')}>{movementLabel(x, member)}</p>
           <p className="text-sm text-slate-500 capitalize">{formatShortDay(x.operation_date)}{voided ? ' · anulado' : ''}</p>
         </Link>
         <span className={cn('tabular-nums font-medium', voided && 'line-through text-slate-400')}>
@@ -386,6 +465,12 @@ function MovementRow({ movement: x, tanda: t }: { movement: TandaMovement; tanda
   )
 }
 
+/** Lo que conviene proponer: lo que le falta a hoy o, si va al corriente, una ronda. */
+function suggestedContribution(m: TandaMember | undefined): string {
+  if (!m) return ''
+  return String(isPositive(m.due_now) ? m.due_now : m.per_round)
+}
+
 function ContributionForm({ tanda: t, lookups, onDone }: { tanda: TandaDetail; lookups: Lookups; onDone: () => void }) {
   const record = useOperation<Record<string, unknown>, { id: string }>('record_tanda_contribution')
   const options = t.is_admin ? t.members : t.members.filter((m) => m.is_me)
@@ -393,7 +478,7 @@ function ContributionForm({ tanda: t, lookups, onDone }: { tanda: TandaDetail; l
   const member = t.members.find((m) => m.id === memberId)
   const accounts = member?.owner_id ? moneyAccountsOf(lookups, member.owner_id) : []
   const [accountId, setAccountId] = useState('')
-  const [amount, setAmount] = useState(String(options[0]?.per_round ?? ''))
+  const [amount, setAmount] = useState(suggestedContribution(options[0]))
   const [date, setDate] = useState(todayMx())
   const [errors, setErrors] = useState<Record<string, string>>({})
   const effectiveAccount = accounts.some((a) => a.id === accountId) ? accountId : (accounts[0]?.id ?? '')
@@ -432,8 +517,7 @@ function ContributionForm({ tanda: t, lookups, onDone }: { tanda: TandaDetail; l
         <SelectField label="¿Quién aporta?" value={memberId} error={errors.member}
           onChange={(e) => {
             setMemberId(e.target.value)
-            const m = t.members.find((x) => x.id === e.target.value)
-            if (m) setAmount(String(m.per_round))
+            setAmount(suggestedContribution(t.members.find((x) => x.id === e.target.value)))
           }}>
           {options.map((m) => <option key={m.id} value={m.id}>{memberName(m)}</option>)}
         </SelectField>
@@ -446,7 +530,8 @@ function ContributionForm({ tanda: t, lookups, onDone }: { tanda: TandaDetail; l
         ) : (
           <CardText>Entra a la caja de la tanda. No es tu ingreso.</CardText>
         )}
-        <Field label="Importe" inputMode="decimal" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount} />
+        <Field label="Importe" inputMode="decimal" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount}
+          hint="Lo aportado se aplica a las rondas en orden." />
         <Field label="Fecha" type="date" value={date} onChange={(e) => setDate(e.target.value)} error={errors.date} />
         <div className="flex gap-2">
           <Button type="submit" loading={record.isPending}>Guardar aportación</Button>
@@ -459,13 +544,13 @@ function ContributionForm({ tanda: t, lookups, onDone }: { tanda: TandaDetail; l
 
 function PayoutForm({ tanda: t, lookups, onDone }: { tanda: TandaDetail; lookups: Lookups; onDone: () => void }) {
   const record = useOperation<Record<string, unknown>, { id: string }>('record_tanda_payout')
-  const pending = t.rounds.filter((r) => !r.payout)
-  const [roundNo, setRoundNo] = useState(String(pending[0]?.round_no ?? ''))
-  const round = pending.find((r) => String(r.round_no) === roundNo)
+  const open = t.rounds.filter((r) => r.status !== 'delivered')
+  const [roundNo, setRoundNo] = useState(String(open[0]?.round_no ?? ''))
+  const round = open.find((r) => String(r.round_no) === roundNo)
   const member = t.members.find((m) => m.id === round?.tanda_member_id)
   const accounts = member?.owner_id ? moneyAccountsOf(lookups, member.owner_id) : []
   const [accountId, setAccountId] = useState('')
-  const [amount, setAmount] = useState(String(t.pot))
+  const [amount, setAmount] = useState(String(open[0]?.remaining ?? t.pot))
   const [date, setDate] = useState(todayMx())
   const [errors, setErrors] = useState<Record<string, string>>({})
   const effectiveAccount = accounts.some((a) => a.id === accountId) ? accountId : (accounts[0]?.id ?? '')
@@ -501,9 +586,16 @@ function PayoutForm({ tanda: t, lookups, onDone }: { tanda: TandaDetail; lookups
       <form onSubmit={onSubmit} className="space-y-4" noValidate aria-label="Entregar turno">
         <h2 className="text-lg font-semibold">Entregar turno</h2>
         {record.error && <Notice tone="error">{record.error.message}</Notice>}
-        <SelectField label="Ronda" value={roundNo} onChange={(e) => setRoundNo(e.target.value)} error={errors.round}>
-          {pending.map((r) => (
-            <option key={r.round_no} value={r.round_no}>Ronda {r.round_no} · {memberName(t.members.find((m) => m.id === r.tanda_member_id))}</option>
+        <SelectField label="Ronda" value={roundNo} error={errors.round}
+          onChange={(e) => {
+            setRoundNo(e.target.value)
+            const next = open.find((r) => String(r.round_no) === e.target.value)
+            if (next) setAmount(String(next.remaining))
+          }}>
+          {open.map((r) => (
+            <option key={r.round_no} value={r.round_no}>
+              Ronda {r.round_no} · {memberName(t.members.find((m) => m.id === r.tanda_member_id))}{r.status === 'partial' ? ` · faltan ${formatMoney(r.remaining)}` : ''}
+            </option>
           ))}
         </SelectField>
         {member?.owner_id ? (
@@ -516,7 +608,7 @@ function PayoutForm({ tanda: t, lookups, onDone }: { tanda: TandaDetail; lookups
           <CardText>Sale de la caja de la tanda hacia {member?.name ?? 'esa persona'}. No es tu gasto.</CardText>
         )}
         <Field label="Importe entregado" inputMode="decimal" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount}
-          hint={`En la caja hay ${formatMoney(t.custody)}. Registra lo que realmente entregaste.`} />
+          hint={`En la caja hay ${formatMoney(t.custody)}. Registra lo que realmente entregaste; si fue menos, después puedes entregar lo que falte.`} />
         <Field label="Fecha" type="date" value={date} onChange={(e) => setDate(e.target.value)} error={errors.date} />
         <div className="flex gap-2">
           <Button type="submit" loading={record.isPending}>Guardar entrega</Button>
@@ -527,9 +619,129 @@ function PayoutForm({ tanda: t, lookups, onDone }: { tanda: TandaDetail; lookups
   )
 }
 
+/** E.10 / D45: quien administra pone el dinero que alguien no aportó. */
+function CoverForm({ tanda: t, lookups, onDone }: { tanda: TandaDetail; lookups: Lookups; onDone: () => void }) {
+  const cover = useOperation<Record<string, unknown>, { id: string }>('cover_tanda_shortfall')
+  const options = t.members.filter((m) => !m.is_admin && isPositive(m.due_now))
+  const [memberId, setMemberId] = useState(options[0]?.id ?? '')
+  const member = options.find((m) => m.id === memberId)
+  const accounts = moneyAccountsOf(lookups, lookups.myOwner?.id)
+  const [accountId, setAccountId] = useState('')
+  const [amount, setAmount] = useState(String(options[0]?.due_now ?? ''))
+  const [date, setDate] = useState(todayMx())
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const effectiveAccount = accounts.some((a) => a.id === accountId) ? accountId : (accounts[0]?.id ?? '')
+
+  const onSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    const next: Record<string, string> = {}
+    const value = parseAmountInput(amount)
+    if (!member) next.member = 'Elige a quién cubres.'
+    if (!effectiveAccount) next.account = 'Elige de qué cuenta sale.'
+    if (value === null) next.amount = 'Escribe cuánto pones.'
+    if (!date) next.date = 'Elige la fecha.'
+    setErrors(next)
+    if (Object.keys(next).length > 0) return
+    try {
+      await cover.mutateAsync({
+        p_tanda_id: t.id,
+        p_tanda_member_id: memberId,
+        p_operation_date: date,
+        p_amount: value,
+        p_account_id: effectiveAccount,
+        p_notes: null,
+      })
+      toast.success(`Listo: ${member?.name ?? 'esa persona'} te queda debiendo`)
+      onDone()
+    } catch {
+      /* el error se muestra arriba del formulario */
+    }
+  }
+
+  return (
+    <Card>
+      <form onSubmit={onSubmit} className="space-y-4" noValidate aria-label="Cubrir faltante">
+        <h2 className="text-lg font-semibold">Cubrir faltante</h2>
+        {cover.error && <Notice tone="error">{cover.error.message}</Notice>}
+        <SelectField label="¿A quién cubres?" value={memberId} error={errors.member}
+          onChange={(e) => {
+            setMemberId(e.target.value)
+            const m = options.find((x) => x.id === e.target.value)
+            if (m) setAmount(String(m.due_now))
+          }}>
+          {options.map((m) => <option key={m.id} value={m.id}>{memberName(m)} · le faltan {formatMoney(m.due_now)}</option>)}
+        </SelectField>
+        <SelectField label="¿De qué cuenta sale?" value={effectiveAccount} onChange={(e) => setAccountId(e.target.value)} error={errors.account}>
+          {accounts.length === 0 && <option value="">No hay cuentas de dinero</option>}
+          {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+        </SelectField>
+        <Field label="Importe" inputMode="decimal" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount} />
+        <Field label="Fecha" type="date" value={date} onChange={(e) => setDate(e.target.value)} error={errors.date} />
+        <CardText>
+          Sale de tu cuenta y la tanda lo cuenta como aportación de {member ? memberName(member) : 'esa persona'}.
+          {member?.owner_id ? ' Queda como saldo entre ustedes.' : ` ${member?.name ?? 'Esa persona'} te queda debiendo.`} No es gasto.
+        </CardText>
+        <div className="flex gap-2">
+          <Button type="submit" loading={cover.isPending}>Guardar</Button>
+          <Button type="button" variant="ghost" onClick={onDone}>Cancelar</Button>
+        </div>
+      </form>
+    </Card>
+  )
+}
+
+function issueText(issue: CloseIssue, t: TandaDetail): string {
+  if (issue.code === 'round') {
+    const r = t.rounds.find((x) => x.round_no === issue.round_no)
+    return `Ronda ${issue.round_no} (${memberName(t.members.find((m) => m.id === r?.tanda_member_id))}): faltan ${formatMoney(issue.missing)} por entregar`
+  }
+  if (issue.code === 'custody') return `En la caja quedan ${formatMoney(issue.amount)}`
+  const m = t.members.find((x) => x.id === issue.tanda_member_id)
+  const amount = formatMoney(absText(String(issue.tanda_owes)))
+  return isNegative(String(issue.tanda_owes)) ? `${memberName(m)} le debe a la tanda ${amount}` : `La tanda le debe a ${memberName(m)} ${amount}`
+}
+
+function ClosePanel({ tanda: t, onDone }: { tanda: TandaDetail; onDone: () => void }) {
+  const closeTanda = useOperation<Record<string, unknown>, { version: number }>('close_tanda')
+
+  const onClose = async () => {
+    try {
+      await closeTanda.mutateAsync({ p_tanda_id: t.id, p_expected_version: t.version })
+      toast.success('Tanda cerrada')
+      onDone()
+    } catch {
+      /* el error se muestra en el panel */
+    }
+  }
+
+  return (
+    <Card className="space-y-3" aria-label="Cerrar tanda">
+      <h2 className="text-lg font-semibold">Cerrar tanda</h2>
+      {closeTanda.error && <Notice tone="error">{closeTanda.error.message}</Notice>}
+      {t.can_close ? (
+        <>
+          <CardText>Todas las rondas se entregaron, la caja está en cero y nadie le debe a la tanda. Al cerrarla ya no se registran ni anulan movimientos.</CardText>
+          <div className="flex gap-2">
+            <Button loading={closeTanda.isPending} onClick={onClose}>Sí, cerrar</Button>
+            <Button variant="ghost" onClick={onDone}>Cancelar</Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <CardText>Todavía no se puede cerrar. Falta:</CardText>
+          <ul className="list-disc space-y-1 pl-5 text-sm" data-testid="pendiente-cierre">
+            {t.close_issues.map((issue, i) => <li key={i}>{issueText(issue, t)}</li>)}
+          </ul>
+          <Button variant="ghost" onClick={onDone}>Entendido</Button>
+        </>
+      )}
+    </Card>
+  )
+}
+
 function SwapForm({ tanda: t, onDone }: { tanda: TandaDetail; onDone: () => void }) {
   const swap = useOperation<Record<string, unknown>, { version: number }>('swap_tanda_turns')
-  const pending = t.rounds.filter((r) => !r.payout)
+  const pending = t.rounds.filter((r) => r.status === 'pending')
   const [a, setA] = useState(String(pending[0]?.round_no ?? ''))
   const [b, setB] = useState(String(pending[1]?.round_no ?? ''))
   const [error, setError] = useState<string | null>(null)

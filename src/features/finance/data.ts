@@ -44,7 +44,7 @@ export interface Category {
 export type TransactionType =
   | 'income' | 'expense' | 'transfer' | 'owner_contribution' | 'owner_withdrawal' | 'member_support'
   | 'card_payment' | 'loan_given' | 'loan_payment' | 'settlement' | 'paid_on_behalf' | 'opening_balance'
-  | 'card_charge' | 'loan_received' | 'tanda_contribution' | 'tanda_payout' | 'custody_receipt' | 'adjustment'
+  | 'card_charge' | 'loan_received' | 'tanda_contribution' | 'tanda_payout' | 'custody_receipt' | 'tanda_cover' | 'adjustment'
   | 'refund' | 'forgiveness'
 
 export interface Transaction {
@@ -410,6 +410,7 @@ export const TYPE_LABEL: Record<TransactionType, string> = {
   loan_received: 'Préstamo recibido',
   tanda_contribution: 'Aportación a tanda',
   tanda_payout: 'Entrega de tanda',
+  tanda_cover: 'Faltante de tanda cubierto',
   custody_receipt: 'Dinero recibido en custodia',
   adjustment: 'Ajuste',
   refund: 'Devolución',

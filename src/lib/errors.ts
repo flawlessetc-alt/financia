@@ -57,6 +57,9 @@ const MESSAGES: Record<string, string> = {
   tanda_linked: 'Este movimiento es de una tanda: no se edita. Anúlalo desde la tanda y regístralo de nuevo.',
   tanda_custody_short: 'En la caja de la tanda no hay dinero suficiente para eso (en esa fecha o después).',
   tanda_turn_delivered: 'Ese turno ya se entregó. Si fue un error, anula la entrega desde la tanda.',
+  tanda_over_pot: 'Con eso se entregaría más que la bolsa de la ronda. Revisa el importe.',
+  tanda_no_shortfall: 'Esa persona no tiene ese faltante: solo se cubre lo que no aportó de rondas cuya fecha ya llegó.',
+  tanda_not_settled: 'La tanda todavía no cuadra: revisa lo que falta antes de cerrarla.',
   unknown: 'Algo salió mal. Intenta de nuevo en un momento.',
 }
 

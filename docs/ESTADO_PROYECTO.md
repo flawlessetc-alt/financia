@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 16 de diciembre de 2026
-**Fase actual:** 3 — Deudas y acuerdos (publicada) · Fase 4 — Tandas: plan aprobado (`PLAN_FASE_4.md`), entrega 4A publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
+**Fase actual:** 3 — Deudas y acuerdos (publicada) · Fase 4 — Tandas: plan aprobado (`PLAN_FASE_4.md`), entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -147,3 +147,15 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Pruebas unitarias (vitest) | ⚠ no arrancan en esta computadora con Node 26 (falla igual sin los cambios de 4A); pendiente revisar la versión de Node o de vitest |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 18-dic-2026 (respaldo `2026-12-18_antes-4A`) |
 | Prueba de uso con datos ficticios (crear una tanda, aportar desde los dos celulares, entregar un turno) | Pendiente |
+
+### Entrega 4B — Calendario, faltantes y cierre
+
+| Entregable | Estado |
+|---|---|
+| Decisión D45 (cubrir el faltante de la otra persona = saldo entre ustedes) y técnicas de 4B (faltante = ronda vencida sin aportar, entregas en partes, cierre solo si todo está en cero) | ✔ 18-dic-2026 en `DECISIONES.md` |
+| Migración `20261222120000_fase4b_tandas_calendario.sql`: calendario calculado por ronda y participante (lo aportado se aplica en orden), faltantes, movimiento `tanda_cover` (cubrir faltante, E.10 y D45) con saldo de quien administra con la persona de fuera, entregas en partes hasta la bolsa, Planeación (aportación = compromiso; por cobrar y turno solo informativos), conciliación de la tanda (esperado, aportado, entregado, caja), cierre (`close_tanda`), INV-4g..i, exportación personal con tandas | ✔ aplicada en Supabase el 18-dic-2026 |
+| Pruebas `supabase/tests/fase4b_pruebas.sql`: FAL-01..04 (faltantes y conciliación), PLN-01..06 (Planeación y disponible de quien administra y de quien participa), COV-01..07 y E.10 centavo por centavo (Pedro), D45 (B), PAR-01..05 (entrega en partes), VOID-01, CLS-01..09 (cierre con y sin pendientes), REC-10, EXIT-10..11, SEC-91..94, idempotencia y cifras finales | ✔ las 10 (fase 1, 2A–2D, 3A–3C, 4A, 4B) pasan en base local restaurada del respaldo `2026-12-18_antes-4A` (con 4A y 4B aplicadas); ✔ las 10 pasan también en Supabase el 18-dic-2026; no dejan datos |
+| Pantallas: faltantes por ronda y participante, "Cubrir faltante", entrega de lo que falta de una ronda, cuadre de la tanda, "Cerrar tanda" (dice qué falta), aviso de faltante en la lista; en Planeación las fechas de tandas llevan a la tanda y no se confirman ahí | ✔ código · typecheck y build OK |
+| Pruebas en navegador: 7 nuevas (en total 79, cada una en celular y escritorio) | ✔ 158/158 pasan |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 18-dic-2026 (respaldo `2026-12-18_antes-4B`) |
+| Prueba de uso con datos ficticios (faltante, cubrirlo, entregar en partes, cerrar) | Pendiente |

@@ -35,11 +35,17 @@ type Lookups = ReturnType<typeof useLookups>
 /** Un pago de deuda se ve y se paga desde su deuda (capital + intereses); el de un acuerdo, desde el acuerdo. */
 function itemPath(item: { id: string; purpose: Purpose; to_account_id: string | null }): string {
   if (isAgreement(item.purpose)) return `/acuerdos/${item.id}`
+  if (isTanda(item.purpose)) return `/tandas/${item.id}`
   return item.purpose === 'debt_payment' && item.to_account_id ? `/deudas/${item.to_account_id}` : `/planeacion/${item.id}`
 }
 
 function isAgreement(purpose: Purpose): boolean {
   return purpose === 'agreement_payment' || purpose === 'agreement_receivable'
+}
+
+/** Fechas calculadas de una tanda (4B): se registran desde la tanda. */
+function isTanda(purpose: Purpose): boolean {
+  return purpose === 'tanda_contribution' || purpose === 'tanda_collect' || purpose === 'tanda_turn'
 }
 
 /** D27: cada persona maneja lo suyo; lo del ahorro común, cualquiera. */
@@ -301,6 +307,9 @@ export function OccurrenceRow({ occurrence: o, lookups, showOwner = true }: { oc
             {o.purpose === 'debt_payment' && ' · pago de deuda'}
             {o.purpose === 'agreement_payment' && ' · acuerdo entre ustedes'}
             {o.purpose === 'agreement_receivable' && ' · por cobrar (no cuenta en tu disponible)'}
+            {o.purpose === 'tanda_contribution' && ' · aportación a la tanda'}
+            {o.purpose === 'tanda_collect' && ' · lo que deben aportar otros (no es tuyo ni cuenta en tu disponible)'}
+            {o.purpose === 'tanda_turn' && ' · te la entregan en tu turno (no cuenta en tu disponible)'}
             {o.is_overdue && <span className="ml-1 font-medium text-red-700">· vencido</span>}
             {o.status === 'partial' && <span className="ml-1">· {STATUS_LABEL.partial.toLowerCase()}</span>}
           </p>
@@ -317,12 +326,17 @@ export function OccurrenceRow({ occurrence: o, lookups, showOwner = true }: { oc
           </Button>
         </div>
       )}
+      {canManage && panel === 'none' && open && o.purpose === 'tanda_contribution' && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Link to={`/tandas/${o.item_id}`}><Button size="sm">Ir a la tanda</Button></Link>
+        </div>
+      )}
       {canManage && panel === 'none' && open && o.purpose === 'agreement_payment' && (
         <div className="mt-2 flex flex-wrap gap-2">
           <Link to={`/acuerdos/${o.item_id}?pagar=1`}><Button size="sm">Registrar pago</Button></Link>
         </div>
       )}
-      {canManage && panel === 'none' && (open || o.is_waived) && !(open && o.purpose === 'debt_payment') && !isAgreement(o.purpose) && (
+      {canManage && panel === 'none' && (open || o.is_waived) && !(open && o.purpose === 'debt_payment') && !isAgreement(o.purpose) && !isTanda(o.purpose) && (
         <div className="mt-2 flex flex-wrap gap-2">
           {open && o.expected_amount !== null && (
             <Button size="sm" onClick={() => setPanel('confirm')}>{o.direction === 'inflow' ? 'Ya llegó' : 'Ya lo pagué'}</Button>
