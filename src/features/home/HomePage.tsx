@@ -217,7 +217,7 @@ function AvailabilityCard({ data, view, otherName }: { data: Availability; view:
         ) : (
           <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
             {payments.map((p) => (
-              <Link key={`${p.item_id}:${p.due_date}`} to={p.purpose === 'card_payment' ? `/cuentas/${p.item_id}` : p.purpose === 'agreement_payment' ? `/acuerdos/${p.item_id}` : p.purpose === 'tanda_contribution' ? `/tandas/${p.item_id}` : `/planeacion/${p.item_id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
+              <Link key={`${p.item_id}:${p.due_date}`} to={p.purpose === 'card_payment' ? `/cuentas/${p.item_id}` : p.purpose === 'agreement_payment' ? `/acuerdos/${p.item_id}` : p.purpose === 'tanda_contribution' ? `/tandas/${p.item_id}` : p.purpose === 'tanda_share_contribution' ? `/tandas/ajenas/${p.item_id}` : `/planeacion/${p.item_id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{p.title}</p>
                   <p className="text-sm text-slate-500">
@@ -227,7 +227,7 @@ function AvailabilityCard({ data, view, otherName }: { data: Availability; view:
                     {p.purpose === 'contribution' && ' · aportación'}
                     {p.purpose === 'debt_payment' && ' · pago de deuda'}
                     {p.purpose === 'agreement_payment' && ' · acuerdo entre ustedes'}
-                    {p.purpose === 'tanda_contribution' && ' · aportación a la tanda'}
+                    {(p.purpose === 'tanda_contribution' || p.purpose === 'tanda_share_contribution') && ' · aportación a la tanda'}
                     {p.purpose === 'card_payment' && ` · pago de tarjeta${p.cutoff_date ? ` (corte ${formatShortDay(p.cutoff_date)})` : ''}`}
                   </p>
                 </div>

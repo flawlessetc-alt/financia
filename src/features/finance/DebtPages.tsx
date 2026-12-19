@@ -23,6 +23,7 @@ import {
   useDebtsOverview,
 } from './debts'
 import { AgreementsSection } from './AgreementPages'
+import { TandaShareDebts } from './TandaSharePages'
 import { type Recurrence, RECURRENCE_LABEL } from './planning'
 import { Loading, ownerLabel, PageHeader, useLookups } from './ui'
 
@@ -143,6 +144,8 @@ export function DebtsPage() {
           </div>
         </section>
       )}
+
+      <TandaShareDebts />
 
       <AgreementsSection />
 

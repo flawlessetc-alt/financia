@@ -45,6 +45,7 @@ export type TransactionType =
   | 'income' | 'expense' | 'transfer' | 'owner_contribution' | 'owner_withdrawal' | 'member_support'
   | 'card_payment' | 'loan_given' | 'loan_payment' | 'settlement' | 'paid_on_behalf' | 'opening_balance'
   | 'card_charge' | 'loan_received' | 'tanda_contribution' | 'tanda_payout' | 'custody_receipt' | 'tanda_cover' | 'adjustment'
+  | 'tanda_share_contribution' | 'tanda_share_payout' | 'tanda_share_loss'
   | 'refund' | 'forgiveness'
 
 export interface Transaction {
@@ -77,6 +78,8 @@ export interface Transaction {
   /** Compra que esta devolución regresa (D38). */
   refund_of_transaction_id?: string | null
   tanda_id?: string | null
+  /** Tanda ajena en la que participas (4C). */
+  tanda_share_id?: string | null
 }
 
 export interface Entry {
@@ -266,7 +269,7 @@ export interface TransactionFilters {
 }
 
 const TX_COLUMNS =
-  'id, type, operation_date, amount, account_id, to_account_id, category_id, description, notes, status, void_reason, voided_at, recorded_by, updated_by, recorded_at, updated_at, version, installment_plan_id, replaces_transaction_id, debt_id, debt_payment_group, agreement_id, closes_plan_id, refund_of_transaction_id, tanda_id'
+  'id, type, operation_date, amount, account_id, to_account_id, category_id, description, notes, status, void_reason, voided_at, recorded_by, updated_by, recorded_at, updated_at, version, installment_plan_id, replaces_transaction_id, debt_id, debt_payment_group, agreement_id, closes_plan_id, refund_of_transaction_id, tanda_id, tanda_share_id'
 
 export function useTransactions(filters: TransactionFilters) {
   const { householdId } = useMembership()
@@ -411,6 +414,9 @@ export const TYPE_LABEL: Record<TransactionType, string> = {
   tanda_contribution: 'Aportación a tanda',
   tanda_payout: 'Entrega de tanda',
   tanda_cover: 'Faltante de tanda cubierto',
+  tanda_share_contribution: 'Aportación a tanda',
+  tanda_share_payout: 'Turno de tanda recibido',
+  tanda_share_loss: 'Tanda dada por perdida',
   custody_receipt: 'Dinero recibido en custodia',
   adjustment: 'Ajuste',
   refund: 'Devolución',

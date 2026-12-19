@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 16 de diciembre de 2026
-**Fase actual:** 3 — Deudas y acuerdos (publicada) · Fase 4 — Tandas: plan aprobado (`PLAN_FASE_4.md`), entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
+**Fase actual:** 3 — Deudas y acuerdos (publicada) · Fase 4 — Tandas: plan aprobado (`PLAN_FASE_4.md`), entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso), entrega 4C lista para publicar · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -159,3 +159,16 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Pruebas en navegador: 7 nuevas (en total 79, cada una en celular y escritorio) | ✔ 158/158 pasan |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 18-dic-2026 (respaldo `2026-12-18_antes-4B`) |
 | Prueba de uso con datos ficticios (faltante, cubrirlo, entregar en partes, cerrar) | Pendiente |
+
+### Entrega 4C — Tandas en las que participas
+
+| Entregable | Estado |
+|---|---|
+| Decisiones D46 (te entregan menos: queda pendiente; "Dar por perdido" = gasto) y D47 (pasar un pago programado a Tandas reclasifica sus pagos) y técnicas de 4C | ✔ 18-dic-2026 en `DECISIONES.md` |
+| Migración `20261223120000_fase4c_tandas_ajenas.sql`: tabla `tanda_shares` (RLS, auditoría, tiempo real); movimientos `tanda_share_contribution`, `tanda_share_payout` y `tanda_share_loss` con su saldo con la tanda; calendario de aportaciones y turnos; Planeación (aportación = compromiso; tu turno = por cobrar); pasar un pago programado (D47); dar por perdido (D46); cierre; INV-4j..m; exportación personal con tandas ajenas; funciones `create_tanda_share`, `record_tanda_share_contribution`, `record_tanda_share_payout`, `write_off_tanda_share`, `close_tanda_share`, `tanda_shares_overview`, `tanda_share_detail` | ✔ código · pendiente aplicar en Supabase |
+| Pruebas `supabase/tests/fase4c_pruebas.sql`: TND-20..28 (alta y validaciones, aportar antes y después del turno, turno recibido antes de terminar = deuda con la tanda, compromisos y por cobrar en Planeación, permisos, no se edita), D46 (entrega menor, límite y gasto en Intereses y comisiones), CLS-20..22, D47 (uno se reclasifica, el conciliado se queda), LST-01, EXIT-20, SEC-95..98, idempotencia, invariantes y auditoría | ✔ las 11 (fase 1, 2A–2D, 3A–3C, 4A–4C) pasan en base local restaurada del respaldo `2026-12-18_antes-4B` (con 4B y 4C aplicadas); no dejan datos |
+| Pantallas: sección "Tandas en las que participas" en Tandas; alta (quién organiza, tus turnos); detalle con saldo ("La tanda te debe" / "Le debes a la tanda"), rondas, atrasos y movimientos; registrar aportación, "Recibí mi turno", "Dar por perdido", "Cerrar tanda", anular; "Pasar a Tandas" desde un pago programado tuyo; en Deudas, lo que le debes a una tanda; en Planeación e Inicio las fechas llevan a la tanda; la cuenta "Tanda X" lleva a su tanda | ✔ código · typecheck y build OK |
+| Pruebas en navegador: 10 nuevas (en total 89, cada una en celular y escritorio) | ✔ 178/178 pasan |
+| Ajustes de pantallas por las pruebas de uso de las Fases 2 y 3 | Sin comentarios recibidos todavía |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | Pendiente de autorización |
+| Prueba de uso con datos ficticios (entrar a una tanda, aportar, recibir el turno, pasar un pago programado) | Pendiente |

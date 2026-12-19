@@ -35,6 +35,7 @@ type Lookups = ReturnType<typeof useLookups>
 /** Un pago de deuda se ve y se paga desde su deuda (capital + intereses); el de un acuerdo, desde el acuerdo. */
 function itemPath(item: { id: string; purpose: Purpose; to_account_id: string | null }): string {
   if (isAgreement(item.purpose)) return `/acuerdos/${item.id}`
+  if (isTandaShare(item.purpose)) return `/tandas/ajenas/${item.id}`
   if (isTanda(item.purpose)) return `/tandas/${item.id}`
   return item.purpose === 'debt_payment' && item.to_account_id ? `/deudas/${item.to_account_id}` : `/planeacion/${item.id}`
 }
@@ -45,7 +46,12 @@ function isAgreement(purpose: Purpose): boolean {
 
 /** Fechas calculadas de una tanda (4B): se registran desde la tanda. */
 function isTanda(purpose: Purpose): boolean {
-  return purpose === 'tanda_contribution' || purpose === 'tanda_collect' || purpose === 'tanda_turn'
+  return purpose === 'tanda_contribution' || purpose === 'tanda_collect' || purpose === 'tanda_turn' || isTandaShare(purpose)
+}
+
+/** Fechas de una tanda en la que participas (4C): se registran desde la tanda. */
+function isTandaShare(purpose: Purpose): boolean {
+  return purpose === 'tanda_share_contribution' || purpose === 'tanda_share_turn'
 }
 
 /** D27: cada persona maneja lo suyo; lo del ahorro común, cualquiera. */
@@ -310,6 +316,8 @@ export function OccurrenceRow({ occurrence: o, lookups, showOwner = true }: { oc
             {o.purpose === 'tanda_contribution' && ' · aportación a la tanda'}
             {o.purpose === 'tanda_collect' && ' · lo que deben aportar otros (no es tuyo ni cuenta en tu disponible)'}
             {o.purpose === 'tanda_turn' && ' · te la entregan en tu turno (no cuenta en tu disponible)'}
+            {o.purpose === 'tanda_share_contribution' && ' · aportación a la tanda'}
+            {o.purpose === 'tanda_share_turn' && ' · por cobrar: no cuenta en tu disponible'}
             {o.is_overdue && <span className="ml-1 font-medium text-red-700">· vencido</span>}
             {o.status === 'partial' && <span className="ml-1">· {STATUS_LABEL.partial.toLowerCase()}</span>}
           </p>
@@ -326,9 +334,9 @@ export function OccurrenceRow({ occurrence: o, lookups, showOwner = true }: { oc
           </Button>
         </div>
       )}
-      {canManage && panel === 'none' && open && o.purpose === 'tanda_contribution' && (
+      {canManage && panel === 'none' && open && (o.purpose === 'tanda_contribution' || o.purpose === 'tanda_share_contribution') && (
         <div className="mt-2 flex flex-wrap gap-2">
-          <Link to={`/tandas/${o.item_id}`}><Button size="sm">Ir a la tanda</Button></Link>
+          <Link to={itemPath({ id: o.item_id, purpose: o.purpose, to_account_id: null })}><Button size="sm">Ir a la tanda</Button></Link>
         </div>
       )}
       {canManage && panel === 'none' && open && o.purpose === 'agreement_payment' && (
@@ -758,6 +766,12 @@ export function ScheduledItemPage() {
           {!item.archived_at && <Button variant="outline" size="sm" onClick={() => setEditing(true)}>Editar</Button>}
           <Button variant="ghost" size="sm" loading={archive.isPending} onClick={toggleArchive}>{item.archived_at ? 'Reactivar' : 'Archivar'}</Button>
         </div>
+      )}
+      {canManage && !editing && !item.archived_at && item.purpose === 'expense' && owner?.id === lookups.myOwner?.id && (
+        <Card className="space-y-2">
+          <CardText>¿Este pago es una tanda en la que participas? Pásalo a Tandas: tus aportaciones dejan de contar como gasto y ves cuánto te deben o debes.</CardText>
+          <Link to={`/tandas/ajena/nueva?desde=${item.id}`}><Button size="sm" variant="outline">Pasar a Tandas</Button></Link>
+        </Card>
       )}
       {!canManage && (
         <Notice>Solo {whoLabel(owner, undefined)} puede cambiar o confirmar este programado.</Notice>

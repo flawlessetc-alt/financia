@@ -60,6 +60,7 @@ const MESSAGES: Record<string, string> = {
   tanda_over_pot: 'Con eso se entregaría más que la bolsa de la ronda. Revisa el importe.',
   tanda_no_shortfall: 'Esa persona no tiene ese faltante: solo se cubre lo que no aportó de rondas cuya fecha ya llegó.',
   tanda_not_settled: 'La tanda todavía no cuadra: revisa lo que falta antes de cerrarla.',
+  tanda_write_off_limit: 'Solo se puede dar por perdido lo que la tanda te quedó debiendo de turnos cuya fecha ya pasó.',
   unknown: 'Algo salió mal. Intenta de nuevo en un momento.',
 }
 

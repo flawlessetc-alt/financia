@@ -25,6 +25,7 @@ import {
   useTandaDetail,
   useTandasOverview,
 } from './tandas'
+import { TandaSharesSection } from './TandaSharePages'
 import { Loading, PageHeader, useLookups } from './ui'
 
 type Lookups = ReturnType<typeof useLookups>
@@ -69,6 +70,7 @@ export function TandasPage() {
         description="El dinero de una tanda no es tuyo aunque esté en tu cuenta: aquí se lleva aparte, con quién aporta y a quién le toca."
         action={<Link to="/tandas/nueva"><Button size="sm"><Plus className="h-4 w-4" aria-hidden /> Nueva</Button></Link>}
       />
+      {tandas.length > 0 && <h2 className="px-1 text-lg font-semibold">Tandas que administras</h2>}
       {tandas.length === 0 ? (
         <Card className="space-y-2">
           <Users className="h-6 w-6 text-brand-600" aria-hidden />
@@ -81,6 +83,7 @@ export function TandasPage() {
           {tandas.map((t) => <TandaRow key={t.id} tanda={t} lookups={lookups} />)}
         </div>
       )}
+      <TandaSharesSection />
     </div>
   )
 }

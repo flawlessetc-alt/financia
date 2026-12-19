@@ -209,6 +209,14 @@ export function TransactionDetailPage() {
             <Link to={`/tandas/${tx.tanda_id}`} className="font-medium text-brand-700">Ver la tanda</Link>
           </p>
         )}
+        {tx.tanda_share_id && (
+          <p className="mt-2 text-sm">
+            {tx.type === 'tanda_share_loss'
+              ? 'Lo que la tanda ya no te va a entregar: cuenta como gasto. Se anula desde la tanda.'
+              : 'Movimiento de una tanda en la que participas: no es gasto ni ingreso. Se anula desde la tanda.'}{' '}
+            <Link to={`/tandas/ajenas/${tx.tanda_share_id}`} className="font-medium text-brand-700">Ver la tanda</Link>
+          </p>
+        )}
         {tx.refund_of_transaction_id && (
           <p className="mt-2 text-sm">
             Devolución de una compra: baja el gasto de su categoría, no cuenta como ingreso.{' '}
@@ -233,7 +241,7 @@ export function TransactionDetailPage() {
 
       {pending && <ProposalCard proposal={pending} tx={tx} canResolve={canEdit && pending.proposed_by !== memberId} who={who} />}
 
-      {tx.status === 'posted' && mode === 'view' && !isAdjustment && !tx.tanda_id && (
+      {tx.status === 'posted' && mode === 'view' && !isAdjustment && !tx.tanda_id && !tx.tanda_share_id && (
         <div className="flex flex-wrap gap-2">
           {canEdit ? (
             <>

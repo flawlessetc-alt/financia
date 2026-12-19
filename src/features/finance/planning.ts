@@ -10,7 +10,7 @@ import type { CycleStatus } from './cards'
 // ---------------------------------------------------------------------
 
 export type Purpose = 'income' | 'expense' | 'contribution' | 'debt_payment' | 'agreement_payment' | 'agreement_receivable'
-  | 'tanda_contribution' | 'tanda_collect' | 'tanda_turn'
+  | 'tanda_contribution' | 'tanda_collect' | 'tanda_turn' | 'tanda_share_contribution' | 'tanda_share_turn'
 export type Recurrence = 'once' | 'weekly' | 'biweekly' | 'semimonthly' | 'monthly'
 export type OccurrenceStatus = 'pending' | 'partial' | 'confirmed' | 'skipped'
 export type ViewKind = 'member' | 'shared' | 'joint'
@@ -214,6 +214,8 @@ export const PURPOSE_LABEL: Record<Purpose, string> = {
   tanda_contribution: 'Aportación a una tanda',
   tanda_collect: 'Por cobrar de una tanda',
   tanda_turn: 'Turno de una tanda',
+  tanda_share_contribution: 'Aportación a una tanda',
+  tanda_share_turn: 'Tu turno en una tanda',
 }
 
 export const RECURRENCE_LABEL: Record<Recurrence, string> = {

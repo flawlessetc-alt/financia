@@ -17,7 +17,7 @@ import { useMembership } from '@/app/household'
 import { AllocationsSection } from './Allocations'
 import { CardSection, NewCardForm } from './CardPages'
 import { AccountHistorySection, ReconciliationSection } from './ReconciliationPages'
-import { CustodyNotice } from './TandaNotice'
+import { CustodyNotice, TandaShareAccountLink } from './TandaNotice'
 import { ACCOUNT_KIND_LABEL, type Account, type AccountKind, useAccountEntries, useBalances, useOwnerTotals } from './data'
 import { accountLabel, BalanceText, describeTransaction, Loading, ownerLabel, PageHeader, SignedAmount, sortOwners, useLookups } from './ui'
 
@@ -285,8 +285,14 @@ export function AccountDetailPage() {
       <CustodyNotice accountId={account.id} />
       {!account.archived_at && <AllocationsSection account={account} canManage={canManage} />}
       {!account.archived_at && <CardSection account={account} canManage={canManage} />}
-      {(account.kind === 'loan' || account.kind === 'external_balance') && (
+      {account.kind === 'loan' && (
         <Link to={`/deudas/${account.id}`} className="inline-block text-sm font-medium text-brand-700">Ver la deuda: pagos, intereses y calendario</Link>
+      )}
+      {account.kind === 'external_balance' && (
+        <TandaShareAccountLink
+          accountId={account.id}
+          fallback={<Link to={`/deudas/${account.id}`} className="inline-block text-sm font-medium text-brand-700">Ver la deuda: pagos, intereses y calendario</Link>}
+        />
       )}
       <ReconciliationSection account={account} canManage={canManage} />
 

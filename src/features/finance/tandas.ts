@@ -196,3 +196,101 @@ export function useTandaDetail(id: string) {
     queryFn: () => run<TandaDetail>(supabase.rpc('tanda_detail', { p_tanda_id: id })),
   })
 }
+
+// ---------------------------------------------------------------------
+// Tandas en las que participas (4C, espejo de
+// 20261223120000_fase4c_tandas_ajenas.sql). La organiza alguien de fuera.
+// ---------------------------------------------------------------------
+
+export interface TandaShareSummary {
+  id: string
+  version: number
+  name: string
+  status: 'active' | 'closed'
+  owner_id: string
+  /** Es tuya (la registras tú); la otra persona solo la ve. */
+  is_mine: boolean
+  organizer: string
+  turn_amount: number
+  frequency: TandaFrequency
+  first_round_on: string
+  turns_count: number
+  my_rounds: number[]
+  /** Lo que se entrega en cada turno. */
+  pot: number
+  /** Lo que aportas en cada ronda (un turno por cada ronda tuya). */
+  per_round: number
+  balance_account_id: string
+  /** Positivo: la tanda te debe. Negativo: le debes a la tanda. */
+  balance: number
+  contributed: number
+  received: number
+  written_off: number
+  /** Aportaciones de rondas que ya pasaron y no has pagado. */
+  overdue: number
+  next_contribution: { round_no: number; due_on: string; pending: number } | null
+  next_turn: { round_no: number; due_on: string; pending: number } | null
+  /** Lo que todavía te deben entregar de tus turnos. */
+  turns_left: number
+  /** Lo máximo que se puede dar por perdido hoy (D46). */
+  write_off_limit: number
+}
+
+export interface TandaShareRound {
+  round_no: number
+  due_on: string
+  expected: number
+  applied: number
+  pending: number
+  is_overdue: boolean
+  is_my_turn: boolean
+  turn_expected: number
+  turn_settled: number
+  turn_pending: number
+}
+
+export interface TandaShareMovement {
+  id: string
+  type: 'tanda_share_contribution' | 'tanda_share_payout' | 'tanda_share_loss'
+  operation_date: string
+  amount: number
+  status: 'posted' | 'void'
+  version: number
+  description: string | null
+  account_id: string | null
+  replaces_transaction_id: string | null
+  can_void: boolean
+}
+
+export type TandaShareIssue = { code: 'contributions' | 'turns' | 'balance'; amount: number }
+
+export interface TandaShareDetail extends TandaShareSummary {
+  as_of: string
+  notes: string | null
+  rounds: TandaShareRound[]
+  movements: TandaShareMovement[]
+  close_issues: TandaShareIssue[]
+  can_close: boolean
+}
+
+export const tandaShareKeys = {
+  overview: (h: string) => [...householdKeys.all(h), 'tanda_shares_overview'] as const,
+  detail: (h: string, id: string) => [...householdKeys.all(h), 'tanda_share_detail', id] as const,
+}
+
+export function useTandaSharesOverview() {
+  const { householdId } = useMembership()
+  return useQuery({
+    queryKey: tandaShareKeys.overview(householdId),
+    queryFn: () => run<{ as_of: string; shares: TandaShareSummary[] }>(supabase.rpc('tanda_shares_overview', { p_household_id: householdId })),
+  })
+}
+
+export function useTandaShareDetail(id: string) {
+  const { householdId } = useMembership()
+  return useQuery({
+    queryKey: tandaShareKeys.detail(householdId, id),
+    enabled: Boolean(id),
+    queryFn: () => run<TandaShareDetail>(supabase.rpc('tanda_share_detail', { p_share_id: id })),
+  })
+}
