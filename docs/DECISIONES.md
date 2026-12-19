@@ -64,6 +64,10 @@ Cada decisión aprobada por el propietario queda aquí, con fecha y su efecto t�
 | 2026-12-18 | D48 | Una meta puede ser **de una persona o de las dos**. En una meta de las dos, cada quien aparta en sus propias cuentas o en las del ahorro común y la meta muestra cuánto lleva cada una; el dinero nunca cambia de dueña por la meta | Sin reparto ni deudas automáticas (D3b sigue pospuesta) |
 | 2026-12-18 | D49 | Lo ahorrado de una meta = sus **apartados** más el saldo de las **cuentas de ahorro dedicadas** a ella | Coherente con D7 (ahorro en cuentas separadas y en apartados) |
 | 2026-12-18 | D50 | El "aparta $X por quincena para llegar a tiempo" de una meta con fecha es **solo informativo**: no resta del disponible hasta que se aparta de verdad | D7: lo que resta es el apartado real |
+| 2026-12-18 | D51 | **Una despensa por persona:** cada quien lleva el inventario, las listas de compras y las visitas al súper de su casa. La otra persona la ve (D1) pero no la modifica | D3b: cada persona vive en su casa. Una despensa compartida queda fuera de la Fase 6 |
+| 2026-12-18 | D52 | **Cantidades con número y unidad** (pieza, kg, g, litro, ml, paquete; hasta 3 decimales), con un mínimo opcional que sugiere el producto para la lista de compras cuando la existencia baja de ahí | La existencia es la suma de movimientos de despensa, como los saldos |
+| 2026-12-18 | D53 | **Una visita al súper se enlaza a uno o varios gastos** (pago dividido); **cada gasto solo puede estar en una visita** | E.11: visita + movimiento = un gasto. Restricción única en la base |
+| 2026-12-18 | D54 | **Precios de los productos opcionales e informativos:** sirven para historial, frecuentes y valor estimado del desperdicio; no mueven dinero. Si la suma no coincide con los gastos enlazados, solo se muestra la diferencia | El gasto real es siempre el movimiento |
 
 ## Decisiones técnicas tomadas durante la implementación
 
