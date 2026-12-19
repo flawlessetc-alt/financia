@@ -200,6 +200,9 @@ export interface MockOptions {
   /** Tandas en las que participas (4C). */
   tandaSharesOverview?: unknown | (() => unknown)
   tandaShareDetail?: unknown | (() => unknown)
+  /** Metas (5A). */
+  goalsOverview?: unknown | (() => unknown)
+  goalDetail?: unknown | (() => unknown)
 }
 
 export interface Mock {
@@ -262,6 +265,14 @@ async function handle(route: Route, mock: Mock) {
     }
     if (fn === 'tanda_share_detail' && mock.options.tandaShareDetail) {
       const o = mock.options.tandaShareDetail
+      return json(typeof o === 'function' ? o() : o)
+    }
+    if (fn === 'goals_overview') {
+      const o = mock.options.goalsOverview
+      return json((typeof o === 'function' ? o() : o) ?? { as_of: '2026-12-14', goals: [] })
+    }
+    if (fn === 'goal_detail' && mock.options.goalDetail) {
+      const o = mock.options.goalDetail
       return json(typeof o === 'function' ? o() : o)
     }
     if (fn === 'get_operation_result') return json(null)

@@ -1,7 +1,7 @@
 # FINANCIA — Estado del proyecto
 
 **Última actualización:** 16 de diciembre de 2026
-**Fase actual:** 5 — Metas y simulador: plan aprobado (`PLAN_FASE_5.md`), entrega 5A en curso · Fase 4 — Tandas (publicada completa): entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso), entrega 4C publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
+**Fase actual:** 5 — Metas y simulador: plan aprobado (`PLAN_FASE_5.md`), entrega 5A publicada (falta su prueba de uso) · Fase 4 — Tandas (publicada completa): entrega 4A publicada (falta su prueba de uso), entrega 4B publicada (falta su prueba de uso), entrega 4C publicada (falta su prueba de uso) · Fase 2 publicada completa (falta su prueba de uso) · Entrega 3A publicada (falta su prueba de uso) · Entrega 3B publicada (falta su prueba de uso) · Entrega 3C publicada (falta su prueba de uso)
 
 ## Fase 0 — Diseño ✔
 Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
@@ -172,3 +172,17 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Ajustes de pantallas por las pruebas de uso de las Fases 2 y 3 | Sin comentarios recibidos todavía |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 18-dic-2026 (respaldo `2026-12-18_antes-4C`) |
 | Prueba de uso con datos ficticios (entrar a una tanda, aportar, recibir el turno, pasar un pago programado) | Pendiente |
+
+## Fase 5 — Metas y simulador (plan: `PLAN_FASE_5.md`)
+
+### Entrega 5A — Metas y compras futuras
+
+| Entregable | Estado |
+|---|---|
+| Decisiones D13 y D48–D50 y técnicas de 5A (metas de las dos con titular "Ahorro común", lo ahorrado, ritmo, cerrar, 24 horas) | ✔ 18-dic-2026 en `DECISIONES.md` |
+| Migración `20261224120000_fase5a_metas.sql`: tabla `savings_goals` (RLS, auditoría, tiempo real); apartados enlazados a una meta y cuentas de ahorro dedicadas; reglas en cualquier camino (trigger de apartados); lo ahorrado, lo que falta, porcentaje y ritmo por quincena calculados en la base; estados; "Lo pienso 24 horas"; "Ya lo compré" (gasto nuevo o enlazado + liberar en una operación); INV-5a..d; exportación personal con metas; funciones `create_savings_goal`, `update_savings_goal`, `set_savings_goal_status`, `set_goal_thinking`, `allocate_to_goal`, `set_goal_account`, `purchase_savings_goal`, `goals_overview`, `goal_detail` | ✔ aplicada en Supabase el 18-dic-2026 |
+| Pruebas `supabase/tests/fase5a_pruebas.sql`: META-01..09 (alta y validaciones, apartar y dedicar, ritmo 714.29, permisos, estados, 24 horas, comprar registrando y enlazando, quitar cuenta), D48 (cuánto lleva cada una), D50 y D7 en el disponible, LST-05, EXIT-30, SEC-100..104, idempotencia, INV-5 y auditoría | ✔ las 12 (fase 1, 2A–2D, 3A–3C, 4A–4C, 5A) pasan en base local restaurada del respaldo `2026-12-18_antes-4C` (con 4C y 5A aplicadas); ✔ las 12 pasan también en Supabase el 18-dic-2026; no dejan datos |
+| Pantallas: Metas (lista con avance y ritmo, nueva, detalle con lo ahorrado por persona, apartar, dedicar cuenta, editar, pausar, cumplir, descartar con o sin liberar, "Lo pienso 24 horas", "Ya lo compré"); en Inicio la meta principal y el aviso de las 24 horas; en la cuenta, el apartado enlaza a su meta y la cuenta dedicada lo indica; Metas en el menú | ✔ código · typecheck y build OK |
+| Pruebas en navegador: 10 nuevas (en total 99, cada una en celular y escritorio) | ✔ 198/198 pasan |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 18-dic-2026 (respaldo `2026-12-18_antes-5A`) |
+| Prueba de uso con datos ficticios (crear una meta, apartar, dedicar una cuenta, comprar) | Pendiente |

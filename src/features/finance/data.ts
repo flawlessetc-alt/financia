@@ -29,6 +29,8 @@ export interface Account {
   last4: string | null
   archived_at: string | null
   version: number
+  /** Cuenta de ahorro dedicada a una meta (D49). */
+  savings_goal_id?: string | null
 }
 
 export interface Category {
@@ -196,7 +198,7 @@ export function useAccounts() {
     queryFn: () =>
       run<Account[]>(
         supabase.from('accounts')
-          .select('id, name, kind, owner_id, is_liquid, counterpart_owner_id, counterparty_id, institution, last4, archived_at, version')
+          .select('id, name, kind, owner_id, is_liquid, counterpart_owner_id, counterparty_id, institution, last4, archived_at, version, savings_goal_id')
           .eq('household_id', householdId).order('name'),
       ),
   })

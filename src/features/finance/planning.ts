@@ -111,6 +111,8 @@ export interface Allocation {
   counts_as_available: boolean
   released_at: string | null
   version: number
+  /** Apartado para una meta (5A). */
+  savings_goal_id?: string | null
 }
 
 export interface AllocationTotal {
@@ -180,7 +182,7 @@ export function useAllocations() {
     queryFn: () =>
       run<Allocation[]>(
         supabase.from('allocations')
-          .select('id, account_id, title, purpose, amount, counts_as_available, released_at, version')
+          .select('id, account_id, title, purpose, amount, counts_as_available, released_at, version, savings_goal_id')
           .eq('household_id', householdId).is('released_at', null).order('created_at'),
       ),
   })

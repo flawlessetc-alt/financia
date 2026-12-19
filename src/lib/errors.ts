@@ -60,6 +60,9 @@ const MESSAGES: Record<string, string> = {
   tanda_over_pot: 'Con eso se entregaría más que la bolsa de la ronda. Revisa el importe.',
   tanda_no_shortfall: 'Esa persona no tiene ese faltante: solo se cubre lo que no aportó de rondas cuya fecha ya llegó.',
   tanda_not_settled: 'La tanda todavía no cuadra: revisa lo que falta antes de cerrarla.',
+  goal_state: 'La meta no está activa para eso. Revisa si está en pausa, cumplida, comprada o descartada.',
+  goal_not_reached: 'Todavía no juntas el total de la meta. Puedes descartarla o seguir ahorrando.',
+  account_dedicated: 'Esa cuenta está dedicada a una meta: todo su saldo ya cuenta para ella.',
   tanda_write_off_limit: 'Solo se puede dar por perdido lo que la tanda te quedó debiendo de turnos cuya fecha ya pasó.',
   unknown: 'Algo salió mal. Intenta de nuevo en un momento.',
 }

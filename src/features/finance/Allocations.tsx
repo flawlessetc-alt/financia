@@ -9,6 +9,7 @@ import { SelectField } from '@/components/ui/select'
 import { formatMoney, parseAmountInput } from '@/lib/money'
 import { useOperation } from '@/lib/rpc'
 import type { Account } from './data'
+import { GoalLink } from './GoalsHome'
 import { type Allocation, ALLOCATION_PURPOSE_LABEL, type AllocationPurpose, useAllocations, useAllocationTotals } from './planning'
 
 const PURPOSES: AllocationPurpose[] = ['emergency', 'savings_goal', 'commitment', 'other']
@@ -74,14 +75,14 @@ function AllocationRow({ allocation, account, canManage }: { allocation: Allocat
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{allocation.title}</p>
         <p className="text-sm text-slate-500">
-          {ALLOCATION_PURPOSE_LABEL[allocation.purpose]}
+          {allocation.savings_goal_id ? <GoalLink goalId={allocation.savings_goal_id} prefix="Para la meta" /> : ALLOCATION_PURPOSE_LABEL[allocation.purpose]}
           {allocation.counts_as_available && ' · cuenta como disponible'}
         </p>
       </div>
       <span className="tabular-nums font-semibold">{formatMoney(allocation.amount)}</span>
       {canManage && (
         <div className="flex gap-1">
-          <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>Editar</Button>
+          {!allocation.savings_goal_id && <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>Editar</Button>}
           <Button size="sm" variant="ghost" loading={release.isPending} onClick={onRelease}>Liberar</Button>
         </div>
       )}

@@ -12,6 +12,7 @@ import { useCardCommitments } from '@/features/finance/cards'
 import { CustodyNotice } from '@/features/finance/TandaNotice'
 import { useTransactions } from '@/features/finance/data'
 import { type Availability, useAvailability, type ViewKind } from '@/features/finance/planning'
+import { GoalsHomeCard } from '@/features/finance/GoalsHome'
 import { Loading, TransactionList, useLookups } from '@/features/finance/ui'
 import { formatDay, formatShortDay, todayMx } from '@/lib/dates'
 import { formatMoney, isNegative } from '@/lib/money'
@@ -100,6 +101,8 @@ export function HomePage() {
             <Link to="/registrar?tipo=income"><Button variant="secondary" className="h-auto w-full flex-col gap-1 py-3"><ArrowDownLeft className="h-5 w-5" aria-hidden />Ingreso</Button></Link>
             <Link to="/registrar?tipo=contribution"><Button variant="secondary" className="h-auto w-full flex-col gap-1 py-3"><ArrowLeftRight className="h-5 w-5" aria-hidden />Pasé dinero</Button></Link>
           </div>
+
+          <GoalsHomeCard />
 
           <section className="space-y-2">
             <div className="flex items-baseline justify-between">

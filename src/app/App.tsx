@@ -21,6 +21,7 @@ const debts = () => import('@/features/finance/DebtPages')
 const agreements = () => import('@/features/finance/AgreementPages')
 const tandas = () => import('@/features/finance/TandaPages')
 const tandaShares = () => import('@/features/finance/TandaSharePages')
+const goals = () => import('@/features/finance/GoalPages')
 const AccountsPage = page(accounts, 'AccountsPage')
 const NewAccountPage = page(accounts, 'NewAccountPage')
 const AccountDetailPage = page(accounts, 'AccountDetailPage')
@@ -44,6 +45,9 @@ const NewTandaPage = page(tandas, 'NewTandaPage')
 const TandaDetailPage = page(tandas, 'TandaDetailPage')
 const NewTandaSharePage = page(tandaShares, 'NewTandaSharePage')
 const TandaShareDetailPage = page(tandaShares, 'TandaShareDetailPage')
+const GoalsPage = page(goals, 'GoalsPage')
+const NewGoalPage = page(goals, 'NewGoalPage')
+const GoalDetailPage = page(goals, 'GoalDetailPage')
 const SyncTestPage = page(() => import('@/features/sync/SyncTestPage'), 'SyncTestPage')
 const auth = () => import('@/features/auth/AuthPages')
 const household = () => import('@/features/household/HouseholdPages')
@@ -125,6 +129,9 @@ export function App() {
           <Route path="acuerdos" element={<AgreementsPage />} />
           <Route path="acuerdos/nuevo" element={<NewAgreementPage />} />
           <Route path="acuerdos/:agreementId" element={<AgreementDetailPage />} />
+          <Route path="metas" element={<GoalsPage />} />
+          <Route path="metas/nueva" element={<NewGoalPage />} />
+          <Route path="metas/:goalId" element={<GoalDetailPage />} />
           <Route path="tandas" element={<TandasPage />} />
           <Route path="tandas/nueva" element={<NewTandaPage />} />
           <Route path="tandas/ajena/nueva" element={<NewTandaSharePage />} />

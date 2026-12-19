@@ -17,6 +17,7 @@ import { useMembership } from '@/app/household'
 import { AllocationsSection } from './Allocations'
 import { CardSection, NewCardForm } from './CardPages'
 import { AccountHistorySection, ReconciliationSection } from './ReconciliationPages'
+import { GoalLink } from './GoalsHome'
 import { CustodyNotice, TandaShareAccountLink } from './TandaNotice'
 import { ACCOUNT_KIND_LABEL, type Account, type AccountKind, useAccountEntries, useBalances, useOwnerTotals } from './data'
 import { accountLabel, BalanceText, describeTransaction, Loading, ownerLabel, PageHeader, SignedAmount, sortOwners, useLookups } from './ui'
@@ -283,6 +284,9 @@ export function AccountDetailPage() {
       {canManage && editing && <EditAccountForm account={account} onDone={() => setEditing(false)} />}
 
       <CustodyNotice accountId={account.id} />
+      {account.savings_goal_id && (
+        <p className="text-sm" data-testid="cuenta-dedicada">Dedicada a una meta: todo su saldo cuenta para ella. <GoalLink goalId={account.savings_goal_id} prefix="Ver" /></p>
+      )}
       {!account.archived_at && <AllocationsSection account={account} canManage={canManage} />}
       {!account.archived_at && <CardSection account={account} canManage={canManage} />}
       {account.kind === 'loan' && (
