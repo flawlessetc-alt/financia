@@ -124,7 +124,8 @@ test.describe('Proyección y simulador (5B)', () => {
         skip: [{ item_id: RENTA, due_date: '2027-01-05' }],
       },
     })
-    expect(mock.calls.some((c) => !['projection', 'what_if'].includes(c.fn) && c.body.p_request_id)).toBe(false)
+    // Al abrir la app se generan los avisos del día (7A): no toca dinero ni el escenario.
+    expect(mock.calls.some((c) => !['projection', 'what_if', 'refresh_notifications'].includes(c.fn) && c.body.p_request_id)).toBe(false)
   })
 
   test('simulador: CASO 8 con contado, tarjeta, 6 MSI y crédito', async ({ page, mock }) => {

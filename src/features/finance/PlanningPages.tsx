@@ -292,12 +292,18 @@ function AmountText({ o }: { o: Occurrence }) {
 
 type Panel = 'none' | 'confirm' | 'amount'
 
-export function OccurrenceRow({ occurrence: o, lookups, showOwner = true }: { occurrence: Occurrence; lookups: Lookups; showOwner?: boolean }) {
-  const [panel, setPanel] = useState<Panel>('none')
-  const update = useOperation<Record<string, unknown>, { status: string }>('update_occurrence')
+export function OccurrenceRow({ occurrence: o, lookups, showOwner = true, startConfirming = false }: {
+  occurrence: Occurrence
+  lookups: Lookups
+  showOwner?: boolean
+  /** Viene de un aviso "hoy toca" (7A): abre la confirmación prellenada; nada se registra hasta que la persona confirma (D57). */
+  startConfirming?: boolean
+}) {
   const owner = lookups.ownerById.get(o.owner_id)
   const canManage = canManageOwner(owner, lookups.myOwner?.id)
   const open = o.status === 'pending' || o.status === 'partial'
+  const [panel, setPanel] = useState<Panel>(startConfirming && open && canManage ? 'confirm' : 'none')
+  const update = useOperation<Record<string, unknown>, { status: string }>('update_occurrence')
 
   const change = async (action: 'skip' | 'reopen') => {
     try {
@@ -722,9 +728,14 @@ function ScheduledItemForm({ item, initialPurpose = 'expense', onDone }: { item?
 
 export function ScheduledItemPage() {
   const { id = '' } = useParams()
+  const [params] = useSearchParams()
   const lookups = useLookups()
   const items = useScheduledItems()
-  const { from, to } = useCalendarRange()
+  const range = useCalendarRange()
+  // Desde un aviso (?confirmar=fecha): si la fecha ya pasó, el calendario empieza ahí para mostrarla.
+  const confirmDate = /^\d{4}-\d{2}-\d{2}$/.test(params.get('confirmar') ?? '') ? params.get('confirmar')! : null
+  const from = confirmDate && confirmDate < range.from ? confirmDate : range.from
+  const to = range.to
   const planned = usePlanned(from, to)
   const [editing, setEditing] = useState(false)
   const archive = useOperation<Record<string, unknown>, unknown>('set_scheduled_item_archived')
@@ -796,7 +807,7 @@ export function ScheduledItemPage() {
             <Card><CardText>No hay fechas en los próximos meses.</CardText></Card>
           ) : (
             <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-              {dates.map((o) => <OccurrenceRow key={o.due_date} occurrence={o} lookups={lookups} showOwner={false} />)}
+              {dates.map((o) => <OccurrenceRow key={o.due_date} occurrence={o} lookups={lookups} showOwner={false} startConfirming={o.due_date === confirmDate} />)}
             </div>
           )}
         </section>

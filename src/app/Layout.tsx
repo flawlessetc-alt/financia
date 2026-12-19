@@ -4,6 +4,7 @@ import { NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
 import { AgreementAlerts } from '@/features/finance/AgreementAlerts'
+import { NotificationsBell } from '@/features/finance/NotificationWidgets'
 import { cn } from '@/lib/utils'
 import { type SyncStatus, useHousehold } from './household'
 
@@ -87,7 +88,10 @@ export function Layout() {
         <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur">
           <span className="text-lg font-bold text-brand-700 md:hidden">FINANCIA</span>
           <span className="hidden md:block" />
-          <SyncBadge />
+          <div className="flex items-center gap-2">
+            <SyncBadge />
+            <NotificationsBell />
+          </div>
         </header>
         <main className="pb-safe mx-auto max-w-3xl px-4 py-6 md:pb-10">
           <Suspense fallback={<p className="py-10 text-center text-slate-500" role="status">Cargando…</p>}>

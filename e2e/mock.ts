@@ -170,6 +170,8 @@ export interface RpcCall {
 export interface MockOptions {
   availability?: (body: Record<string, unknown>) => unknown
   rpc?: Record<string, (body: Record<string, unknown>) => { status?: number; json: unknown }>
+  /** Bandeja de avisos (7A); por omisión, vacía. */
+  inbox?: unknown | (() => unknown)
   allocations?: unknown[]
   allocationTotals?: unknown[]
   cardCommitments?: unknown[]
@@ -277,6 +279,11 @@ async function handle(route: Route, mock: Mock) {
       const o = mock.options.goalDetail
       return json(typeof o === 'function' ? o() : o)
     }
+    if (fn === 'notifications_inbox') {
+      const o = mock.options.inbox
+      return json((typeof o === 'function' ? o() : o) ?? { today: '2026-12-14', unread: 0, items: [] })
+    }
+    if (fn === 'refresh_notifications') return json({ status: 'created', result: { created: 0, resolved: 0 } })
     if (fn === 'get_operation_result') return json(null)
     mock.unmocked.push(`rpc ${fn}`)
     return json({ message: 'no simulado' }, 404)

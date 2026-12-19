@@ -35,6 +35,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         navigateFallback: '/index.html',
         runtimeCaching: [],
+        // Notificaciones del celular (7A): muestra el aviso y abre la bandeja.
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

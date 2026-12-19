@@ -13,6 +13,7 @@ import { CustodyNotice } from '@/features/finance/TandaNotice'
 import { useTransactions } from '@/features/finance/data'
 import { type Availability, useAvailability, type ViewKind } from '@/features/finance/planning'
 import { GoalsHomeCard } from '@/features/finance/GoalsHome'
+import { InboxHomeCard } from '@/features/finance/NotificationWidgets'
 import { Loading, TransactionList, useLookups } from '@/features/finance/ui'
 import { formatDay, formatShortDay, todayMx } from '@/lib/dates'
 import { formatMoney, isNegative } from '@/lib/money'
@@ -73,6 +74,8 @@ export function HomePage() {
       </div>
 
       <AgreementsNotice />
+
+      <InboxHomeCard />
 
       {!hasAccounts ? (
         <Card className="space-y-3">

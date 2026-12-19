@@ -66,6 +66,10 @@ const PantryHistoryPage = page(pantry, 'PantryHistoryPage')
 const TripsPage = page(trips, 'TripsPage')
 const NewTripPage = page(trips, 'NewTripPage')
 const TripDetailPage = page(trips, 'TripDetailPage')
+const notices = () => import('@/features/finance/NotificationPages')
+const NotificationsPage = page(notices, 'NotificationsPage')
+const NotificationSettingsPage = page(notices, 'NotificationSettingsPage')
+const RemindersPage = page(notices, 'RemindersPage')
 const SyncTestPage = page(() => import('@/features/sync/SyncTestPage'), 'SyncTestPage')
 const auth = () => import('@/features/auth/AuthPages')
 const household = () => import('@/features/household/HouseholdPages')
@@ -136,6 +140,9 @@ export function App() {
         >
           <Route index element={<HomePage />} />
           <Route path="registrar" element={<CapturePage />} />
+          <Route path="avisos" element={<NotificationsPage />} />
+          <Route path="avisos/ajustes" element={<NotificationSettingsPage />} />
+          <Route path="avisos/recordatorios" element={<RemindersPage />} />
           <Route path="movimientos" element={<TransactionsPage />} />
           <Route path="movimientos/:id" element={<TransactionDetailPage />} />
           <Route path="planeacion" element={<PlanningPage />} />

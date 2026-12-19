@@ -250,3 +250,21 @@ Propuesta v0.2 aprobada; decisiones registradas en `DECISIONES.md`.
 | Ajustes de pantallas por las pruebas de uso de las fases anteriores | Sin comentarios recibidos todavía |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 19-dic-2026 (respaldo `2026-12-19_antes-6C`) |
 | Prueba de uso en sus celulares con datos ficticios (armar el primer inventario, hacer una lista, registrar una visita con su gasto, consumir y marcar algo desperdiciado) | Pendiente |
+
+## Fase 7 — Asistente y automatización (plan: `PLAN_FASE_7.md`)
+
+Plan aprobado el 19-dic-2026 (D18, D55–D57).
+
+### Entrega 7A — Avisos y recordatorios
+
+| Entregable | Estado |
+|---|---|
+| Decisiones técnicas de 7A (qué y a quién, ventana, bandeja y ajustes, "hoy toca", celular, claves, tarea diaria) | ✔ 19-dic-2026 en `DECISIONES.md` |
+| Migración `20261230120000_fase7a_avisos.sql`: tablas `notifications`, `reminder_settings`, `financial_reminders`, `push_subscriptions` (RLS, auditoría, sin escritura directa); generación de avisos sin duplicar; bandeja, leer y descartar; ajustes; recordatorios propios; dispositivos; `push_outbox`/`push_report` solo para el servidor; exportación con recordatorios y ajustes; la auditoría ya no guarda claves de dispositivos | ✔ aplicada en Supabase el 19-dic-2026 |
+| Pruebas `supabase/tests/fase7a_pruebas.sql` con cifras escritas antes (hoy = 14 dic 2026): AVI-01 (cada tipo con su fecha y anticipación: A recibe 7, B 2), AVI-02 (destinatarios y RLS), AVI-03 (sin duplicados al correr varias veces, idempotencia), AVI-04 (ajustes), AVI-05 (acuerdos: propuesta, pago pendiente 1,000 → 600 tras pagar 400, confirmar), AVI-06 (celular: "Tienes 9 avisos nuevos. 3 vencen hoy o ya vencieron.", sin importes ni nombres, no se envía dos veces, dispositivos borrados), AVI-07 (leer y descartar), AVI-08 (confirmar lo retira), AVI-09 (tarjeta y repetición), AVI-10 (recordatorios y "avisar no escribe en el libro"), SEC-150..159, EXIT-34, auditoría e invariantes | ✔ las 18 (fase 1 a 7A) pasan en base local restaurada del respaldo `2026-12-19_antes-6C` (con 6C y 7A aplicadas); ✔ las 18 pasan también en Supabase el 19-dic-2026; no dejan datos |
+| Edge Function `supabase/functions/send-push` (solo entrega lo que prepara la base) y migración de la tarea diaria (`pg_cron` 8:00 de México) | ✔ código · pendiente de autorización (pg_cron/pg_net, claves VAPID, publicar la función) |
+| Pantallas: campana con avisos sin leer en el encabezado, avisos en Inicio, bandeja (ver, descartar, marcar todo), ajustes por tipo (anticipación y celular), activar notificaciones en este dispositivo (con instrucciones para iPhone), mis recordatorios (alta, cambio, archivo); el aviso "hoy toca" abre la confirmación prellenada | ✔ código · typecheck y build OK |
+| Service worker: recibe la notificación y abre la bandeja (`public/push-sw.js`) | ✔ código · pendiente de autorización |
+| Pruebas en navegador: 6 nuevas (en total 131, cada una en celular y escritorio) | ✔ 262/262 pasan |
+| Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 19-dic-2026 (respaldo `2026-12-19_antes-7A`) |
+| Prueba con un celular real (Android y iPhone con la app instalada) | Pendiente |
