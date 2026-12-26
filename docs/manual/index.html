@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual de FINANCIA</title>
+<meta name="claude:search" content="Manual de uso de FINANCIA en forma de infografía: una guía paso a paso para empezar, registrar el día a día, hacer el cierre de cada semana y usar deudas, metas, tandas, despensa y simulador. Se ve como un póster largo en verde azulado con un celular dibujado y rutas de pasos numerados. También sirve como guía rápida o tutorial de una app de finanzas personales para dos personas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0c1716);--ink:light-dark(#10201f,#e7f2f0);--soft:light-dark(#4a5d5b,#a9bdba);
+  --brand:#0f766e;--deep:light-dark(#0f4f4a,#0a2f2c);--mint:light-dark(#ccfbf1,#123d39);--pale:light-dark(#f0fdfa,#10231f);
+  --accent:#f59e0b;--line:light-dark(#d6e7e4,#25403c);--card:light-dark(#ffffff,#132422)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{line-height:1.08;margin:0}
+h1{font-weight:300;font-size:clamp(40px,7vw,64px);letter-spacing:-.02em}
+h2{font-weight:500;font-size:clamp(28px,4vw,42px);letter-spacing:-.01em}
+h3{font-weight:600;font-size:19px}
+p{margin:.4em 0}
+.lead{font-size:18px;color:var(--soft);max-width:60ch}
+/* Portada */
+.hero{background:var(--deep);color:#eafaf7}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .lead{color:#b5e3dc}
+.hero h1 b{font-weight:700}
+.pill{display:inline-block;background:#134e4a;color:#ccfbf1;border-radius:999px;padding:6px 14px;font-size:14px;margin:4px 6px 0 0}
+.hero svg{width:100%;height:auto;max-height:560px}
+nav.scroll{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:12px max(5vw,16px);background:var(--pale);border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;color:var(--brand);text-decoration:none;font-weight:600;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:15px}
+nav.scroll a:focus-visible,nav.scroll a:hover{outline:2px solid var(--brand)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+/* Rutas de pasos */
+.route{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;counter-reset:s}
+.route li{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px 20px 20px}
+.route li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:18px;margin-bottom:12px}
+.route li p{color:var(--soft);font-size:15.5px}
+.tap{display:inline-block;background:var(--mint);color:light-dark(#134e4a,#c8f5ec);border-radius:8px;padding:1px 8px;font-weight:600;font-size:14.5px;white-space:nowrap}
+.alt{background:var(--pale)}
+/* Fórmula del disponible */
+.formula{margin-top:26px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:12px;align-items:center}
+.bar span{font-weight:600}
+.bar i{display:block;height:34px;border-radius:10px;color:#fff;font-style:normal;font-weight:700;padding:5px 12px;white-space:nowrap;overflow:hidden}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+/* Semana */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:26px}
+.week div{border-radius:12px;background:var(--card);border:1px solid var(--line);padding:10px 6px;text-align:center;font-size:14px;color:var(--soft)}
+.week div.sun{background:var(--brand);color:#fff;border-color:var(--brand)}
+.week b{display:block;font-size:18px;color:inherit}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px;margin-top:26px}
+/* Módulos */
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:26px}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start}
+.mod svg{width:48px;height:48px}
+.mod p{color:var(--soft);font-size:15px}
+.mod .where{font-size:14px;margin-top:6px}
+/* Reglas */
+.rules{background:var(--deep);color:#eafaf7}
+.rules .lead{color:#b5e3dc}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:26px}
+.rgrid div{background:#134e4a;border-radius:18px;padding:20px}
+.rgrid h3{color:#fff}
+.rgrid p{color:#c4ece5;font-size:15.5px}
+.rgrid div.key{background:var(--accent);color:#1d1300}
+.rgrid div.key h3,.rgrid div.key p{color:#1d1300}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:420px}.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media print{nav.scroll{display:none}.band{padding-block:24px}.route li,.mod,.rgrid div,.formula,.week,.two>div{break-inside:avoid}h2,.lead{break-after:avoid}#secciones,#reglas{break-before:page}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Manual de <b>FINANCIA</b></h1>
+      <p class="lead">Su dinero, el de cada quien y el que comparten, en una sola app. Esta guía muestra paso a paso cómo empezar, qué hacer cada día y cada semana, y para qué sirve cada sección.</p>
+      <p><span class="pill">Empezar: 6 pasos, una sola vez</span><span class="pill">Día a día: 1 minuto</span><span class="pill">Domingo: el cierre</span></p>
+      <p class="lead" style="font-size:15px">La app nunca registra dinero sola: siempre confirma una persona.</p>
+    </div>
+    <svg viewBox="0 0 360 520" role="img" aria-label="Celular con la pantalla de Inicio de FINANCIA mostrando el disponible">
+      <defs>
+        <linearGradient id="sc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0fdfa"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+        <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f3a37"/><stop offset="1" stop-color="#081413"/></linearGradient>
+      </defs>
+      <ellipse cx="190" cy="500" rx="130" ry="14" fill="#051e1c" opacity=".55"/>
+      <circle cx="300" cy="90" r="60" fill="#134e4a"/>
+      <circle cx="58" cy="380" r="42" fill="#134e4a"/>
+      <rect x="70" y="20" width="220" height="460" rx="34" fill="url(#body)"/>
+      <rect x="72" y="22" width="4" height="440" rx="2" fill="#3d6863" opacity=".7"/>
+      <rect x="82" y="34" width="196" height="432" rx="24" fill="url(#sc)"/>
+      <rect x="150" y="42" width="60" height="10" rx="5" fill="#0b1f1d"/>
+      <text x="98" y="88" font-family="Hanken Grotesk,sans-serif" font-size="15" font-weight="700" fill="#0f766e">FINANCIA</text>
+      <text x="98" y="122" font-family="Hanken Grotesk,sans-serif" font-size="12" fill="#4a5d5b">Disponible hasta tu próximo ingreso</text>
+      <text x="98" y="160" font-family="Hanken Grotesk,sans-serif" font-size="34" font-weight="300" fill="#10201f">$11,250</text>
+      <rect x="98" y="178" width="164" height="10" rx="5" fill="#ccfbf1"/>
+      <rect x="98" y="178" width="102" height="10" rx="5" fill="#0f766e"/>
+      <rect x="98" y="208" width="164" height="58" rx="12" fill="#ffffff" stroke="#d6e7e4"/>
+      <circle cx="117" cy="237" r="9" fill="#f59e0b"/>
+      <text x="134" y="232" font-family="Hanken Grotesk,sans-serif" font-size="11.5" font-weight="600" fill="#10201f">Hoy toca: Renta</text>
+      <text x="134" y="249" font-family="Hanken Grotesk,sans-serif" font-size="11" fill="#4a5d5b">$4,000 · Registrar</text>
+      <rect x="98" y="278" width="164" height="44" rx="12" fill="#ffffff" stroke="#d6e7e4"/>
+      <text x="112" y="305" font-family="Hanken Grotesk,sans-serif" font-size="11.5" fill="#10201f">Súper · Débito</text>
+      <text x="248" y="305" text-anchor="end" font-family="Hanken Grotesk,sans-serif" font-size="11.5" font-weight="600" fill="#10201f">−$850</text>
+      <rect x="98" y="330" width="164" height="44" rx="12" fill="#ffffff" stroke="#d6e7e4"/>
+      <text x="112" y="357" font-family="Hanken Grotesk,sans-serif" font-size="11.5" fill="#10201f">Sueldo · Débito</text>
+      <text x="248" y="357" text-anchor="end" font-family="Hanken Grotesk,sans-serif" font-size="11.5" font-weight="600" fill="#0f766e">+$10,000</text>
+      <rect x="82" y="404" width="196" height="62" fill="#ffffff"/>
+      <line x1="82" y1="404" x2="278" y2="404" stroke="#d6e7e4"/>
+      <circle cx="180" cy="420" r="22" fill="#0f766e"/>
+      <path d="M180 410v20M170 420h20" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="115" cy="436" r="5" fill="#0f766e"/><circle cx="245" cy="436" r="5" fill="#a9bdba"/>
+      <text x="180" y="458" text-anchor="middle" font-family="Hanken Grotesk,sans-serif" font-size="10" fill="#0f766e">Registrar</text>
+    </svg>
+  </div>
+</header>
+<p class="note" style="padding-inline:max(5vw,16px);margin:8px 0 0">Las cifras del dibujo son de ejemplo.</p>
+
+<nav class="scroll" aria-label="Secciones">
+  <a href="#empezar">Empezar</a><a href="#diario">Día a día</a><a href="#disponible">El disponible</a><a href="#semana">Cada semana</a><a href="#secciones">Secciones</a><a href="#reglas">Reglas de oro</a>
+</nav>
+
+<section class="band" id="empezar">
+  <div class="wrap">
+    <h2>Empezar: una sola vez</h2>
+    <p class="lead">Seis pasos para dejar FINANCIA lista. Cada persona hace los pasos 1, 2 y 5 en su celular; los demás, solo quien crea el espacio.</p>
+    <ol class="route">
+      <li><h3>Instálala en el celular</h3><p>Abre la app en el navegador. En Android: menú <span class="tap">⋮</span> → <span class="tap">Instalar app</span>. En iPhone, desde Safari: <span class="tap">Compartir</span> → <span class="tap">Agregar a inicio</span>.</p></li>
+      <li><h3>Crea tu cuenta</h3><p>Toca <span class="tap">Crear mi cuenta</span> y escribe tu nombre, correo y una contraseña. Confirma el correo que te llega.</p></li>
+      <li><h3>Crea el espacio</h3><p>Ponle nombre al espacio que van a compartir (por ejemplo, "Nuestras finanzas").</p></li>
+      <li><h3>Invita a la otra persona</h3><p>En <span class="tap">Espacio</span> → <span class="tap">Invitar a la otra persona</span>, escribe su correo. Ella entra con su propia cuenta.</p></li>
+      <li><h3>Da de alta tus cuentas</h3><p>En <span class="tap">Cuentas</span> → <span class="tap">Crear cuenta</span>: efectivo, débito, ahorro, tarjeta o préstamo. Elige de quién es, el saldo de hoy y la fecha.</p></li>
+      <li><h3>Programa lo fijo</h3><p>En <span class="tap">Planeación</span>: <span class="tap">Mi ingreso</span> para el sueldo y <span class="tap">Un pago fijo</span> para renta, internet, luz. Con eso la app calcula tu disponible.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt" id="diario">
+  <div class="wrap">
+    <h2>Día a día: un minuto</h2>
+    <p class="lead">Cada vez que entra o sale dinero, se anota. Lo programado llega solo como aviso y tú lo confirmas.</p>
+    <ol class="route">
+      <li><h3>Toca Registrar</h3><p>El botón <span class="tap">+ Registrar</span> está siempre a la mano, abajo en el celular.</p></li>
+      <li><h3>Elige qué fue</h3><p><span class="tap">Gasto</span>, <span class="tap">Ingreso</span>, <span class="tap">Entre mis cuentas</span>, <span class="tap">Aportación al ahorro común</span>, <span class="tap">Le presté</span>, <span class="tap">Apoyo</span>…</p></li>
+      <li><h3>Importe, cuenta y categoría</h3><p>Escribe cuánto, de qué cuenta salió o a cuál entró y la categoría. La descripción es opcional. Puedes adjuntar el ticket.</p></li>
+      <li><h3>Confirma lo que "Hoy toca"</h3><p>Cuando vence un pago o llega un ingreso programado, aparece en Inicio y en la campana. Ábrelo: ya viene prellenado; revisa y toca <span class="tap">Registrar</span>.</p></li>
+      <li><h3>¿Te equivocaste?</h3><p>Abre el movimiento y corrígelo o anúlalo. Nada se borra a escondidas: queda el historial.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="disponible">
+  <div class="wrap">
+    <h2>Cómo se calcula tu disponible</h2>
+    <p class="lead">El número grande de Inicio es lo que puedes gastar sin dejar de cubrir lo que ya debes, hasta tu próximo ingreso. Lo calcula la base de datos; la app solo lo muestra.</p>
+    <div class="formula" role="img" aria-label="Disponible igual a lo que hay en tus cuentas menos lo apartado menos lo comprometido">
+      <div class="bar"><span>En tus cuentas</span><i style="width:100%;background:#0f766e">$18,850</i></div>
+      <div class="bar"><span>− Apartado (metas)</span><i style="width:16%;background:#5b8f89">$3,000</i></div>
+      <div class="bar"><span>− Comprometido</span><i style="width:24.4%;background:#f59e0b;color:#1d1300">$4,600</i></div>
+      <div class="bar"><span>= Disponible</span><i style="width:59.7%;background:#134e4a">$11,250</i></div>
+    </div>
+    <p class="note">Ejemplo. "Comprometido" son los pagos programados y de tarjetas que vencen antes de tu próximo ingreso, incluidos los vencidos. El crédito sin usar de una tarjeta no es dinero disponible. En la vista "Juntos", las cuentas de ahorro no cuentan como disponible.</p>
+  </div>
+</section>
+
+<section class="band alt" id="semana">
+  <div class="wrap">
+    <h2>Cada semana: el cierre del domingo</h2>
+    <p class="lead">La semana va de lunes a domingo. El domingo a las 6 de la tarde llega el aviso "Tu cierre de la semana está listo".</p>
+    <div class="week" aria-label="Semana de lunes a domingo">
+      <div><b>Lun</b>Registrar</div><div><b>Mar</b>Registrar</div><div><b>Mié</b>Registrar</div><div><b>Jue</b>Registrar</div><div><b>Vie</b>Registrar</div><div><b>Sáb</b>Registrar</div><div class="sun"><b>Dom</b>Cierre 6 pm</div>
+    </div>
+    <div class="two">
+      <ol class="route" style="margin:0">
+        <li><h3>Abre el cierre</h3><p>Desde el aviso, o en <span class="tap">Cierre semanal</span>. Elige <span class="tap">Yo</span>, la otra persona, <span class="tap">Juntos</span> o <span class="tap">Ahorro común</span>.</p></li>
+        <li><h3>Léelo</h3><p>Lo que entró y salió, lo programado que quedó pendiente, lo que no estaba planeado, lo que vence en 14 días, metas y súper.</p></li>
+        <li><h3>Márcalo como revisado</h3><p>Deja una nota si quieres y toca <span class="tap">Marcar como revisada</span>. Se guardan las cifras de ese momento.</p></li>
+      </ol>
+      <div>
+        <h3>¿Tienes una duda rápida?</h3>
+        <p class="lead" style="font-size:16px">En <span class="tap">Preguntar</span> (Pregúntale a FINANCIA) hay respuestas al momento, con tus cifras:</p>
+        <ul class="lead" style="font-size:16px;padding-left:20px">
+          <li>¿Cuánto dinero tengo disponible?</li>
+          <li>¿Cuánto debo antes de la siguiente quincena?</li>
+          <li>¿Puedo comprar algo de $X?</li>
+          <li>¿Qué deudas debería revisar primero?</li>
+          <li>¿Qué pagos vencen esta semana?</li>
+          <li>¿Cuánto hemos ahorrado? ¿Cuánto ha aportado cada persona?</li>
+        </ul>
+        <p class="note">No usa inteligencia artificial y tus datos no salen de FINANCIA.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="secciones">
+  <div class="wrap">
+    <h2>Cada sección, para qué sirve</h2>
+    <p class="lead">Están en el menú (en computadora, a la izquierda) o en <span class="tap">Más</span> (en el celular).</p>
+    <div class="mods" id="mods"></div>
+  </div>
+</section>
+
+<section class="band rules" id="reglas">
+  <div class="wrap">
+    <h2>Reglas de oro</h2>
+    <p class="lead">Lo que FINANCIA siempre respeta.</p>
+    <div class="rgrid">
+      <div class="key"><h3>Nada se registra solo</h3><p>Los avisos sugieren y dejan todo prellenado; el dinero solo se mueve cuando una persona confirma.</p></div>
+      <div><h3>Lo de cada quien, de cada quien</h3><p>Cada persona ve todo el espacio, pero solo cambia lo suyo. Un gasto es de quien lo paga.</p></div>
+      <div><h3>Aportar no es gastar</h3><p>Pasar dinero al ahorro común es una aportación. No cuenta como gasto en ningún reporte.</p></div>
+      <div><h3>Acuerdos de dos</h3><p>Un préstamo entre ustedes solo existe cuando las dos lo aceptan. Cada pago también se confirma.</p></div>
+      <div><h3>Corregir, no borrar</h3><p>Los errores se corrigen o se anulan y queda constancia de quién y cuándo.</p></div>
+      <div><h3>Privado y sin suscripciones</h3><p>Tus avisos y ajustes son solo tuyos. La app no usa inteligencia artificial ni requiere ningún pago.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Manual de FINANCIA · diciembre de 2026. Si algo de la app no coincide con esta guía, la app manda.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const ic = {
+    debt: '<rect x="6" y="12" width="36" height="24" rx="5" fill="#0f766e"/><rect x="6" y="18" width="36" height="5" fill="#134e4a"/><rect x="11" y="28" width="12" height="4" rx="2" fill="#ccfbf1"/>',
+    deal: '<circle cx="17" cy="18" r="8" fill="#0f766e"/><circle cx="31" cy="18" r="8" fill="#5b8f89"/><path d="M8 40c0-7 5-11 9-11s9 4 9 11zM22 40c0-7 5-11 9-11s9 4 9 11z" fill="#134e4a"/>',
+    card: '<rect x="4" y="10" width="40" height="28" rx="5" fill="#134e4a"/><rect x="9" y="16" width="9" height="7" rx="2" fill="#f59e0b"/><rect x="9" y="29" width="26" height="3" rx="1.5" fill="#ccfbf1"/>',
+    goal: '<circle cx="24" cy="24" r="19" fill="#ccfbf1"/><circle cx="24" cy="24" r="13" fill="#0f766e"/><circle cx="24" cy="24" r="7" fill="#ccfbf1"/><circle cx="24" cy="24" r="3" fill="#f59e0b"/>',
+    sim: '<rect x="9" y="5" width="30" height="38" rx="5" fill="#134e4a"/><rect x="13" y="9" width="22" height="9" rx="2" fill="#ccfbf1"/><g fill="#5eead4"><circle cx="17" cy="25" r="2.5"/><circle cx="24" cy="25" r="2.5"/><circle cx="31" cy="25" r="2.5"/><circle cx="17" cy="33" r="2.5"/><circle cx="24" cy="33" r="2.5"/></g><circle cx="31" cy="33" r="2.5" fill="#f59e0b"/>',
+    tanda: '<circle cx="24" cy="24" r="17" fill="none" stroke="#0f766e" stroke-width="5" stroke-dasharray="20 6.7"/><circle cx="24" cy="7" r="5" fill="#f59e0b"/><circle cx="24" cy="24" r="6" fill="#134e4a"/>',
+    pantry: '<path d="M8 18h32l-4 22H12z" fill="#0f766e"/><path d="M16 18a8 8 0 0 1 16 0" fill="none" stroke="#134e4a" stroke-width="4"/><circle cx="19" cy="29" r="3" fill="#ccfbf1"/><circle cx="29" cy="29" r="3" fill="#f59e0b"/>',
+    pig: '<ellipse cx="24" cy="27" rx="17" ry="13" fill="#0f766e"/><circle cx="38" cy="25" r="5" fill="#134e4a"/><rect x="20" y="11" width="10" height="4" rx="2" fill="#f59e0b"/><rect x="14" y="37" width="5" height="7" rx="2" fill="#134e4a"/><rect x="29" y="37" width="5" height="7" rx="2" fill="#134e4a"/>',
+    bell: '<path d="M12 34V22a12 12 0 0 1 24 0v12l4 4H8z" fill="#0f766e"/><circle cx="24" cy="42" r="4" fill="#f59e0b"/>',
+    plan: '<rect x="6" y="9" width="36" height="32" rx="5" fill="#ccfbf1"/><rect x="6" y="9" width="36" height="9" rx="4" fill="#0f766e"/><g fill="#134e4a"><rect x="12" y="23" width="6" height="5" rx="1"/><rect x="21" y="23" width="6" height="5" rx="1"/><rect x="12" y="32" width="6" height="5" rx="1"/></g><rect x="30" y="23" width="6" height="5" rx="1" fill="#f59e0b"/>',
+    acc: '<rect x="6" y="12" width="36" height="28" rx="6" fill="#0f766e"/><rect x="28" y="21" width="16" height="10" rx="3" fill="#134e4a"/><circle cx="34" cy="26" r="2.5" fill="#f59e0b"/><path d="M10 12l18-6 4 6" fill="#5b8f89"/>',
+    hist: '<rect x="8" y="6" width="32" height="36" rx="5" fill="#ccfbf1"/><g fill="#0f766e"><rect x="13" y="13" width="22" height="4" rx="2"/><rect x="13" y="21" width="22" height="4" rx="2"/><rect x="13" y="29" width="14" height="4" rx="2"/></g><circle cx="34" cy="34" r="7" fill="#f59e0b"/>'
+  };
+  const mods = [
+    ['plan', 'Planeación', 'Ingresos y pagos fijos por quincena: sueldo, renta, servicios. De aquí sale lo comprometido.', 'Planeación'],
+    ['acc', 'Cuentas', 'Saldos de efectivo, débito, ahorro, tarjetas y préstamos. Puedes apartar dinero dentro de una cuenta y conciliar contra tu estado de cuenta.', 'Más → Cuentas'],
+    ['hist', 'Movimientos', 'Todo lo registrado, con filtros. Abre uno para corregirlo, anularlo o ver su comprobante.', 'Movimientos'],
+    ['card', 'Tarjetas y meses sin intereses', 'Fecha de corte y de pago, lo que toca pagar en cada ciclo y las compras a meses.', 'Deudas → Tarjetas de crédito'],
+    ['debt', 'Deudas', 'Préstamos y otras deudas: cuánto deben, a quién, calendario de pagos y cuánto va a capital e intereses.', 'Deudas'],
+    ['deal', 'Acuerdos entre ustedes', 'Préstamos entre las dos personas: una propone, la otra acepta, y cada pago se confirma.', 'Deudas → Entre ustedes'],
+    ['goal', 'Metas', 'Ahorro con propósito o compras futuras. Aparta dinero para cada meta y ve cuánto falta por quincena.', 'Más → Metas'],
+    ['sim', 'Simulador', '¿Contado, tarjeta, meses, crédito o esperar? Ve cómo quedaría tu saldo los próximos 12 meses. Solo simula: no registra nada.', 'Más → Simular una compra'],
+    ['tanda', 'Tandas', 'Las que administran y aquellas en las que participan: turnos, aportaciones, entregas y faltantes.', 'Más → Tandas'],
+    ['pantry', 'Despensa y súper', 'Lo que hay en casa, la lista de compras y las visitas al súper ligadas a su gasto. Anota consumo y desperdicio.', 'Más → Despensa'],
+    ['pig', 'Ahorro común', 'El saldo del ahorro que comparten y cuánto ha aportado cada persona, mes a mes.', 'Más → Ahorro común'],
+    ['bell', 'Avisos y recordatorios', 'La campana avisa lo que vence. En Ajustes eliges qué avisos y con cuánta anticipación, y activas las notificaciones del celular.', 'Campana → Ajustes']
+  ];
+  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  document.getElementById('mods').innerHTML = mods.map(([k, t, d, w]) =>
+    '<div class="mod"><svg viewBox="0 0 48 48" aria-hidden="true">' + ic[k] + '</svg><div><h3>' + esc(t) + '</h3><p>' + esc(d) +
+    '</p><p class="where"><span class="tap">' + esc(w) + '</span></p></div></div>').join('');
+}
+</script>
+</body>
+</html>

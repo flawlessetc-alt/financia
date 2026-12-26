@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarClock, MessageCircleQuestion, CircleDollarSign, FolderTree, HandCoins, Home, LayoutGrid, List, LogOut, PiggyBank, Plus, RefreshCw, ShoppingBasket, Target, Users, Wallet, Wifi, WifiOff } from 'lucide-react'
+import { BookOpen, CalendarCheck, CalendarClock, MessageCircleQuestion, CircleDollarSign, FolderTree, HandCoins, Home, LayoutGrid, List, LogOut, PiggyBank, Plus, RefreshCw, ShoppingBasket, Target, Users, Wallet, Wifi, WifiOff } from 'lucide-react'
 import { Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -24,6 +24,7 @@ const NAV = [
   { to: '/ahorro-comun', label: 'Ahorro común', Icon: PiggyBank },
   { to: '/categorias', label: 'Categorías', Icon: FolderTree },
   { to: '/espacio', label: 'Espacio', Icon: Users },
+  { to: '/manual', label: 'Manual de uso', Icon: BookOpen },
   { to: '/prueba-sincronizacion', label: 'Prueba', Icon: RefreshCw },
 ]
 

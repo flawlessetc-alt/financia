@@ -1,4 +1,4 @@
-import { Bell, CalendarCheck, Calculator, ChevronRight, CircleDollarSign, FolderTree, LogOut, MessageCircleQuestion, PiggyBank, RefreshCw, ShoppingBasket, Target, Users, Wallet } from 'lucide-react'
+import { Bell, BookOpen, CalendarCheck, Calculator, ChevronRight, CircleDollarSign, FolderTree, LogOut, MessageCircleQuestion, PiggyBank, RefreshCw, ShoppingBasket, Target, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -202,6 +202,7 @@ const MORE_LINKS = [
   { to: '/despensa', label: 'Despensa', description: 'Lo que hay en casa, la lista de compras y las visitas al súper.', Icon: ShoppingBasket },
   { to: '/tandas', label: 'Tandas', description: 'Tandas que administran o en las que participan.', Icon: CircleDollarSign },
   { to: '/categorias', label: 'Categorías', description: 'Agregar, renombrar o archivar.', Icon: FolderTree },
+  { to: '/manual', label: 'Manual de uso', description: 'Paso a paso para usar FINANCIA, también en PDF.', Icon: BookOpen },
   { to: '/espacio', label: 'Espacio', description: 'Integrantes e invitaciones.', Icon: Users },
   { to: '/prueba-sincronizacion', label: 'Prueba de sincronización', description: 'Comprobar el tiempo real entre dispositivos.', Icon: RefreshCw },
 ]

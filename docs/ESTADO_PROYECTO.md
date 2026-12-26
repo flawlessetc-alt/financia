@@ -295,4 +295,12 @@ Plan aprobado el 19-dic-2026 (D18, D55–D57).
 | Pruebas en navegador: 3 nuevas (en total 137, cada una en celular y escritorio) | ✔ 274/274 pasan |
 | Respaldo previo + aplicar en Supabase + pruebas remotas + publicar | ✔ 19-dic-2026 (respaldo `2026-12-19_antes-7C`) |
 
-**Parte 2 — Preguntas libres con IA:** no iniciada. Requiere autorización para contratar la API de Anthropic y fijar el tope mensual, guardar la clave como secreto de Supabase y publicar la Edge Function.
+**Parte 2 — Preguntas libres con IA:** ✘ descartada el 26-dic-2026 (D58: sin IA y sin suscripciones). En su lugar, base de conocimientos: preguntas guiadas y manual de uso.
+
+### Manual de uso (base de conocimientos, D58)
+
+| Entregable | Estado |
+|---|---|
+| Manual en infografía `docs/manual/index.html` y su PDF `docs/manual/Manual_FINANCIA.pdf` (7 páginas) | ✔ 26-dic-2026 |
+| Pantalla "Manual de uso" en la app (`/manual`, menú y Más) con el mismo contenido y botón "Descargar el manual en PDF" (`public/manual/Manual_FINANCIA.pdf`) | ✔ código · typecheck y build OK |
+| Pruebas en navegador: 1 nueva (en total 138, cada una en celular y escritorio) | ✔ 276/276 pasan |

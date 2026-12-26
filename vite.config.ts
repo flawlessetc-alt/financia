@@ -34,6 +34,8 @@ export default defineConfig({
         // Los datos financieros NUNCA se guardan en el service worker.
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         navigateFallback: '/index.html',
+        // El PDF del manual se descarga del servidor, no es una pantalla.
+        navigateFallbackDenylist: [/^\/manual\//],
         runtimeCaching: [],
         // Notificaciones del celular (7A): muestra el aviso y abre la bandeja.
         importScripts: ['push-sw.js'],
