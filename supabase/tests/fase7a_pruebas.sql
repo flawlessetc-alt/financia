@@ -315,7 +315,7 @@ do $$
 begin
   perform pg_temp.expect('AVI-03 sigue habiendo 7 + 2', pg_temp.live('hma') + pg_temp.live('hmb'), 9);
   -- 7B: el cierre semanal (apagado arriba) tiene su propia prueba en fase7b.
-  perform pg_temp.expect('AVI-03 un aviso por persona, cosa y fecha', (select count(*) from public.notifications where kind <> 'weekly'), 9);
+  perform pg_temp.expect('AVI-03 un aviso por persona, cosa y fecha', (select count(*) from public.notifications where household_id = pg_temp.s('h1') and kind <> 'weekly'), 9);
   perform pg_temp.expect_text('AVI-10 avisar no cambia el libro ni las ocurrencias', pg_temp.ledger(), current_setting('t.ledger0'));
   raise notice 'OK AVI-03 sin duplicados, AVI-10 no escribe';
 end $$;

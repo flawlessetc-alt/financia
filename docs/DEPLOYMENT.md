@@ -47,6 +47,7 @@ npx.cmd supabase db query --remote --yes -f supabase/tests/fase6c_pruebas.sql
 npx.cmd supabase db query --remote --yes -f supabase/tests/fase7a_pruebas.sql
 npx.cmd supabase db query --remote --yes -f supabase/tests/fase7b_pruebas.sql
 npx.cmd supabase db query --remote --yes -f supabase/tests/fase7c_pruebas.sql
+npx.cmd supabase db query --remote --yes -f supabase/tests/contactos_pruebas.sql
 ```
 La contraseña de la base va en tu gestor de contraseñas; no se guarda en el repositorio.
 

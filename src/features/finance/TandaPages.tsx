@@ -253,7 +253,7 @@ function NewTandaForm({ lookups }: { lookups: Lookups }) {
 // Detalle
 // ---------------------------------------------------------------------
 
-type Panel = 'none' | 'contribute' | 'payout' | 'swap' | 'cover' | 'close'
+type Panel = 'none' | 'contribute' | 'payout' | 'swap' | 'cover' | 'close' | 'rename'
 
 /** Comparación para mostrar u ocultar (no es aritmética de dinero). */
 function isPositive(value: number | string | null | undefined): boolean {
@@ -311,6 +311,7 @@ export function TandaDetailPage() {
           {t.is_admin && open.length > 0 && <Button variant="outline" onClick={() => setPanel('payout')}>Entregar turno</Button>}
           {t.is_admin && coverable.length > 0 && <Button variant="outline" onClick={() => setPanel('cover')}>Cubrir faltante</Button>}
           {t.is_admin && untouched.length > 1 && <Button variant="ghost" onClick={() => setPanel('swap')}>Cambiar turnos</Button>}
+          {t.members.some((m) => m.counterparty_id) && <Button variant="ghost" onClick={() => setPanel('rename')}>Cambiar nombre</Button>}
           {t.is_admin && <Button variant="ghost" onClick={() => setPanel('close')}>Cerrar tanda</Button>}
         </div>
       )}
@@ -319,6 +320,7 @@ export function TandaDetailPage() {
       {panel === 'cover' && <CoverForm tanda={t} lookups={lookups} onDone={close} />}
       {panel === 'swap' && <SwapForm tanda={t} onDone={close} />}
       {panel === 'close' && <ClosePanel tanda={t} onDone={close} />}
+      {panel === 'rename' && <RenameForm tanda={t} onDone={close} />}
 
       <section className="space-y-2" aria-label="Rondas">
         <h2 className="text-lg font-semibold">Rondas</h2>
@@ -738,6 +740,53 @@ function ClosePanel({ tanda: t, onDone }: { tanda: TandaDetail; onDone: () => vo
           <Button variant="ghost" onClick={onDone}>Entendido</Button>
         </>
       )}
+    </Card>
+  )
+}
+
+/** Corregir el nombre de una persona de fuera (no mueve dinero). */
+function RenameForm({ tanda: t, onDone }: { tanda: TandaDetail; onDone: () => void }) {
+  const rename = useOperation<Record<string, unknown>, { id: string; name: string }>('rename_counterparty')
+  const outside = t.members.filter((m) => m.counterparty_id)
+  const [memberId, setMemberId] = useState(outside[0]?.id ?? '')
+  const current = outside.find((m) => m.id === memberId)
+  const [name, setName] = useState(current?.name ?? '')
+  const [error, setError] = useState<string | null>(null)
+
+  const onSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!current?.counterparty_id) return
+    const clean = name.trim()
+    if (clean.length === 0 || clean.length > 80) {
+      setError('Escribe un nombre de 1 a 80 letras.')
+      return
+    }
+    setError(null)
+    try {
+      await rename.mutateAsync({ p_counterparty_id: current.counterparty_id, p_name: clean })
+      toast.success('Nombre actualizado')
+      onDone()
+    } catch {
+      /* el error se muestra arriba del formulario */
+    }
+  }
+
+  return (
+    <Card>
+      <form onSubmit={onSubmit} className="space-y-4" noValidate aria-label="Cambiar nombre">
+        <h2 className="text-lg font-semibold">Cambiar nombre</h2>
+        {(error || rename.error) && <Notice tone="error">{error ?? rename.error!.message}</Notice>}
+        <SelectField label="Participante" value={memberId}
+          onChange={(e) => { setMemberId(e.target.value); setName(outside.find((m) => m.id === e.target.value)?.name ?? '') }}>
+          {outside.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+        </SelectField>
+        <Field label="Nombre nuevo" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="off" />
+        <CardText>Solo cambia cómo se llama; no mueve dinero. Se ve igual en todas las tandas donde aparece esta persona.</CardText>
+        <div className="flex gap-2">
+          <Button type="submit" loading={rename.isPending}>Guardar nombre</Button>
+          <Button type="button" variant="ghost" onClick={onDone}>Cancelar</Button>
+        </div>
+      </form>
     </Card>
   )
 }

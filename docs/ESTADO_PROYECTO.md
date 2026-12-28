@@ -304,3 +304,11 @@ Plan aprobado el 19-dic-2026 (D18, D55–D57).
 | Manual en infografía `docs/manual/index.html` y su PDF `docs/manual/Manual_FINANCIA.pdf` (7 páginas) | ✔ 26-dic-2026 |
 | Pantalla "Manual de uso" en la app (`/manual`, menú y Más) con el mismo contenido y botón "Descargar el manual en PDF" (`public/manual/Manual_FINANCIA.pdf`) | ✔ código · typecheck y build OK |
 | Pruebas en navegador: 1 nueva (en total 138, cada una en celular y escritorio) | ✔ 276/276 pasan |
+
+### Ajuste — Cambiar el nombre de un participante de fuera (26-dic-2026)
+
+| Entregable | Estado |
+|---|---|
+| Migración `20270102120000_renombrar_contacto.sql`: `rename_counterparty` (no mueve dinero; renombra también "Saldo con …") | ✔ aplicada en Supabase el 27-dic-2026 (respaldo `2026-12-27_antes-renombrar`) |
+| Botón "Cambiar nombre" en el detalle de la tanda | ✔ código · typecheck y build OK |
+| Pruebas `supabase/tests/contactos_pruebas.sql` (CON-01..05) y 1 prueba en navegador | ✔ las 21 suites pasan en local y en Supabase (sin dejar datos); ✔ 278/278 en navegador. Se acotaron dos comprobaciones de fase7a/fase7b al espacio de prueba, porque ya hay avisos reales |

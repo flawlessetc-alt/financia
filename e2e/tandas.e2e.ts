@@ -169,6 +169,24 @@ test.describe('Tandas que administran (4A)', () => {
     expect(mock.calls.find((c) => c.fn === 'void_transaction')?.body).toMatchObject({ p_transaction_id: C3, p_expected_version: 1 })
   })
 
+  test('cambiar el nombre de una persona de fuera', async ({ page, mock }) => {
+    mock.options.tandaDetail = detail()
+    mock.options.rpc = { rename_counterparty: () => created({ id: 'cp', name: 'Juan Pérez', version: 2 }) }
+    await page.goto(`/tandas/${T1}`)
+    await page.getByRole('button', { name: 'Cambiar nombre' }).click()
+    const form = page.getByRole('form', { name: 'Cambiar nombre' })
+    await expect(form.getByLabel('Participante')).toHaveValue(MJ)
+    await expect(form.getByLabel('Nombre nuevo')).toHaveValue('Juan')
+    await form.getByLabel('Nombre nuevo').fill('   ')
+    await form.getByRole('button', { name: 'Guardar nombre' }).click()
+    await expect(form.getByText('Escribe un nombre de 1 a 80 letras.')).toBeVisible()
+    await form.getByLabel('Nombre nuevo').fill('  Juan Pérez ')
+    await form.getByRole('button', { name: 'Guardar nombre' }).click()
+    await expect(page.getByText('Nombre actualizado')).toBeVisible()
+    expect(mock.calls.filter((c) => c.fn === 'rename_counterparty')).toHaveLength(1)
+    expect(mock.calls.find((c) => c.fn === 'rename_counterparty')?.body).toMatchObject({ p_counterparty_id: 'cp', p_name: 'Juan Pérez' })
+  })
+
   test('quien no administra solo registra sus aportaciones', async ({ page, mock }) => {
     mock.options.tandaDetail = detail({ is_admin: false, admin_member_id: IDS.memberB })
     await page.goto(`/tandas/${T1}`)

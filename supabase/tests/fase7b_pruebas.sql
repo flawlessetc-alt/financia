@@ -328,7 +328,7 @@ reset role;
 select pg_temp.expect_text('CIE-05 el sábado 19 la semana lista es la del 7 al 13', private.ready_review_sunday('2026-12-19')::text, '2026-12-13');
 select private.generate_notifications(pg_temp.s('h1'), '2026-12-19');
 select pg_temp.expect('CIE-05 aviso de la semana del 7 al 13 para las dos', (select count(*) from public.notifications n
-  where n.source_type = 'weekly_review' and n.due_date = '2026-12-13'), 2);
+  where n.household_id = pg_temp.s('h1') and n.source_type = 'weekly_review' and n.due_date = '2026-12-13'), 2);
 select private.generate_notifications(pg_temp.s('h1'), '2026-12-21');
 select pg_temp.expect('CIE-05 A ya revisó: no le llega', (select count(*) from public.notifications n
   where n.member_id = pg_temp.s('hma') and n.source_type = 'weekly_review' and n.due_date = '2026-12-20'), 0);
